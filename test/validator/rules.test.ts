@@ -82,6 +82,11 @@ describe('structure', () => {
     expect(codes(lint('events {}\nhttp {\n server {\n listen 80;\n}\n'))).toEqual(['syntax']);
   });
 
+  it('still validates configs dominated by a large map', () => {
+    const entries = Array.from({ length: 50 }, (_, i) => `    /old/${i} /new/${i};`).join('\n');
+    expect(codes(lint(main(`map $uri $target {\n${entries}\n}\nserver { lisen 80; }`)))).toEqual(['unknown-directive']);
+  });
+
   it('stays silent on files that are not nginx', () => {
     expect(lint('<VirtualHost *:80>\n  ServerName example.com\n  DocumentRoot /var/www\n</VirtualHost>\n')).toEqual([]);
     expect(lint('protocols = imap lmtp\nmail_location = maildir:~/Maildir\nservice imap {\n  process_limit = 1024\n}\n')).toEqual([]);

@@ -19,7 +19,8 @@ export function validate(
   options: LintOptions,
   paths?: PathResolver
 ): Diagnostic[] {
-  if (!looksLikeNginx(document, catalog)) return [];
-  const context = { document, catalog, contexts: new ContextResolver(catalog, document), options, paths };
+  const contexts = new ContextResolver(catalog, document);
+  if (!looksLikeNginx(document, catalog, contexts)) return [];
+  const context = { document, catalog, contexts, options, paths };
   return RULES.flatMap((rule) => rule(context));
 }
