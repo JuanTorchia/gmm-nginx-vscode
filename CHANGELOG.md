@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this extension are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-02
+
+### Added
+
+- `nginx` language with detection for `nginx.conf`, `*.nginx`, `fastcgi_params` and friends, and files under `sites-available/`, `sites-enabled/`, `conf.d/` and `nginx/`.
+- TextMate grammar: directives, blocks, `location` modifiers, variables, strings, parameters, numbers, comments and embedded Lua.
+- Directive catalog of nginx and its official modules (841 directives, 101 modules) generated from nginx.org by `npm run catalog:generate`.
+- Language server with diagnostics for unknown directives, directives outside their context, wrong argument counts, `{ }` misuse, `proxy_pass` without a scheme, unbalanced braces and missing `;`, and certificate files that cannot be found (information, can be turned off).
+- Context-aware completion for `http`, `server`, `location`, `upstream`, `events`, `stream`, `mail`, `if` and `limit_except`, with keyword values and upstream names.
+- Hover documentation with syntax, default, context, module, version and NGINX Plus badge.
+- Outline, folding, go to `upstream` across the workspace, follow `include` (relative paths and globs), named locations and clickable certificate paths.
+- Formatter that only re-indents and never adds or removes lines.
+- **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
+- Snippets for common server, location, upstream and map blocks.

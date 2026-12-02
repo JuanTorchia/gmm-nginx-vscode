@@ -1,0 +1,23 @@
+import { DEFAULT_SETTINGS, parseServerSettings } from '../../server/src/settings';
+
+describe('settings', () => {
+  it('falls back to defaults', () => {
+    expect(parseServerSettings(undefined)).toEqual(DEFAULT_SETTINGS);
+    expect(parseServerSettings({ validate: 'x' })).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('reads nested nginx.* settings', () => {
+    expect(
+      parseServerSettings({
+        validate: { enable: false, unknownDirectives: false, missingCertificates: false, ignoredDirectives: ['foo', 3] },
+        completion: { enable: false },
+        certView: { codeLens: false },
+      })
+    ).toEqual({
+      validationEnabled: false,
+      completionEnabled: false,
+      certViewCodeLens: false,
+      lint: { unknownDirectives: false, missingCertificates: false, ignoredDirectives: ['foo'] },
+    });
+  });
+});

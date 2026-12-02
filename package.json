@@ -1,0 +1,219 @@
+{
+  "name": "gmm-nginx-vscode",
+  "displayName": "NGINX Config",
+  "description": "nginx configuration support with real linting: directives checked by context and argument count, hover docs from nginx.org, context-aware completion, include and upstream navigation, a formatter that never drops lines, and CertView integration.",
+  "version": "0.1.0",
+  "publisher": "gmm",
+  "author": {
+    "name": "Juan Torchia"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JuanTorchia/gmm-nginx-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/JuanTorchia/gmm-nginx-vscode/issues"
+  },
+  "homepage": "https://github.com/JuanTorchia/gmm-nginx-vscode#readme",
+  "sponsor": {
+    "url": "https://github.com/sponsors/JuanTorchia"
+  },
+  "engines": {
+    "vscode": "^1.110.0",
+    "node": ">=24.0.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters",
+    "Snippets"
+  ],
+  "keywords": [
+    "nginx",
+    "nginx.conf",
+    "reverse-proxy",
+    "web-server",
+    "config",
+    "lsp",
+    "linter",
+    "formatter",
+    "devops",
+    "sre",
+    "ssl",
+    "certificates"
+  ],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1a1a2e",
+    "theme": "dark"
+  },
+  "main": "./client/out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "nginx",
+        "aliases": [
+          "NGINX",
+          "nginx"
+        ],
+        "extensions": [
+          ".nginx",
+          ".nginxconf"
+        ],
+        "filenames": [
+          "nginx.conf",
+          "fastcgi_params",
+          "fastcgi.conf",
+          "scgi_params",
+          "uwsgi_params",
+          "proxy_params"
+        ],
+        "filenamePatterns": [
+          "nginx*.conf",
+          "**/nginx/**/*.conf",
+          "**/sites-available/*",
+          "**/sites-enabled/*",
+          "**/conf.d/*.conf",
+          "**/*.nginx.conf"
+        ],
+        "configuration": "./language-configuration.json",
+        "firstLine": "^\\s*(?:user\\s+\\S+.*;|worker_processes\\s|events\\s*\\{|http\\s*\\{|#\\s*nginx\\b)"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "nginx",
+        "scopeName": "source.nginx",
+        "path": "./syntaxes/nginx.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "nginx",
+        "path": "./snippets/nginx.json"
+      }
+    ],
+    "configuration": {
+      "title": "NGINX",
+      "properties": {
+        "nginx.validate.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable live validation diagnostics in nginx config files."
+        },
+        "nginx.validate.unknownDirectives": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Warn about directives that are not part of the official nginx documentation. Directives of common third-party modules (Lua, headers-more, Brotli, Passenger, ModSecurity, GeoIP2, VTS) are never reported."
+        },
+        "nginx.validate.ignoredDirectives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Directive names that are never reported as unknown, for example directives of a module you compiled in. Blocks of ignored directives are not checked either."
+        },
+        "nginx.validate.missingCertificates": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Report `ssl_certificate`, `ssl_certificate_key` and related files that cannot be found next to the config or in the workspace (production paths such as `/etc/nginx/ssl/site.pem` are also searched as `<workspace>/ssl/site.pem`, …). Information only — turn it off when certificates exist only on the server."
+        },
+        "nginx.completion.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable context-aware completion of nginx directives and values."
+        },
+        "nginx.certView.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show an **Open in CertView** CodeLens above `ssl_certificate` and related directives when the [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension is installed."
+        },
+        "nginx.trace.server": {
+          "type": "string",
+          "default": "off",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "markdownDescription": "Controls LSP message tracing. Set to `messages` or `verbose` to debug language server communication."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "nginx.restartServer",
+        "title": "NGINX: Restart Language Server"
+      },
+      {
+        "command": "nginx.openInCertView",
+        "title": "NGINX: Open Certificate in CertView"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "nginx.openInCertView",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "compile": "tsc -b",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "esbuild client/src/extension.ts --bundle --outfile=client/out/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "build:server": "esbuild server/src/server.ts --bundle --outfile=server/out/server.js --format=cjs --platform=node --minify",
+    "watch": "npm run watch:client & npm run watch:server",
+    "watch:client": "esbuild client/src/extension.ts --bundle --outfile=client/out/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
+    "watch:server": "esbuild server/src/server.ts --bundle --outfile=server/out/server.js --format=cjs --platform=node --sourcemap --watch",
+    "lint": "eslint . && node scripts/check-vscode-types.cjs",
+    "lint:fix": "eslint . --fix",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "jest",
+    "test:integration": "tsc -p test/integration/tsconfig.json && node ./test/integration/runTests.js",
+    "catalog:generate": "node scripts/generate-catalog.cjs",
+    "catalog:check": "node scripts/generate-catalog.cjs --check",
+    "package": "vsce package --no-dependencies",
+    "package:check": "node scripts/check-vsix-contents.cjs",
+    "demo:capture": "npm run build && tsc -p test/integration/tsconfig.json && xvfb-run -a -s \"-screen 0 1600x1000x24\" node ./test/integration/runTests.js --demo",
+    "demo:gifs": "node scripts/generate-demo-gifs.cjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/jest": "30.0.0",
+    "@types/mocha": "10.0.10",
+    "@types/node": "26.6.6",
+    "@types/vscode": "1.110.0",
+    "@typescript-eslint/eslint-plugin": "8.72.1",
+    "@typescript-eslint/parser": "8.72.1",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.14.0",
+    "eslint-plugin-security": "4.2.1",
+    "glob": "14.0.6",
+    "globals": "17.14.0",
+    "jest": "30.5.2",
+    "jest-util": "30.5.1",
+    "mocha": "12.0.3",
+    "ts-jest": "29.4.15",
+    "typescript": "6.0",
+    "vscode-languageclient": "12.0.0",
+    "vscode-languageserver": "11.0.0",
+    "vscode-languageserver-textdocument": "1.0.16",
+    "vscode-languageserver-types": "3.18.6"
+  },
+  "overrides": {
+    "serialize-javascript": "7.1.4",
+    "brace-expansion": "^5.0.12",
+    "test-exclude": "^8.0.0",
+    "minimatch": "11.0.10",
+    "glob": "$glob",
+    "qs": "6.17.1"
+  }
+}
