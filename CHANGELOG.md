@@ -18,3 +18,6 @@ All notable changes to this extension are documented here. The format follows [K
 - Formatter that only re-indents and never adds or removes lines.
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
+
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/releases/tag/v0.1.0

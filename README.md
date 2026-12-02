@@ -1,5 +1,9 @@
 # NGINX Config — VS Code Extension
 
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/gmm.gmm-nginx-vscode?label=VS%20Code%20Marketplace&logo=visualstudiocode&logoColor=white&color=0078d4)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode)
+[![CI](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **nginx configuration support that actually lints.** Catch the mistakes `nginx -t` would refuse — a directive in the wrong block, the wrong number of arguments, `proxy_pass` without a scheme, an unclosed `{` — while you type, with the official nginx.org documentation one hover away.
 
 Works in VS Code and every Open VSX editor (VSCodium, Cursor, Windsurf, Gitpod, Eclipse Theia).
