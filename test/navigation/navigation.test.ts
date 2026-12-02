@@ -31,15 +31,19 @@ describe('path resolution', () => {
   });
 
   it('prefers the workspace copy over the same path on this machine', () => {
+    // POSIX view of whatever path the resolver builds, so the fake disk works on Windows too.
+    const posix = (p: string): string => p.replace(/^[a-zA-Z]:/, '').replace(/\\/g, '/');
+    const files = ['/etc/nginx/nginx.conf', '/etc/nginx/conf.d/live.conf', '/ws/nginx.conf', '/ws/conf.d/copy.conf'];
+    const dirs: Record<string, string[]> = { '/': ['etc', 'ws'], '/etc': ['nginx'], '/etc/nginx': ['conf.d'], '/etc/nginx/conf.d': ['live.conf'], '/ws': ['conf.d'], '/ws/conf.d': ['copy.conf'] };
     const fakeFs = {
-      isFile: (p: string) => ['/etc/nginx/nginx.conf', '/etc/nginx/conf.d/live.conf', '/ws/nginx.conf', '/ws/conf.d/copy.conf'].includes(p),
-      isDirectory: (p: string) => ['/', '/etc', '/etc/nginx', '/etc/nginx/conf.d', '/ws', '/ws/conf.d'].includes(p),
-      list: (p: string) => (p === '/etc/nginx/conf.d' ? ['live.conf'] : p === '/ws/conf.d' ? ['copy.conf'] : []),
+      isFile: (p: string) => files.includes(posix(p)),
+      isDirectory: (p: string) => posix(p) in dirs,
+      list: (p: string) => dirs[posix(p)] ?? [],
     };
-    const copy = new PathResolver('/ws/nginx.conf', ['/ws'], fakeFs);
-    expect(copy.resolve('/etc/nginx/conf.d/*.conf')).toEqual(['/ws/conf.d/copy.conf']);
-    const live = new PathResolver('/etc/nginx/nginx.conf', [], fakeFs);
-    expect(live.resolve('/etc/nginx/conf.d/*.conf')).toEqual(['/etc/nginx/conf.d/live.conf']);
+    const copy = new PathResolver(path.resolve('/ws/nginx.conf'), [path.resolve('/ws')], fakeFs);
+    expect(copy.resolve('/etc/nginx/conf.d/*.conf').map(posix)).toEqual(['/ws/conf.d/copy.conf']);
+    const live = new PathResolver(path.resolve('/etc/nginx/nginx.conf'), [], fakeFs);
+    expect(live.resolve('/etc/nginx/conf.d/*.conf').map(posix)).toEqual(['/etc/nginx/conf.d/live.conf']);
   });
 
   it('does not match a bare mask against the workspace root', () => {
