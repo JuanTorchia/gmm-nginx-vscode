@@ -1,4 +1,5 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { runTests } = require('@vscode/test-electron');
 
@@ -7,7 +8,12 @@ const demo = process.argv.includes('--demo');
 async function main() {
   const extensionDevelopmentPath = [path.resolve(__dirname, '../../')];
   const extensionTestsPath = path.resolve(__dirname, './out/suite/index');
-  const workspace = path.resolve(__dirname, demo ? '../../docs/demo' : '../fixtures');
+  // Screenshots open a copy of docs/demo in a neutral folder so no local path shows up in them.
+  const workspace = demo ? path.join(os.tmpdir(), 'demo') : path.resolve(__dirname, '../fixtures');
+  if (demo) {
+    fs.rmSync(workspace, { recursive: true, force: true });
+    fs.cpSync(path.resolve(__dirname, '../../docs/demo'), workspace, { recursive: true });
+  }
   const launchArgs = [workspace, '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes'];
 
   if (demo) {
@@ -44,7 +50,7 @@ async function main() {
       extensionDevelopmentPath,
       extensionTestsPath,
       launchArgs,
-      extensionTestsEnv: demo ? { NGINX_DEMO_CAPTURE: '1' } : {},
+      extensionTestsEnv: demo ? { NGINX_DEMO_CAPTURE: '1', NGINX_DEMO_WORKSPACE: workspace } : {},
     });
   } catch (err) {
     console.error('Integration tests failed:', err);

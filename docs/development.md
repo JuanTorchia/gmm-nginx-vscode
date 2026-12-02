@@ -44,4 +44,4 @@ CERTVIEW_PATH=../certificate-viewer-open-vscode npm run demo:capture   # needs x
 npm run demo:gifs
 ```
 
-`demo:capture` opens `docs/demo` in a throwaway VS Code profile and saves frames to `docs/images/frames` (ignored by git); `demo:gifs` crops them into the README images and `docs/images/demo.gif`.
+`demo:capture` copies `docs/demo` to `<tmp>/demo` (so no local path appears in the images), opens it in a throwaway VS Code profile and saves frames to `docs/images/frames` (ignored by git); `demo:gifs` crops them into the README images and `docs/images/demo.gif`.

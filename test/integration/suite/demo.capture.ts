@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-const DEMO = path.resolve(__dirname, '../../../../docs/demo');
+const DEMO = process.env.NGINX_DEMO_WORKSPACE ?? path.resolve(__dirname, '../../../../docs/demo');
 const OUT = path.resolve(__dirname, '../../../../docs/images/frames');
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
