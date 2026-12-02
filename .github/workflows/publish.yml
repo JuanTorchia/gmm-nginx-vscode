@@ -83,8 +83,12 @@ jobs:
       - name: Create GitHub Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.VERSION }}
         run: |
+          # Release notes are this version's CHANGELOG section only.
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {found=1; next} found && /^## \[/ {exit} found' CHANGELOG.md > release-notes.md
+          test -s release-notes.md
           gh release create "${GITHUB_REF_NAME}" \
             --verify-tag \
-            --title "NGINX Config v${{ steps.version.outputs.VERSION }}" \
-            --notes-file CHANGELOG.md
+            --title "NGINX Config v${VERSION}" \
+            --notes-file release-notes.md

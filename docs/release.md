@@ -10,6 +10,6 @@ Publishing is tag-driven and tokenless.
 
 ## One-time setup before the first release
 
-- **Marketplace**: in the repository, create the `marketplace` environment with variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID`, and add a federated credential for `repo:JuanTorchia/gmm-nginx-vscode:environment:marketplace` to the Entra app that has publish rights on the `gmm` publisher (same app as gmm-haproxy-vscode). `Check Marketplace authentication` (copy it from gmm-haproxy-vscode if needed) verifies it.
+- **Marketplace**: in the repository, create the `marketplace` environment with variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID`, and add a federated credential for `repo:JuanTorchia/gmm-nginx-vscode:environment:marketplace` to the Entra app that has publish rights on the `gmm` publisher (same app as gmm-haproxy-vscode). Run the `Check Marketplace authentication` workflow (manual) to verify it.
 - **Open VSX**: register this repository as a trusted publisher for the `gmm` namespace on open-vsx.org.
 - **Repository**: make it public (CodeQL and dependency review only run on public repositories; the README images are served from GitHub).
