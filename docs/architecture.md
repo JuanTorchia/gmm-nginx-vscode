@@ -1,0 +1,45 @@
+# Architecture
+
+The extension follows the same client/server split as [gmm-haproxy-vscode](https://github.com/JuanTorchia/gmm-haproxy-vscode).
+
+```
+client/src/extension.ts        VS Code side: starts the server, commands, CertView hand-off
+        │ (LSP over IPC)
+server/src/server.ts           LSP wiring only
+        ├─ documentPipeline.ts parse on change, debounced validation, oversized-file gating
+        ├─ parser/             tokenizer (nginx's ngx_conf_read_token rules) → fault-tolerant AST
+        ├─ catalog/            directive catalog, syntax → argument count, context resolution
+        ├─ validation/         rules (one file each) composed by validator.ts
+        ├─ completion/ hover/ symbols/ folding/ formatting/ codelens/
+        └─ navigation/         path & glob resolution, include/upstream definitions, links
+server/src/data/directives.json   generated from nginx.org (scripts/generate-catalog.cjs)
+```
+
+## Parser
+
+`Tokenizer` reproduces nginx's tokenizer: words split on whitespace, `;`, `{`, `}`; `#` starts a comment only at the beginning of a word; quotes group words; `${var}` keeps its braces. `parseNginx` builds `Directive` nodes (name, arguments, optional block, parent) with LSP ranges. It never throws: unbalanced braces, missing `;` and unterminated strings become parse errors and parsing continues. Blocks whose body is Lua (`*_by_lua_block`) are skipped verbatim.
+
+## Catalog and contexts
+
+Each catalog entry is one directive as documented by one module (`server` has four: http, upstream, stream upstream, mail). `parseSyntax` derives the accepted argument count from the documented syntax (`[optional]`, `a | b`, `...`).
+
+`ContextResolver` maps a position to the docs' "Context:" vocabulary: family (`main`, `http`, `stream`, `mail`) plus names such as `server`, `location`, `if in location`. A block is a container only if some directive lists it as a context; any other block (`map`, `geo`, `types`, unknown modules) is opaque and not checked. Files without `http`/`events`/main-only directives are include fragments: their top level is unknown (no context errors) and their family is inferred from which one fits best.
+
+## Validation rules
+
+| Rule | File |
+| --- | --- |
+| Parse errors | `validation/rules/structureRule.ts` |
+| Unknown / out of context / argument count / `{ }` misuse | `validation/rules/directiveRule.ts` |
+| `proxy_pass` scheme (http only) | `validation/rules/proxyPassRule.ts` |
+| Missing certificate files (information) | `validation/rules/missingCertificateRule.ts` |
+
+`nginxShape.ts` turns validation off for files that are not nginx at all (most statements are not nginx directives), because `conf.d/*.conf` also matches Apache, Dovecot or rspamd files.
+
+## Formatter
+
+`formatting/formatter.ts` computes an indentation level per line from the token stream and only rewrites leading/trailing whitespace. Lines inside multi-line strings and Lua blocks are frozen. The output always has the same lines and the same non-whitespace characters as the input.
+
+## CertView
+
+The server offers an `nginx.openInCertView` CodeLens for certificate directives whose file exists. The client removes those lenses when the `gmm.certview` extension is not installed, and the command calls `certview.openCertificate` with the file URI.

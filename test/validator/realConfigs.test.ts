@@ -1,0 +1,27 @@
+import { describe_, lintFixture } from '../helpers/lint';
+
+/** Every fixture here passes `nginx -t` (nginx 1.31) — the linter must stay silent on them. */
+const VALID_CONFIGS = [
+  'debian/nginx.conf',
+  'debian/sites-available/default',
+  'debian/sites-available/app.example.com',
+  'debian/sites-available/php.example.com',
+  'debian/conf.d/performance.conf',
+  'debian/snippets/ssl-params.conf',
+  'debian/snippets/fastcgi-php.conf',
+  'debian/fastcgi_params',
+  'debian/mime.types',
+  'docker/default.conf',
+  'docker/spa.conf',
+  'stream/nginx.conf',
+  'stream/stream.d.conf',
+  'openresty.conf',
+  'mail.conf',
+  'kitchen-sink.conf',
+];
+
+describe('real-world configs produce no diagnostics', () => {
+  it.each(VALID_CONFIGS)('%s', (fixture) => {
+    expect(describe_(lintFixture(fixture, { missingCertificates: false }))).toEqual([]);
+  });
+});

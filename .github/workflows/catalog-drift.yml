@@ -1,0 +1,25 @@
+name: Directive catalog drift
+
+# Fails when nginx.org documents directives the bundled catalog does not have
+# yet. Fix by running `npm run catalog:generate` and opening a PR.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+
+      - name: Compare catalog with nginx.org
+        run: npm run catalog:check

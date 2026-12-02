@@ -1,0 +1,19 @@
+
+types {
+    text/html                                        html htm shtml;
+    text/css                                         css;
+    text/xml                                         xml;
+    image/gif                                        gif;
+    image/jpeg                                       jpeg jpg;
+    application/javascript                           js;
+    application/atom+xml                             atom;
+    application/rss+xml                              rss;
+
+    image/avif                                       avif;
+    image/png                                        png;
+    image/svg+xml                                    svg svgz;
+    application/json                                 json;
+    application/wasm                                 wasm;
+    application/octet-stream                         bin exe dll;
+    video/mp4                                        mp4;
+}

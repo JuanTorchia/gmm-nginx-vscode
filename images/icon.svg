@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="16" fill="#1a1a2e"/>
+  <!-- Nested blocks: server { location { } } -->
+  <rect x="14" y="16" width="100" height="72" rx="8" fill="none" stroke="#3ddc97" stroke-width="4"/>
+  <rect x="30" y="34" width="68" height="38" rx="6" fill="#0f3460" stroke="#3ddc97" stroke-width="3" opacity="0.95"/>
+  <!-- Directive lines -->
+  <rect x="38" y="44" width="36" height="5" rx="2.5" fill="#3ddc97"/>
+  <rect x="38" y="55" width="50" height="5" rx="2.5" fill="#3ddc97" opacity="0.55"/>
+  <!-- Lint check -->
+  <circle cx="98" cy="84" r="14" fill="#1a1a2e" stroke="#3ddc97" stroke-width="4"/>
+  <path d="M91 84 l5 5 l9 -10" fill="none" stroke="#3ddc97" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="14" y="114" font-family="monospace" font-size="15" font-weight="bold" fill="#3ddc97">nginx.conf</text>
+</svg>

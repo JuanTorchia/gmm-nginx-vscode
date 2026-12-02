@@ -1,0 +1,145 @@
+import {
+  CodeLens,
+  CompletionItem,
+  createConnection,
+  DidChangeConfigurationNotification,
+  DocumentLink,
+  DocumentSymbol,
+  FoldingRange,
+  Hover,
+  InitializeParams,
+  InitializeResult,
+  Location,
+  ProposedFeatures,
+  TextDocuments,
+  TextDocumentSyncKind,
+  TextEdit,
+} from 'vscode-languageserver/node';
+import { TextDocument } from 'vscode-languageserver-textdocument';
+import { getCatalog } from './catalog/catalog';
+import { provideCertificateLenses } from './codelens/certificateLens';
+import { provideCompletions } from './completion/completionProvider';
+import { DocumentPipeline } from './documentPipeline';
+import { DocumentState } from './documentState';
+import { provideFoldingRanges } from './folding/foldingProvider';
+import { formatEdits } from './formatting/formatter';
+import { provideHover } from './hover/hoverProvider';
+import { provideDefinition } from './navigation/definitionProvider';
+import { provideDocumentLinks } from './navigation/documentLinkProvider';
+import { createPathResolver, uriToPath } from './navigation/pathResolver';
+import { DEFAULT_SETTINGS, parseServerSettings, ServerSettings } from './settings';
+import { provideSymbols } from './symbols/symbolsProvider';
+
+const connection = createConnection(ProposedFeatures.all);
+const documents = new TextDocuments<TextDocument>(TextDocument);
+const documentState = new DocumentState();
+const astCache = documentState.astCache;
+
+let settings: ServerSettings = DEFAULT_SETTINGS;
+let hasConfigurationCapability = false;
+let workspaceRoots: readonly string[] = [];
+
+const pipeline = new DocumentPipeline(connection, documentState, () => ({ settings, workspaceRoots }));
+
+connection.onInitialize((params: InitializeParams): InitializeResult => {
+  hasConfigurationCapability = Boolean(params.capabilities.workspace?.configuration);
+  workspaceRoots = (params.workspaceFolders ?? [])
+    .map((folder) => uriToPath(folder.uri))
+    .filter((root): root is string => root !== undefined);
+
+  return {
+    capabilities: {
+      textDocumentSync: TextDocumentSyncKind.Incremental,
+      completionProvider: { resolveProvider: false, triggerCharacters: [' '] },
+      hoverProvider: true,
+      documentFormattingProvider: true,
+      documentSymbolProvider: true,
+      definitionProvider: true,
+      documentLinkProvider: { resolveProvider: false },
+      foldingRangeProvider: true,
+      codeLensProvider: { resolveProvider: false },
+    },
+  };
+});
+
+connection.onInitialized(() => {
+  if (hasConfigurationCapability) {
+    void connection.client.register(DidChangeConfigurationNotification.type, undefined);
+  }
+  void refreshSettings().then(() => documents.all().forEach((doc) => pipeline.revalidate(doc)));
+});
+
+connection.onDidChangeConfiguration(() => {
+  void refreshSettings().then(() => documents.all().forEach((doc) => pipeline.revalidate(doc)));
+});
+
+documents.onDidOpen((event) => pipeline.refresh(event.document));
+documents.onDidChangeContent((event) => pipeline.refresh(event.document));
+documents.onDidClose((event) => {
+  documentState.release(event.document.uri);
+  void connection.sendDiagnostics({ uri: event.document.uri, diagnostics: [] });
+});
+
+connection.onShutdown(() => documentState.releaseAll());
+connection.onExit(() => documentState.releaseAll());
+
+connection.onCompletion((params): CompletionItem[] => {
+  const doc = documents.get(params.textDocument.uri);
+  const ast = astCache.get(params.textDocument.uri);
+  if (!settings.completionEnabled || !doc || !ast) return [];
+  const lineStart = doc.offsetAt({ line: params.position.line, character: 0 });
+  const linePrefix = doc.getText().slice(lineStart, doc.offsetAt(params.position));
+  return provideCompletions(ast, getCatalog(), params.position, linePrefix);
+});
+
+connection.onHover((params): Hover | null => {
+  const ast = astCache.get(params.textDocument.uri);
+  return ast ? provideHover(ast, getCatalog(), params.position) : null;
+});
+
+connection.onDocumentSymbol((params): DocumentSymbol[] => {
+  const ast = astCache.get(params.textDocument.uri);
+  return ast ? provideSymbols(ast) : [];
+});
+
+connection.onFoldingRanges((params): FoldingRange[] => {
+  const ast = astCache.get(params.textDocument.uri);
+  return ast ? provideFoldingRanges(ast) : [];
+});
+
+connection.onDefinition((params): Location[] => {
+  const ast = astCache.get(params.textDocument.uri);
+  if (!ast) return [];
+  return provideDefinition(ast, params.position, {
+    paths: createPathResolver(params.textDocument.uri, workspaceRoots),
+    workspaceRoots,
+  });
+});
+
+connection.onDocumentLinks((params): DocumentLink[] => {
+  const ast = astCache.get(params.textDocument.uri);
+  return ast ? provideDocumentLinks(ast, createPathResolver(params.textDocument.uri, workspaceRoots)) : [];
+});
+
+connection.onCodeLens((params): CodeLens[] => {
+  const ast = astCache.get(params.textDocument.uri);
+  if (!ast || !settings.certViewCodeLens) return [];
+  return provideCertificateLenses(ast, createPathResolver(params.textDocument.uri, workspaceRoots));
+});
+
+connection.onDocumentFormatting((params): TextEdit[] => {
+  const doc = documents.get(params.textDocument.uri);
+  return doc ? formatEdits(doc.getText(), params.options) : [];
+});
+
+async function refreshSettings(): Promise<void> {
+  if (!hasConfigurationCapability) return;
+  try {
+    settings = parseServerSettings(await connection.workspace.getConfiguration('nginx'));
+  } catch {
+    connection.console.error('Failed to read nginx settings, using defaults.');
+  }
+}
+
+documents.listen(connection);
+connection.listen();

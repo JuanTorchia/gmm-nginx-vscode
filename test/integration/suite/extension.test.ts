@@ -1,0 +1,116 @@
+import * as assert from 'assert';
+import * as path from 'path';
+import * as vscode from 'vscode';
+
+const FIXTURES = path.resolve(__dirname, '../../../fixtures');
+const EXTENSION_ID = 'gmm.gmm-nginx-vscode';
+
+/** Opens a fixture; files whose name does not say nginx are switched to the nginx language. */
+async function open(relative: string): Promise<vscode.TextDocument> {
+  let doc = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(FIXTURES, relative)));
+  if (doc.languageId !== 'nginx') doc = await vscode.languages.setTextDocumentLanguage(doc, 'nginx');
+  await vscode.window.showTextDocument(doc);
+  return doc;
+}
+
+async function waitFor<T>(probe: () => T | Thenable<T>, done: (value: T) => boolean, timeoutMs = 15000): Promise<T> {
+  const start = Date.now();
+  let value = await probe();
+  while (!done(value) && Date.now() - start < timeoutMs) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    value = await probe();
+  }
+  return value;
+}
+
+suite('nginx extension', () => {
+  suiteTeardown(() => vscode.commands.executeCommand('workbench.action.closeAllEditors'));
+
+  test('detects nginx files by name and folder', async () => {
+    assert.ok(vscode.extensions.getExtension(EXTENSION_ID), 'extension not found');
+    for (const file of ['debian/nginx.conf', 'debian/sites-available/default', 'debian/conf.d/performance.conf']) {
+      const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(FIXTURES, file)));
+      assert.strictEqual(doc.languageId, 'nginx', file);
+    }
+  });
+
+  test('reports no problems on a valid real-world config', async () => {
+    const doc = await open('kitchen-sink.conf');
+    const hovers = await waitFor(
+      () => vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', doc.uri, new vscode.Position(1, 3)),
+      (h) => h.length > 0
+    );
+    assert.ok(hovers.length > 0, 'language server did not answer');
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    // Only the information-level "certificate not found" hints, which this fixture's paths trigger.
+    const problems = vscode.languages
+      .getDiagnostics(doc.uri)
+      .filter((d) => d.severity !== vscode.DiagnosticSeverity.Information);
+    assert.deepStrictEqual(problems.map((d) => d.message), []);
+  });
+
+  test('reports errors in a broken config', async () => {
+    const doc = await vscode.workspace.openTextDocument({
+      language: 'nginx',
+      content: 'events {}\nhttp {\n  server {\n    lisen 80;\n    location / { proxy_pass backend; }\n  }\n',
+    });
+    await vscode.window.showTextDocument(doc);
+    const diagnostics = await waitFor(() => vscode.languages.getDiagnostics(doc.uri), (d) => d.length >= 3);
+    const codes = diagnostics.map((d) => String(typeof d.code === 'object' ? d.code.value : d.code)).sort();
+    assert.deepStrictEqual(codes, ['proxy-pass-scheme', 'syntax', 'unknown-directive']);
+  });
+
+  test('completes, hovers, outlines and formats', async () => {
+    const doc = await open('docker/default.conf');
+    const completions = await waitFor(
+      () => vscode.commands.executeCommand<vscode.CompletionList>('vscode.executeCompletionItemProvider', doc.uri, new vscode.Position(8, 8)),
+      (list) => list.items.some((item) => item.label === 'proxy_pass')
+    );
+    const labels = completions.items.map((item) => (typeof item.label === 'string' ? item.label : item.label.label));
+    assert.ok(labels.includes('proxy_pass'), 'proxy_pass not offered inside location');
+    assert.ok(!labels.includes('worker_processes'), 'main-context directive offered inside location');
+
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', doc.uri, new vscode.Position(1, 6));
+    const markdown = hovers.flatMap((h) => h.contents.map((c) => (typeof c === 'string' ? c : 'value' in c ? c.value : ''))).join('');
+    assert.ok(markdown.includes('ngx_http_core_module'), markdown);
+
+    const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>('vscode.executeDocumentSymbolProvider', doc.uri);
+    assert.strictEqual(symbols[0]?.name, 'server');
+
+    const messy = await vscode.workspace.openTextDocument({ language: 'nginx', content: 'events {}\nhttp {\nserver {\n# keep\nlisten 80;\n}\n}\n' });
+    const edits = await waitFor(
+      () => vscode.commands.executeCommand<vscode.TextEdit[] | undefined>('vscode.executeFormatDocumentProvider', messy.uri, { tabSize: 2, insertSpaces: true }),
+      (result) => (result?.length ?? 0) > 0
+    );
+    const workspaceEdit = new vscode.WorkspaceEdit();
+    workspaceEdit.set(messy.uri, edits ?? []);
+    await vscode.workspace.applyEdit(workspaceEdit);
+    assert.strictEqual(messy.getText(), 'events {}\nhttp {\n  server {\n    # keep\n    listen 80;\n  }\n}\n');
+  });
+
+  test('follows include globs and upstreams across files', async () => {
+    const main = await open('workspace/etc/nginx/nginx.conf');
+    const includes = await vscode.commands.executeCommand<vscode.Location[]>('vscode.executeDefinitionProvider', main.uri, new vscode.Position(4, 15));
+    assert.deepStrictEqual(includes.map((l) => path.basename(l.uri.fsPath)), ['gzip.conf', 'upstreams.conf']);
+
+    const site = await open('workspace/etc/nginx/sites-enabled/api.conf');
+    const upstream = await vscode.commands.executeCommand<(vscode.Location | vscode.LocationLink)[]>(
+      'vscode.executeDefinitionProvider',
+      site.uri,
+      new vscode.Position(5, 30)
+    );
+    const target = upstream[0] && ('targetUri' in upstream[0] ? upstream[0].targetUri : upstream[0].uri);
+    assert.strictEqual(target && path.basename(target.fsPath), 'upstreams.conf');
+  });
+
+  test('hides the CertView lens while CertView is not installed', async () => {
+    const doc = await open('certs/site.conf');
+    const links = await waitFor(
+      () => vscode.commands.executeCommand<vscode.DocumentLink[]>('vscode.executeLinkProvider', doc.uri),
+      (l) => l.length > 0
+    );
+    assert.strictEqual(links.length, 1);
+    const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>('vscode.executeCodeLensProvider', doc.uri);
+    assert.deepStrictEqual(lenses.filter((lens) => lens.command?.command === 'nginx.openInCertView'), []);
+  });
+});
