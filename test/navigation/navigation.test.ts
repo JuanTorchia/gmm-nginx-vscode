@@ -30,6 +30,18 @@ describe('path resolution', () => {
     expect(resolver.resolve('/etc/nginx/conf.d/gzip.conf').map(rel)).toEqual(['etc/nginx/conf.d/gzip.conf']);
   });
 
+  it('prefers the workspace copy over the same path on this machine', () => {
+    const fakeFs = {
+      isFile: (p: string) => ['/etc/nginx/nginx.conf', '/etc/nginx/conf.d/live.conf', '/ws/nginx.conf', '/ws/conf.d/copy.conf'].includes(p),
+      isDirectory: (p: string) => ['/', '/etc', '/etc/nginx', '/etc/nginx/conf.d', '/ws', '/ws/conf.d'].includes(p),
+      list: (p: string) => (p === '/etc/nginx/conf.d' ? ['live.conf'] : p === '/ws/conf.d' ? ['copy.conf'] : []),
+    };
+    const copy = new PathResolver('/ws/nginx.conf', ['/ws'], fakeFs);
+    expect(copy.resolve('/etc/nginx/conf.d/*.conf')).toEqual(['/ws/conf.d/copy.conf']);
+    const live = new PathResolver('/etc/nginx/nginx.conf', [], fakeFs);
+    expect(live.resolve('/etc/nginx/conf.d/*.conf')).toEqual(['/etc/nginx/conf.d/live.conf']);
+  });
+
   it('does not match a bare mask against the workspace root', () => {
     expect(new PathResolver(path.join(WS, 'x.conf'), [WS]).resolve('/opt/*.conf')).toEqual([]);
   });

@@ -74,15 +74,16 @@ export class PathResolver {
     const normalized = reference.replace(/\\/g, '/');
     const candidates: string[] = [];
     if (path.isAbsolute(normalized) || /^[a-zA-Z]:\//.test(normalized)) {
-      candidates.push(normalized);
       const segments = normalized.replace(/^[a-zA-Z]:/, '').split('/').filter(Boolean);
       const bases = [this.prefixDirectory(), ...this.workspaceRoots];
+      const mapped = (tailLength: number): string[] =>
+        bases.map((base) => path.join(base, segments.slice(segments.length - tailLength).join('/')));
+      // The copy being edited wins over the live system path (the machine may run its own nginx),
+      // but a lone file name in the workspace is weaker evidence than the absolute path itself.
+      for (let length = segments.length; length >= 2; length--) candidates.push(...mapped(length));
+      candidates.push(normalized);
       // A bare mask such as `*.conf` would match unrelated files at the workspace root.
-      const minimumTail = GLOB_CHARS.test(segments[segments.length - 1] ?? '') ? 2 : 1;
-      for (let skip = 0; skip <= segments.length - minimumTail; skip++) {
-        const tail = segments.slice(skip).join('/');
-        for (const base of bases) candidates.push(path.join(base, tail));
-      }
+      if (segments.length > 0 && !GLOB_CHARS.test(segments[segments.length - 1])) candidates.push(...mapped(1));
     } else {
       const bases = [this.prefixDirectory(), ...this.ancestors(), ...this.workspaceRoots];
       for (const base of bases) candidates.push(path.join(base, normalized));
