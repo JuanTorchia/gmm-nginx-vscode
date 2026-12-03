@@ -35,6 +35,7 @@ Each catalog entry is one directive as documented by one module (`server` has fo
 | `proxy_pass` scheme (http only) | `validation/rules/proxyPassRule.ts` |
 | Missing certificate files (information) | `validation/rules/missingCertificateRule.ts` |
 | Mozilla TLS lint (`tls-*`, see [tls-lint.md](tls-lint.md)) | `validation/rules/tlsRule.ts`, `validation/tls/` |
+| Certificate contents (`cert-*`, see [certificates.md](certificates.md)) | `validation/rules/certificateRule.ts`, `certificates/` |
 
 `validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-line` / `# gmm-lint-disable-next-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix.
 
@@ -46,4 +47,4 @@ Each catalog entry is one directive as documented by one module (`server` has fo
 
 ## CertView
 
-The server offers an `nginx.openInCertView` CodeLens for certificate directives whose file exists. The client removes those lenses when the `gmm.certview` extension is not installed, and the command calls `certview.openCertificate` with the file URI.
+The server offers an `nginx.openInCertView` CodeLens for certificate directives whose file exists, with the expiry of served certificates, and a command link in the certificate hover (the client trusts only that command in server markdown). `certificates/` reads files through `navigation/workspaceFiles.ts`, which refuses paths outside the workspace unless `nginx.certificates.allowOutsideWorkspace` is on. The client removes those lenses when the `gmm.certview` extension is not installed, and the command calls `certview.openCertificate` with the file URI.

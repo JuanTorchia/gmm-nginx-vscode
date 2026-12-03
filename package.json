@@ -163,6 +163,22 @@
           },
           "markdownDescription": "TLS lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-line <rule>` at its end or `# gmm-lint-disable-next-line <rule>` above it."
         },
+        "nginx.certificates.diagnostics": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Inspect the certificates and keys that `ssl_certificate`, `ssl_certificate_key` and the `proxy_`/`grpc_`/`uwsgi_` variants point to: expired or expiring certificates, a key that does not match, `server_name` entries outside the certificate's SANs, and chains that are out of order or lack the intermediate. Only files inside the workspace are read, and private keys are never shown."
+        },
+        "nginx.certificates.expiryWarningDays": {
+          "type": "integer",
+          "default": 30,
+          "minimum": 0,
+          "markdownDescription": "Warn when a certificate expires within this many days."
+        },
+        "nginx.certificates.allowOutsideWorkspace": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Also read certificate and key files outside the workspace folders (for example `/etc/letsencrypt/live/…` on this machine) for hovers and diagnostics. Off by default: such files are skipped silently."
+        },
         "nginx.completion.enable": {
           "type": "boolean",
           "default": true,

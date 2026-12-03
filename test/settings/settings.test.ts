@@ -5,6 +5,7 @@ describe('settings', () => {
     expect(parseServerSettings(undefined)).toEqual(DEFAULT_SETTINGS);
     expect(parseServerSettings({ validate: 'x' })).toEqual(DEFAULT_SETTINGS);
     expect(parseServerSettings({ tls: { profile: 'old', lint: 'x' } })).toEqual(DEFAULT_SETTINGS);
+    expect(parseServerSettings({ certificates: { expiryWarningDays: -1, diagnostics: 'no' } })).toEqual(DEFAULT_SETTINGS);
   });
 
   it('reads nested nginx.* settings', () => {
@@ -14,6 +15,7 @@ describe('settings', () => {
         completion: { enable: false },
         certView: { codeLens: false },
         tls: { profile: 'modern', lint: { enable: false, disabledRules: ['tls-session-tickets', 1] } },
+        certificates: { diagnostics: false, expiryWarningDays: 14.7, allowOutsideWorkspace: true },
       })
     ).toEqual({
       validationEnabled: false,
@@ -24,6 +26,7 @@ describe('settings', () => {
         missingCertificates: false,
         ignoredDirectives: ['foo'],
         tls: { enabled: false, profile: 'modern', disabledRules: ['tls-session-tickets'] },
+        certificates: { diagnostics: false, expiryWarningDays: 14, allowOutsideWorkspace: true },
       },
     });
   });

@@ -10,6 +10,10 @@ All notable changes to this extension are documented here. The format follows [K
 - Quick fixes to replace `ssl_protocols` with the profile's, set `ssl_prefer_server_ciphers off` and raise the HSTS `max-age`.
 - `nginx.tls.lint.enable` and `nginx.tls.lint.disabledRules` settings, and `# gmm-lint-disable-line` / `# gmm-lint-disable-next-line` comments to silence any diagnostic on one line.
 - `npm run tls:generate` / `tls:check` build the profile catalog from the pinned Mozilla guideline; the weekly drift workflow reports a newer guideline.
+- Hover on certificate files with subject, SANs, issuer, validity and days left, key type, chain and an **Open in CertView** link; hover on keys shows their type and whether they match the certificate.
+- Certificate diagnostics: expired or expiring (`nginx.certificates.expiryWarningDays`, default 30), key that does not match, encrypted key that cannot be checked, `server_name` outside the SANs, chain out of order or without the intermediate. Rule IDs are shared with HAProxy Config.
+- The **Open in CertView** CodeLens shows the days until the certificate expires.
+- `nginx.certificates.diagnostics` and `nginx.certificates.allowOutsideWorkspace` settings. Only files inside the workspace are read by default, and private keys are never displayed.
 
 ## [0.1.0] - 2026-12-02
 

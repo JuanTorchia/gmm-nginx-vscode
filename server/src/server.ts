@@ -20,12 +20,14 @@ import {
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCatalog } from './catalog/catalog';
 import { provideQuickFixes } from './codeactions/quickFixProvider';
+import { CertificateLoader } from './certificates/certificateLoader';
 import { provideCertificateLenses } from './codelens/certificateLens';
 import { provideCompletions } from './completion/completionProvider';
 import { DocumentPipeline } from './documentPipeline';
 import { DocumentState } from './documentState';
 import { provideFoldingRanges } from './folding/foldingProvider';
 import { formatEdits } from './formatting/formatter';
+import { provideCertificateHover } from './hover/certificateHover';
 import { provideHover } from './hover/hoverProvider';
 import { provideDefinition } from './navigation/definitionProvider';
 import { provideDocumentLinks } from './navigation/documentLinkProvider';
@@ -98,7 +100,10 @@ connection.onCompletion((params): CompletionItem[] => {
 
 connection.onHover((params): Hover | null => {
   const ast = astCache.get(params.textDocument.uri);
-  return ast ? provideHover(ast, getCatalog(), params.position) : null;
+  if (!ast) return null;
+  const paths = createPathResolver(params.textDocument.uri, workspaceRoots);
+  const certificate = paths ? provideCertificateHover(ast, params.position, new CertificateLoader(paths, settings.lint.certificates)) : null;
+  return certificate ?? provideHover(ast, getCatalog(), params.position);
 });
 
 connection.onDocumentSymbol((params): DocumentSymbol[] => {
@@ -128,7 +133,8 @@ connection.onDocumentLinks((params): DocumentLink[] => {
 connection.onCodeLens((params): CodeLens[] => {
   const ast = astCache.get(params.textDocument.uri);
   if (!ast || !settings.certViewCodeLens) return [];
-  return provideCertificateLenses(ast, createPathResolver(params.textDocument.uri, workspaceRoots));
+  const paths = createPathResolver(params.textDocument.uri, workspaceRoots);
+  return provideCertificateLenses(ast, paths, paths && new CertificateLoader(paths, settings.lint.certificates));
 });
 
 connection.onCodeAction((params): CodeAction[] =>

@@ -19,11 +19,20 @@ export function readFixture(relative: string): string {
 }
 
 /** Lints text as if it were the file at `filePath` (default: an untitled-like path with no files around). */
-export function lint(text: string, options: Partial<LintOptions> = {}, filePath?: string): Diagnostic[] {
+/** Fixed clock for certificate expiry: the fixture leaf certificates are valid until 2027-01-01. */
+export const NOW = new Date('2026-06-01T00:00:00Z');
+
+export function lint(
+  text: string,
+  options: Partial<LintOptions> = {},
+  filePath?: string,
+  now: Date = NOW,
+  workspaceRoots: readonly string[] = [FIXTURES]
+): Diagnostic[] {
   const uri = filePath ? pathToFileURL(filePath).toString() : 'untitled:test.conf';
   const document = parseNginx(text, uri);
-  const paths = filePath ? new PathResolver(filePath, [FIXTURES]) : undefined;
-  return validate(document, getCatalog(), { ...DEFAULT_LINT_OPTIONS, ...options }, paths);
+  const paths = filePath ? new PathResolver(filePath, workspaceRoots) : undefined;
+  return validate(document, getCatalog(), { ...DEFAULT_LINT_OPTIONS, ...options }, paths, now);
 }
 
 export function lintFixture(relative: string, options: Partial<LintOptions> = {}): Diagnostic[] {
