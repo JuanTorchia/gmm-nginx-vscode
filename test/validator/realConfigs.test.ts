@@ -14,6 +14,7 @@ const VALID_CONFIGS = [
   'debian/mime.types',
   'docker/default.conf',
   'docker/spa.conf',
+  'docker/templates/default.conf.template',
   'stream/nginx.conf',
   'stream/stream.d.conf',
   'openresty.conf',

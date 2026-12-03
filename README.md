@@ -127,10 +127,10 @@ TextMate grammar for directives, blocks, `location` modifiers and patterns, vari
 
 ## File detection
 
-The `nginx` language is used for `nginx.conf`, `nginx*.conf`, `*.nginx`, `*.nginxconf`, `fastcgi_params`, `fastcgi.conf`, `scgi_params`, `uwsgi_params`, `proxy_params`, and any file under `sites-available/`, `sites-enabled/`, `conf.d/*.conf` or an `nginx/` folder. For other names, pick **NGINX** in the language picker or add a `files.associations` entry:
+The `nginx` language is used for `nginx.conf`, `nginx*.conf`, `*.nginx`, `*.nginxconf`, `fastcgi_params`, `fastcgi.conf`, `scgi_params`, `uwsgi_params`, `proxy_params`, and any file under `sites-available/`, `sites-enabled/`, `conf.d/*.conf` or an `nginx/` folder. Templates of the official Docker image (`*.conf.template`, and `*.template` under an `nginx/` folder) are nginx too: their `${VAR}` placeholders are left alone, and the TLS lint skips values that envsubst only fills in when the container starts. For other names, pick **NGINX** in the language picker or add a `files.associations` entry:
 
 ```json
-"files.associations": { "*.conf.template": "nginx" }
+"files.associations": { "*.tmpl": "nginx" }
 ```
 
 Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, syslog-ng under `conf.d/`) get no diagnostics.

@@ -4,6 +4,10 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- `*.conf.template` files (and `*.template` under an `nginx/` folder), the envsubst templates of the official Docker image, open as nginx. The TLS lint skips `${VAR}` placeholders whose value is only known when the container starts.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
