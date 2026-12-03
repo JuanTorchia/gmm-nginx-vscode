@@ -41,6 +41,9 @@ class TlsChecker {
     const { document, contexts } = this.context;
     for (const directive of walkDirectives(document.directives)) {
       if (contexts.contextOf(directive).opaque) continue;
+      // A `$` (an envsubst placeholder of a `.conf.template`, or an nginx variable)
+      // means the value is only known at runtime, so there is nothing to check.
+      if (directive.args.some((arg) => arg.value.includes('$'))) continue;
       switch (directive.name) {
         case 'ssl_protocols':
           this.checkProtocols(directive);

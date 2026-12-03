@@ -79,7 +79,9 @@
           "**/sites-available/*",
           "**/sites-enabled/*",
           "**/conf.d/*.conf",
-          "**/*.nginx.conf"
+          "**/*.nginx.conf",
+          "**/*.conf.template",
+          "**/nginx/**/*.template"
         ],
         "configuration": "./language-configuration.json",
         "firstLine": "^\\s*(?:user\\s+\\S+.*;|worker_processes\\s|events\\s*\\{|http\\s*\\{|#\\s*nginx\\b)"

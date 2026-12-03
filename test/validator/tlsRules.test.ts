@@ -239,3 +239,13 @@ describe('quick fixes', () => {
     expect(provideQuickFixes('file:///a.conf', [{ ...diagnostics[0], source: 'other' }])).toEqual([]);
   });
 });
+
+describe('envsubst templates', () => {
+  it('skips placeholders whose value is only known when the container starts', () => {
+    expect(describe_(lintFixture('docker/templates/default.conf.template', { missingCertificates: false }))).toEqual([]);
+  });
+
+  it('still checks literal values in a template', () => {
+    expect(codes(lint(main(`server { listen \${PORT} ssl; ${HSTS} ssl_protocols TLSv1 TLSv1.2; ssl_ciphers \${CIPHERS}; }`)))).toEqual(['tls-weak-protocol']);
+  });
+});

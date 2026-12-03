@@ -67,4 +67,8 @@ describe('file detection', () => {
       expect.arrayContaining(['**/sites-available/*', '**/sites-enabled/*', '**/conf.d/*.conf'])
     );
   });
+
+  it('recognizes envsubst templates of the official Docker image', () => {
+    expect(language.filenamePatterns).toEqual(expect.arrayContaining(['**/*.conf.template', '**/nginx/**/*.template']));
+  });
 });
