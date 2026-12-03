@@ -7,6 +7,7 @@ All notable changes to this extension are documented here. The format follows [K
 ### Added
 
 - `*.conf.template` files (and `*.template` under an `nginx/` folder), the envsubst templates of the official Docker image, open as nginx. The TLS lint skips `${VAR}` placeholders whose value is only known when the container starts.
+- Security lint (`nginx.security.lint.*`, rule IDs `sec-*`): `alias` path traversal, `add_header` lists dropped by a nested block, upstreams or redirects built from a client-controlled Host header, `server_tokens on`, `if` inside `location`, `allow` without `deny all`, ports without a `default_server`, `valid_referers none`, `add_header Content-Type` and unanchored extension regexes that reach a backend. Silenced with the same `gmm-lint-disable-*` comments as the TLS lint.
 
 ## [0.2.0] - 2026-12-03
 

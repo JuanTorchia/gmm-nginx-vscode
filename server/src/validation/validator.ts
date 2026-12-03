@@ -9,11 +9,12 @@ import { missingCertificateRule } from './rules/missingCertificateRule';
 import { proxyPassRule } from './rules/proxyPassRule';
 import { LintOptions, Rule } from './rules/shared';
 import { structureRule } from './rules/structureRule';
+import { securityRule } from './rules/securityRule';
 import { tlsRule } from './rules/tlsRule';
 import { applySuppressions } from './suppression';
 import { looksLikeNginx } from './nginxShape';
 
-const RULES: readonly Rule[] = [structureRule, directiveRule, proxyPassRule, missingCertificateRule, tlsRule, certificateRule];
+const RULES: readonly Rule[] = [structureRule, directiveRule, proxyPassRule, missingCertificateRule, tlsRule, securityRule, certificateRule];
 
 /** Runs every validation rule over a parsed document. */
 export function validate(
