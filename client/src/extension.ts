@@ -48,6 +48,8 @@ function createLanguageClient(context: ExtensionContext): LanguageClient {
       { scheme: 'untitled', language: 'nginx' },
     ],
     outputChannelName: 'NGINX',
+    // Certificate hovers link to "Open in CertView"; no other command can run from server markdown.
+    markdown: { isTrusted: { enabledCommands: [OPEN_IN_CERTVIEW_COMMAND] } },
     traceOutputChannel: window.createOutputChannel('NGINX (Trace)', { log: true }),
     middleware: {
       provideCodeLenses: async (document, token, next) => {

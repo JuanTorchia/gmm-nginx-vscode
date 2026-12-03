@@ -4,6 +4,7 @@ import { ContextResolver } from '../../catalog/context';
 import { NginxDocument } from '../../parser/ast';
 import { PathResolver } from '../../navigation/pathResolver';
 import { TlsProfileName } from '../tls/profiles';
+import { CertificateOptions, DEFAULT_CERTIFICATE_OPTIONS } from '../../certificates/options';
 
 export const DIAGNOSTIC_SOURCE = 'nginx';
 
@@ -13,6 +14,7 @@ export interface LintOptions {
   readonly ignoredDirectives: readonly string[];
   readonly missingCertificates: boolean;
   readonly tls: TlsLintOptions;
+  readonly certificates: CertificateOptions;
 }
 
 /** `nginx.tls.*`: the Mozilla TLS lint (docs/tls-lint.md). */
@@ -27,6 +29,7 @@ export const DEFAULT_LINT_OPTIONS: LintOptions = {
   ignoredDirectives: [],
   missingCertificates: true,
   tls: { enabled: true, profile: 'intermediate', disabledRules: [] },
+  certificates: DEFAULT_CERTIFICATE_OPTIONS,
 };
 
 export interface RuleContext {
@@ -36,6 +39,8 @@ export interface RuleContext {
   readonly options: LintOptions;
   /** Undefined for documents that are not on disk. */
   readonly paths?: PathResolver;
+  /** Reference time for certificate expiry. */
+  readonly now: Date;
 }
 
 /** A validation rule: inspects the whole document and reports diagnostics. */
@@ -61,6 +66,13 @@ export const Codes = {
   tlsPreferServerCiphers: 'tls-prefer-server-ciphers',
   tlsWeakDhparam: 'tls-weak-dhparam',
   tlsSessionTickets: 'tls-session-tickets',
+  certExpired: 'cert-expired',
+  certExpiring: 'cert-expiring',
+  certKeyMismatch: 'cert-key-mismatch',
+  certKeyUnverifiable: 'cert-key-unverifiable',
+  certNameMismatch: 'cert-name-mismatch',
+  certChainOrder: 'cert-chain-order',
+  certChainIncomplete: 'cert-chain-incomplete',
 } as const;
 
 /** Every TLS lint rule ID, in the order of docs/tls-lint.md. */

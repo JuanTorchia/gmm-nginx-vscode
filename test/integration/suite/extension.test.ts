@@ -128,4 +128,16 @@ suite('nginx extension', () => {
     const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>('vscode.executeCodeLensProvider', doc.uri);
     assert.deepStrictEqual(lenses.filter((lens) => lens.command?.command === 'nginx.openInCertView'), []);
   });
+
+  test('summarizes the referenced certificate on hover', async () => {
+    const doc = await open('certs/site.conf');
+    const hovers = await waitFor(
+      () => vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', doc.uri, new vscode.Position(3, 22)),
+      (h) => h.length > 0
+    );
+    const markdown = hovers.flatMap((h) => h.contents.map((c) => (typeof c === 'string' ? c : 'value' in c ? c.value : ''))).join('');
+    assert.ok(markdown.includes('**Certificate** `example.pem`'), markdown);
+    assert.ok(markdown.includes('DNS:www.example.test'), markdown);
+    assert.ok(markdown.includes('command:nginx.openInCertView'), markdown);
+  });
 });

@@ -94,11 +94,26 @@ Only the directives valid in the current block (`http`, `server`, `location`, `u
 
 **Format Document** only re-indents by block depth and trims trailing whitespace. It never joins, splits, adds or removes lines, never touches the text of comments, multi-line strings or Lua code, and running it twice changes nothing. It is tested for exactly that on every fixture and on 560+ real configs.
 
+### Certificate details and checks
+
+Hover the file of `ssl_certificate`, `ssl_trusted_certificate` and friends to see the subject, SANs, issuer, validity with the days left, key type and chain, with an **Open in CertView** link. Hover `ssl_certificate_key` to see the key type and whether it matches the certificate — never its content.
+
+| Check | Severity |
+| --- | --- |
+| `cert-expired` — the certificate (or one in its chain) has expired | Warning |
+| `cert-expiring` — it expires within `nginx.certificates.expiryWarningDays` (30) | Warning |
+| `cert-key-mismatch` — `ssl_certificate_key` does not belong to the certificate | Error |
+| `cert-key-unverifiable` — the key is encrypted | Information |
+| `cert-name-mismatch` — a `server_name` is not in the certificate's SANs | Warning |
+| `cert-chain-order` / `cert-chain-incomplete` — the chain is not leaf-first, or the intermediate is missing | Information |
+
+Only files inside your workspace are read (production paths such as `/etc/nginx/ssl/site.pem` are mapped into it, like includes). To read files elsewhere on this machine, turn on `nginx.certificates.allowOutsideWorkspace`. Everything uses Node's built-in `crypto`.
+
 ### Open certificates in CertView
 
 ![Open in CertView](docs/images/certview-lens.png)
 
-With the free [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension installed, an **Open in CertView** CodeLens appears above `ssl_certificate`, `ssl_trusted_certificate`, `ssl_client_certificate` and their `proxy_`/`grpc_`/`uwsgi_` variants. One click shows the subject, SANs, validity, chain and lint findings of the certificate nginx will serve.
+With the free [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension installed, an **Open in CertView** CodeLens (with the days until expiry) appears above `ssl_certificate`, `ssl_trusted_certificate`, `ssl_client_certificate` and their `proxy_`/`grpc_`/`uwsgi_` variants. One click shows the subject, SANs, validity, chain and lint findings of the certificate nginx will serve.
 
 ![CertView](docs/images/certview.png)
 
@@ -131,13 +146,16 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 | `nginx.tls.lint.enable` | `true` | Check TLS settings against the Mozilla guidelines. |
 | `nginx.tls.profile` | `intermediate` | Mozilla profile: `intermediate` or `modern`. |
 | `nginx.tls.lint.disabledRules` | `[]` | TLS rule IDs that are never reported. |
+| `nginx.certificates.diagnostics` | `true` | Report expired/expiring certificates, mismatched keys, names outside the SANs and chain problems. |
+| `nginx.certificates.expiryWarningDays` | `30` | Days before expiry that `cert-expiring` starts. |
+| `nginx.certificates.allowOutsideWorkspace` | `false` | Read certificate and key files outside the workspace. |
 | `nginx.completion.enable` | `true` | Context-aware completion. |
 | `nginx.certView.codeLens` | `true` | Show **Open in CertView** when CertView is installed. |
 | `nginx.trace.server` | `off` | Language server protocol tracing. |
 
 ## Privacy
 
-No telemetry, no network access. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks) and checks whether referenced certificate files exist — it never reads their contents. The only file it reads is an `ssl_dhparam` file inside your workspace, to measure its size.
+No telemetry, no network access. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks) and the certificate, key and `ssl_dhparam` files they reference inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere.
 
 ## Development
 
@@ -149,7 +167,7 @@ npm run catalog:generate  # refresh the directive catalog from nginx.org
 npm run tls:generate      # refresh the Mozilla TLS profiles (pinned guideline)
 ```
 
-See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md) and [docs/tls-lint.md](docs/tls-lint.md).
+See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/tls-lint.md](docs/tls-lint.md) and [docs/certificates.md](docs/certificates.md).
 
 ## License
 
