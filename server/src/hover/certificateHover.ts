@@ -34,8 +34,8 @@ function certificateHover(reference: string, loader: CertificateLoader, now: Dat
   if (!loaded) return undefined;
   const [first, ...rest] = loaded.certificates;
   const count = loaded.certificates.length;
-  const lines = [`**Certificate** \`${path.basename(loaded.file)}\`${count > 1 ? ` · ${count} certificates` : ''}`, '', ...summary(first, now)];
-  if (rest.length > 0) lines.push('', `**Chain:** ${loaded.certificates.map((c) => commonName(c)).join(' → ')}`);
+  const lines = [`**Certificate** \`${path.basename(loaded.file).replace(/`/g, '')}\`${count > 1 ? ` · ${count} certificates` : ''}`, '', ...summary(first, now)];
+  if (rest.length > 0) lines.push('', `**Chain:** ${loaded.certificates.map((c) => escape(commonName(c))).join(' → ')}`);
   const args = encodeURIComponent(JSON.stringify([pathToFileURL(loaded.file).toString()]));
   lines.push('', `[Open in CertView](command:${OPEN_IN_CERTVIEW_COMMAND}?${args})`);
   return lines.join('\n');
@@ -63,7 +63,7 @@ function keyHover(document: NginxDocument, keyDirective: Directive, loader: Cert
   if (!key || key.kind === 'invalid') return undefined;
   if (key.kind === 'encrypted') return '**Private key** · encrypted (cannot be checked against the certificate)';
   const certificate = pairedCertificate(document, keyDirective, loader);
-  const match = certificate === undefined ? '' : certificate.checkPrivateKey(key.key) ? ` · matches "${commonName(certificate)}"` : ` · **does not match "${commonName(certificate)}"**`;
+  const match = certificate === undefined ? '' : certificate.checkPrivateKey(key.key) ? ` · matches "${escape(commonName(certificate))}"` : ` · **does not match "${escape(commonName(certificate))}"**`;
   return `**Private key** · ${key.description}${match}`;
 }
 
@@ -80,6 +80,7 @@ function day(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** Certificate fields are attacker-controlled text inside trusted markdown: escape every markdown character. */
 function escape(text: string): string {
-  return text.replace(/[|\\`*_[\]<>]/g, '\\$&');
+  return text.replace(/[\\`*_{}[\]()<>#+!|~&-]/g, '\\$&').replace(/\r?\n/g, ' ');
 }

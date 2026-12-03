@@ -7,7 +7,8 @@ import { provideCertificateLenses } from '../../server/src/codelens/certificateL
 import { provideCertificateHover } from '../../server/src/hover/certificateHover';
 import { PathResolver } from '../../server/src/navigation/pathResolver';
 import { parseNginx } from '../../server/src/parser/parser';
-import { writeTestPki } from '../helpers/certificates';
+import { createCertificate, writeTestPki } from '../helpers/certificates';
+import { generateKeyPairSync } from 'crypto';
 import { NOW } from '../helpers/lint';
 
 let pki: string;
@@ -39,6 +40,16 @@ describe('certificate hover', () => {
     expect(value).toContain('| Key | EC P-256 |');
     expect(value).toContain('**Chain:** example.test → GMM Test Intermediate CA');
     expect(value).toMatch(/\[Open in CertView\]\(command:nginx\.openInCertView\?%5B%22file%3A.*fullchain\.pem%22%5D\)/);
+  });
+
+  it('escapes certificate fields so they cannot inject links into the trusted hover', () => {
+    const key = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey;
+    const evil = '[x](command:workbench.action.terminal.new) <img> # `y`';
+    fs.writeFileSync(path.join(pki, 'evil.pem'), createCertificate({ commonName: evil, key, notBefore: '2026-01-01', notAfter: '2027-01-01', sans: ['a.test'] }));
+    const value = hoverAt('ssl_certificate evil.pem;', 0)!;
+    expect(value).toContain('| Subject | CN=\\[x\\]\\(command:workbench.action.terminal.new\\) ');
+    expect(value).toContain('\\# \\`y\\`, O=GMM Test |');
+    expect(value).not.toContain('](command:workbench');
   });
 
   it('flags expired certificates', () => {
