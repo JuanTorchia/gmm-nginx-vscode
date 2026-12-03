@@ -4,6 +4,13 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- TLS lint against the Mozilla Server Side TLS guidelines (6.0, `intermediate` or `modern` via `nginx.tls.profile`): deprecated protocols, weak ciphers, ciphers and protocols outside the profile, missing or short HSTS, OCSP stapling without a resolver, `ssl_prefer_server_ciphers`, weak DH parameters and static session ticket keys. Rule IDs are shared with HAProxy Config.
+- Quick fixes to replace `ssl_protocols` with the profile's, set `ssl_prefer_server_ciphers off` and raise the HSTS `max-age`.
+- `nginx.tls.lint.enable` and `nginx.tls.lint.disabledRules` settings, and `# gmm-lint-disable-line` / `# gmm-lint-disable-next-line` comments to silence any diagnostic on one line.
+- `npm run tls:generate` / `tls:check` build the profile catalog from the pinned Mozilla guideline; the weekly drift workflow reports a newer guideline.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

@@ -1,4 +1,6 @@
 import {
+  CodeAction,
+  CodeActionKind,
   CodeLens,
   CompletionItem,
   createConnection,
@@ -17,6 +19,7 @@ import {
 } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCatalog } from './catalog/catalog';
+import { provideQuickFixes } from './codeactions/quickFixProvider';
 import { provideCertificateLenses } from './codelens/certificateLens';
 import { provideCompletions } from './completion/completionProvider';
 import { DocumentPipeline } from './documentPipeline';
@@ -58,6 +61,7 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
       documentLinkProvider: { resolveProvider: false },
       foldingRangeProvider: true,
       codeLensProvider: { resolveProvider: false },
+      codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
     },
   };
 });
@@ -126,6 +130,10 @@ connection.onCodeLens((params): CodeLens[] => {
   if (!ast || !settings.certViewCodeLens) return [];
   return provideCertificateLenses(ast, createPathResolver(params.textDocument.uri, workspaceRoots));
 });
+
+connection.onCodeAction((params): CodeAction[] =>
+  provideQuickFixes(params.textDocument.uri, params.context.diagnostics)
+);
 
 connection.onDocumentFormatting((params): TextEdit[] => {
   const doc = documents.get(params.textDocument.uri);

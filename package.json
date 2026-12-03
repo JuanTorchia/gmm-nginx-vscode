@@ -41,7 +41,10 @@
     "devops",
     "sre",
     "ssl",
-    "certificates"
+    "certificates",
+    "tls",
+    "mozilla",
+    "hsts"
   ],
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -121,6 +124,45 @@
           "default": true,
           "markdownDescription": "Report `ssl_certificate`, `ssl_certificate_key` and related files that cannot be found next to the config or in the workspace (production paths such as `/etc/nginx/ssl/site.pem` are also searched as `<workspace>/ssl/site.pem`, …). Information only — turn it off when certificates exist only on the server."
         },
+        "nginx.tls.lint.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Check `ssl_*` directives against the [Mozilla Server Side TLS guidelines](https://ssl-config.mozilla.org/) (guideline 6.0): deprecated protocols, weak ciphers, HSTS, OCSP stapling, cipher order, DH parameters and session tickets."
+        },
+        "nginx.tls.profile": {
+          "type": "string",
+          "default": "intermediate",
+          "enum": [
+            "intermediate",
+            "modern"
+          ],
+          "enumDescriptions": [
+            "TLS 1.2 and 1.3 with AEAD ciphers. Recommended for almost every server.",
+            "TLS 1.3 only, for services whose clients are all recent."
+          ],
+          "markdownDescription": "Mozilla profile used by the TLS lint."
+        },
+        "nginx.tls.lint.disabledRules": {
+          "type": "array",
+          "default": [],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "tls-weak-protocol",
+              "tls-protocol-not-in-profile",
+              "tls-weak-cipher",
+              "tls-cipher-not-in-profile",
+              "tls-hsts-missing",
+              "tls-hsts-short-max-age",
+              "tls-ocsp-no-resolver",
+              "tls-prefer-server-ciphers",
+              "tls-weak-dhparam",
+              "tls-session-tickets"
+            ]
+          },
+          "markdownDescription": "TLS lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-line <rule>` at its end or `# gmm-lint-disable-next-line <rule>` above it."
+        },
         "nginx.completion.enable": {
           "type": "boolean",
           "default": true,
@@ -178,6 +220,8 @@
     "test:integration": "tsc -p test/integration/tsconfig.json && node ./test/integration/runTests.js",
     "catalog:generate": "node scripts/generate-catalog.cjs",
     "catalog:check": "node scripts/generate-catalog.cjs --check",
+    "tls:generate": "node scripts/generate-tls-profiles.cjs",
+    "tls:check": "node scripts/generate-tls-profiles.cjs --check",
     "package": "vsce package --no-dependencies",
     "package:check": "node scripts/check-vsix-contents.cjs",
     "demo:capture": "npm run build && tsc -p test/integration/tsconfig.json && xvfb-run -a -s \"-screen 0 1600x1000x24\" node ./test/integration/runTests.js --demo",

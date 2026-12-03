@@ -34,3 +34,41 @@ describe('catalog generator', () => {
     expect(entry.description).not.toContain('Embedded Variables');
   });
 });
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { buildCatalog, formatVersion } = require('../../scripts/generate-tls-profiles.cjs');
+
+describe('TLS profile generator', () => {
+  const configuration = (versions: string[]): Record<string, unknown> => ({
+    tls_versions: versions,
+    ciphers: { iana: ['IGNORED'], openssl: ['ECDHE-RSA-AES128-GCM-SHA256'] },
+    ciphersuites: ['TLS_AES_128_GCM_SHA256'],
+    tls_curves: ['X25519'],
+    dh_param_size: 2048,
+    hsts_min_age: 63072000,
+    ocsp_staple: true,
+    server_preferred_order: false,
+    oldest_clients: ['ignored'],
+  });
+
+  it('keeps the fields the lint uses and normalizes the version', () => {
+    const catalog = buildCatalog({ version: 6, configurations: { intermediate: configuration(['TLSv1.2']), modern: configuration(['TLSv1.3']), old: {} } });
+    expect(catalog.version).toBe('6.0');
+    expect(Object.keys(catalog.profiles)).toEqual(['intermediate', 'modern']);
+    expect(catalog.profiles.modern).toEqual({
+      protocols: ['TLSv1.3'],
+      ciphers: ['ECDHE-RSA-AES128-GCM-SHA256'],
+      ciphersuites: ['TLS_AES_128_GCM_SHA256'],
+      curves: ['X25519'],
+      dhParamSize: 2048,
+      hstsMinAge: 63072000,
+      ocspStaple: true,
+      serverPreferredOrder: false,
+    });
+    expect(formatVersion(5.7)).toBe('5.7');
+  });
+
+  it('fails when a profile is missing', () => {
+    expect(() => buildCatalog({ version: 7, configurations: { intermediate: configuration([]) } })).toThrow('has no "modern" configuration');
+  });
+});

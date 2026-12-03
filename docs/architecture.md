@@ -13,6 +13,7 @@ server/src/server.ts           LSP wiring only
         ├─ completion/ hover/ symbols/ folding/ formatting/ codelens/
         └─ navigation/         path & glob resolution, include/upstream definitions, links
 server/src/data/directives.json   generated from nginx.org (scripts/generate-catalog.cjs)
+server/src/data/mozilla-tls.json  generated from the Mozilla TLS guideline (scripts/generate-tls-profiles.cjs)
 ```
 
 ## Parser
@@ -33,6 +34,9 @@ Each catalog entry is one directive as documented by one module (`server` has fo
 | Unknown / out of context / argument count / `{ }` misuse | `validation/rules/directiveRule.ts` |
 | `proxy_pass` scheme (http only) | `validation/rules/proxyPassRule.ts` |
 | Missing certificate files (information) | `validation/rules/missingCertificateRule.ts` |
+| Mozilla TLS lint (`tls-*`, see [tls-lint.md](tls-lint.md)) | `validation/rules/tlsRule.ts`, `validation/tls/` |
+
+`validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-line` / `# gmm-lint-disable-next-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix.
 
 `nginxShape.ts` turns validation off for files that are not nginx at all (most statements are not nginx directives), because `conf.d/*.conf` also matches Apache, Dovecot or rspamd files.
 

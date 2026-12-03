@@ -40,6 +40,32 @@ Contexts follow the docs exactly, including `http` vs `stream` vs `mail` (`serve
 
 Directives of common third-party modules (Lua/OpenResty, headers-more, Brotli, Passenger, ModSecurity, GeoIP2, VTS, set-misc, …) are never reported, Lua blocks are skipped verbatim, and you can add your own module's directives to `nginx.validate.ignoredDirectives`.
 
+### TLS lint against the Mozilla guidelines
+
+`ssl_*` directives are checked against the [Mozilla Server Side TLS](https://ssl-config.mozilla.org/) profile you pick in `nginx.tls.profile` (`intermediate`, the default, or `modern`; guideline 6.0). The same rules run in [HAProxy Config](https://github.com/JuanTorchia/gmm-haproxy-vscode).
+
+| Rule | Severity | Example |
+| --- | --- | --- |
+| `tls-weak-protocol` | Warning | `ssl_protocols TLSv1 TLSv1.1 TLSv1.2;` — quick fix: the profile's protocols |
+| `tls-protocol-not-in-profile` | Information | `TLSv1.2` under `modern` — same quick fix |
+| `tls-weak-cipher` | Warning | RC4, 3DES/DES, EXPORT, NULL, MD5, CBC-SHA1 suites, or `ALL`/`MEDIUM`/`LOW` |
+| `tls-cipher-not-in-profile` | Information | `HIGH:!aNULL`, or a TLS 1.3 ciphersuite outside the profile |
+| `tls-hsts-missing` | Information | An `ssl`/`quic` server without `Strict-Transport-Security`, or a `location` whose own `add_header` drops it |
+| `tls-hsts-short-max-age` | Information | `max-age=31536000` — quick fix: `63072000` |
+| `tls-ocsp-no-resolver` | Warning | `ssl_stapling on;` with no `resolver` |
+| `tls-prefer-server-ciphers` | Information | `ssl_prefer_server_ciphers on;` — quick fix: `off` |
+| `tls-weak-dhparam` | Warning | `ssl_dhparam` with fewer than 2048 bits (read from the file in your workspace, or its name) |
+| `tls-session-tickets` | Information | `ssl_session_ticket_key` (static keys, never rotated) |
+
+Configs produced by the Mozilla generator report nothing under their profile. Turn single rules off with `nginx.tls.lint.disabledRules`, the whole lint with `nginx.tls.lint.enable`, or one line with a comment:
+
+```nginx
+# gmm-lint-disable-next-line tls-weak-protocol
+ssl_protocols TLSv1.1 TLSv1.2 TLSv1.3;
+```
+
+Includes are not followed, so when a header or `resolver` may come from an included file the lint stays silent rather than guess.
+
 ### Hover docs from nginx.org
 
 ![Hover documentation](docs/images/hover.png)
@@ -102,13 +128,16 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 | `nginx.validate.unknownDirectives` | `true` | Warn about directives outside nginx and its official modules. |
 | `nginx.validate.ignoredDirectives` | `[]` | Directive names never reported as unknown (third-party modules). |
 | `nginx.validate.missingCertificates` | `true` | Report certificate/key files that cannot be found locally (information). |
+| `nginx.tls.lint.enable` | `true` | Check TLS settings against the Mozilla guidelines. |
+| `nginx.tls.profile` | `intermediate` | Mozilla profile: `intermediate` or `modern`. |
+| `nginx.tls.lint.disabledRules` | `[]` | TLS rule IDs that are never reported. |
 | `nginx.completion.enable` | `true` | Context-aware completion. |
 | `nginx.certView.codeLens` | `true` | Show **Open in CertView** when CertView is installed. |
 | `nginx.trace.server` | `off` | Language server protocol tracing. |
 
 ## Privacy
 
-No telemetry, no network access. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks) and checks whether referenced certificate files exist — it never reads their contents.
+No telemetry, no network access. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks) and checks whether referenced certificate files exist — it never reads their contents. The only file it reads is an `ssl_dhparam` file inside your workspace, to measure its size.
 
 ## Development
 
@@ -117,9 +146,10 @@ npm ci && npm ci --prefix client && npm ci --prefix server
 npm run build
 npm test                  # unit + integration (integration needs a display, e.g. xvfb-run)
 npm run catalog:generate  # refresh the directive catalog from nginx.org
+npm run tls:generate      # refresh the Mozilla TLS profiles (pinned guideline)
 ```
 
-See [docs/development.md](docs/development.md) and [docs/architecture.md](docs/architecture.md).
+See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md) and [docs/tls-lint.md](docs/tls-lint.md).
 
 ## License
 

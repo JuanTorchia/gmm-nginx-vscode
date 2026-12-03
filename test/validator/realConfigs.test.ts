@@ -1,3 +1,4 @@
+import { DEFAULT_LINT_OPTIONS } from '../../server/src/validation/rules/shared';
 import { describe_, lintFixture } from '../helpers/lint';
 
 /** Every fixture here passes `nginx -t` (nginx 1.31) — the linter must stay silent on them. */
@@ -22,6 +23,6 @@ const VALID_CONFIGS = [
 
 describe('real-world configs produce no diagnostics', () => {
   it.each(VALID_CONFIGS)('%s', (fixture) => {
-    expect(describe_(lintFixture(fixture, { missingCertificates: false }))).toEqual([]);
+    expect(describe_(lintFixture(fixture, { missingCertificates: false, tls: { ...DEFAULT_LINT_OPTIONS.tls, enabled: false } }))).toEqual([]);
   });
 });

@@ -51,7 +51,7 @@ export const nodeFileSystem: FileSystem = {
 export class PathResolver {
   constructor(
     private readonly documentPath: string,
-    private readonly workspaceRoots: readonly string[],
+    readonly workspaceRoots: readonly string[],
     private readonly fileSystem: FileSystem = nodeFileSystem
   ) {}
 

@@ -3,6 +3,7 @@ import { Catalog } from '../../catalog/catalog';
 import { ContextResolver } from '../../catalog/context';
 import { NginxDocument } from '../../parser/ast';
 import { PathResolver } from '../../navigation/pathResolver';
+import { TlsProfileName } from '../tls/profiles';
 
 export const DIAGNOSTIC_SOURCE = 'nginx';
 
@@ -11,12 +12,21 @@ export interface LintOptions {
   readonly unknownDirectives: boolean;
   readonly ignoredDirectives: readonly string[];
   readonly missingCertificates: boolean;
+  readonly tls: TlsLintOptions;
+}
+
+/** `nginx.tls.*`: the Mozilla TLS lint (docs/tls-lint.md). */
+export interface TlsLintOptions {
+  readonly enabled: boolean;
+  readonly profile: TlsProfileName;
+  readonly disabledRules: readonly string[];
 }
 
 export const DEFAULT_LINT_OPTIONS: LintOptions = {
   unknownDirectives: true,
   ignoredDirectives: [],
   missingCertificates: true,
+  tls: { enabled: true, profile: 'intermediate', disabledRules: [] },
 };
 
 export interface RuleContext {
@@ -41,7 +51,35 @@ export const Codes = {
   unexpectedBlock: 'unexpected-block',
   proxyPassScheme: 'proxy-pass-scheme',
   missingCertificate: 'missing-certificate',
+  tlsWeakProtocol: 'tls-weak-protocol',
+  tlsProtocolNotInProfile: 'tls-protocol-not-in-profile',
+  tlsWeakCipher: 'tls-weak-cipher',
+  tlsCipherNotInProfile: 'tls-cipher-not-in-profile',
+  tlsHstsMissing: 'tls-hsts-missing',
+  tlsHstsShortMaxAge: 'tls-hsts-short-max-age',
+  tlsOcspNoResolver: 'tls-ocsp-no-resolver',
+  tlsPreferServerCiphers: 'tls-prefer-server-ciphers',
+  tlsWeakDhparam: 'tls-weak-dhparam',
+  tlsSessionTickets: 'tls-session-tickets',
 } as const;
+
+/** Every TLS lint rule ID, in the order of docs/tls-lint.md. */
+export const TLS_RULE_IDS: readonly string[] = Object.entries(Codes)
+  .filter(([key]) => key.startsWith('tls'))
+  .map(([, code]) => code);
+
+/** A text replacement offered as a quick fix, carried in `Diagnostic.data`. */
+export interface QuickFix {
+  readonly title: string;
+  readonly range: Range;
+  readonly newText: string;
+}
+
+export function isQuickFix(value: unknown): value is QuickFix {
+  if (typeof value !== 'object' || value === null) return false;
+  const fix = value as Partial<QuickFix>;
+  return typeof fix.title === 'string' && typeof fix.newText === 'string' && typeof fix.range === 'object';
+}
 
 export function diagnostic(
   range: Range,
@@ -50,4 +88,8 @@ export function diagnostic(
   severity: DiagnosticSeverity = DiagnosticSeverity.Error
 ): Diagnostic {
   return { range, message, code, severity, source: DIAGNOSTIC_SOURCE };
+}
+
+export function withQuickFix(target: Diagnostic, fix: QuickFix): Diagnostic {
+  return { ...target, data: fix };
 }
