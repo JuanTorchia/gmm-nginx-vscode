@@ -15,6 +15,7 @@ describe('settings', () => {
         completion: { enable: false },
         certView: { codeLens: false },
         tls: { profile: 'modern', lint: { enable: false, disabledRules: ['tls-session-tickets', 1] } },
+        security: { lint: { enable: false, disabledRules: ['sec-if-in-location', null] } },
         certificates: { diagnostics: false, expiryWarningDays: 14.7, allowOutsideWorkspace: true },
       })
     ).toEqual({
@@ -26,6 +27,7 @@ describe('settings', () => {
         missingCertificates: false,
         ignoredDirectives: ['foo'],
         tls: { enabled: false, profile: 'modern', disabledRules: ['tls-session-tickets'] },
+        security: { enabled: false, disabledRules: ['sec-if-in-location'] },
         certificates: { diagnostics: false, expiryWarningDays: 14, allowOutsideWorkspace: true },
       },
     });

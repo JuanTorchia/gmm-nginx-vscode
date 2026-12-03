@@ -66,6 +66,25 @@ ssl_protocols TLSv1.1 TLSv1.2 TLSv1.3;
 
 Includes are not followed, so when a header or `resolver` may come from an included file the lint stays silent rather than guess.
 
+### Security lint
+
+Common nginx misconfigurations are reported with the same switches and comments as the TLS lint (`nginx.security.lint.enable`, `nginx.security.lint.disabledRules`, `# gmm-lint-disable-next-line sec-…`). Each rule only fires when the whole scope it needs is in the file, so a level with an `include` is skipped.
+
+| Rule | Severity | Example |
+| --- | --- | --- |
+| `sec-alias-traversal` | Warning | `location /static { alias /var/www/static/; }` lets `/static../` reach the parent folder |
+| `sec-add-header-inheritance` | Information | A `location` with its own `add_header` drops the server's `X-Frame-Options`, CSP, … |
+| `sec-host-spoofing` | Warning / Information | `proxy_pass http://$host;` (Warning), or a redirect built from `$http_host` (Information) |
+| `sec-server-tokens` | Information | `server_tokens on;` |
+| `sec-if-in-location` | Information | `if` inside a `location` that does more than `return` or `rewrite … last` |
+| `sec-allow-without-deny` | Warning | `allow 10.0.0.0/8;` with no `deny all;` at the same level |
+| `sec-no-default-server` | Information | Two servers on `*:80` and neither is `default_server` |
+| `sec-valid-referers-none` | Information | `valid_referers none …` accepts requests without a Referer |
+| `sec-add-header-content-type` | Information | `add_header Content-Type …` (use `default_type`) |
+| `sec-unanchored-regex` | Information | `location ~ \.php { fastcgi_pass …; }` also matches `/uploads/a.php.png` |
+
+See [docs/security-lint.md](docs/security-lint.md) for what each rule checks and what it deliberately leaves alone.
+
 ### Hover docs from nginx.org
 
 ![Hover documentation](docs/images/hover.png)
@@ -146,6 +165,8 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 | `nginx.tls.lint.enable` | `true` | Check TLS settings against the Mozilla guidelines. |
 | `nginx.tls.profile` | `intermediate` | Mozilla profile: `intermediate` or `modern`. |
 | `nginx.tls.lint.disabledRules` | `[]` | TLS rule IDs that are never reported. |
+| `nginx.security.lint.enable` | `true` | Report common security misconfigurations. |
+| `nginx.security.lint.disabledRules` | `[]` | Security rule IDs that are never reported. |
 | `nginx.certificates.diagnostics` | `true` | Report expired/expiring certificates, mismatched keys, names outside the SANs and chain problems. |
 | `nginx.certificates.expiryWarningDays` | `30` | Days before expiry that `cert-expiring` starts. |
 | `nginx.certificates.allowOutsideWorkspace` | `false` | Read certificate and key files outside the workspace. |
@@ -167,7 +188,7 @@ npm run catalog:generate  # refresh the directive catalog from nginx.org
 npm run tls:generate      # refresh the Mozilla TLS profiles (pinned guideline)
 ```
 
-See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/tls-lint.md](docs/tls-lint.md) and [docs/certificates.md](docs/certificates.md).
+See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/tls-lint.md](docs/tls-lint.md), [docs/security-lint.md](docs/security-lint.md) and [docs/certificates.md](docs/certificates.md).
 
 ## License
 

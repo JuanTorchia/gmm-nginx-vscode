@@ -14,6 +14,7 @@ export interface LintOptions {
   readonly ignoredDirectives: readonly string[];
   readonly missingCertificates: boolean;
   readonly tls: TlsLintOptions;
+  readonly security: SecurityLintOptions;
   readonly certificates: CertificateOptions;
 }
 
@@ -24,11 +25,18 @@ export interface TlsLintOptions {
   readonly disabledRules: readonly string[];
 }
 
+/** `nginx.security.lint.*`: static security checks (docs/security-lint.md). */
+export interface SecurityLintOptions {
+  readonly enabled: boolean;
+  readonly disabledRules: readonly string[];
+}
+
 export const DEFAULT_LINT_OPTIONS: LintOptions = {
   unknownDirectives: true,
   ignoredDirectives: [],
   missingCertificates: true,
   tls: { enabled: true, profile: 'intermediate', disabledRules: [] },
+  security: { enabled: true, disabledRules: [] },
   certificates: DEFAULT_CERTIFICATE_OPTIONS,
 };
 
@@ -66,6 +74,16 @@ export const Codes = {
   tlsPreferServerCiphers: 'tls-prefer-server-ciphers',
   tlsWeakDhparam: 'tls-weak-dhparam',
   tlsSessionTickets: 'tls-session-tickets',
+  secAliasTraversal: 'sec-alias-traversal',
+  secAddHeaderInheritance: 'sec-add-header-inheritance',
+  secHostSpoofing: 'sec-host-spoofing',
+  secServerTokens: 'sec-server-tokens',
+  secIfInLocation: 'sec-if-in-location',
+  secAllowWithoutDeny: 'sec-allow-without-deny',
+  secNoDefaultServer: 'sec-no-default-server',
+  secValidReferersNone: 'sec-valid-referers-none',
+  secAddHeaderContentType: 'sec-add-header-content-type',
+  secUnanchoredRegex: 'sec-unanchored-regex',
   certExpired: 'cert-expired',
   certExpiring: 'cert-expiring',
   certKeyMismatch: 'cert-key-mismatch',
@@ -78,6 +96,11 @@ export const Codes = {
 /** Every TLS lint rule ID, in the order of docs/tls-lint.md. */
 export const TLS_RULE_IDS: readonly string[] = Object.entries(Codes)
   .filter(([key]) => key.startsWith('tls'))
+  .map(([, code]) => code);
+
+/** Every security lint rule ID, in the order of docs/security-lint.md. */
+export const SECURITY_RULE_IDS: readonly string[] = Object.entries(Codes)
+  .filter(([key]) => key.startsWith('sec'))
   .map(([, code]) => code);
 
 /** A text replacement offered as a quick fix, carried in `Diagnostic.data`. */

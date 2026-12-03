@@ -1,5 +1,5 @@
 import { CertificateOptions, DEFAULT_CERTIFICATE_OPTIONS } from './certificates/options';
-import { DEFAULT_LINT_OPTIONS, LintOptions, TlsLintOptions } from './validation/rules/shared';
+import { DEFAULT_LINT_OPTIONS, LintOptions, SecurityLintOptions, TlsLintOptions } from './validation/rules/shared';
 import { isTlsProfileName } from './validation/tls/profiles';
 
 /** Server-side settings mirroring the `nginx.*` contributes.configuration entries. */
@@ -25,6 +25,7 @@ export function parseServerSettings(config: unknown): ServerSettings {
   const certView = isRecord(config.certView) ? config.certView : {};
   const tls = isRecord(config.tls) ? config.tls : {};
   const certificates = isRecord(config.certificates) ? config.certificates : {};
+  const security = isRecord(config.security) ? config.security : {};
   return {
     validationEnabled: readBoolean(validate.enable, DEFAULT_SETTINGS.validationEnabled),
     completionEnabled: readBoolean(completion.enable, DEFAULT_SETTINGS.completionEnabled),
@@ -36,6 +37,7 @@ export function parseServerSettings(config: unknown): ServerSettings {
         ? validate.ignoredDirectives.filter((name): name is string => typeof name === 'string')
         : DEFAULT_LINT_OPTIONS.ignoredDirectives,
       tls: parseTlsOptions(tls),
+      security: parseSecurityOptions(security),
       certificates: parseCertificateOptions(certificates),
     },
   };
@@ -47,9 +49,16 @@ function parseTlsOptions(tls: Record<string, unknown>): TlsLintOptions {
   return {
     enabled: readBoolean(lint.enable, defaults.enabled),
     profile: isTlsProfileName(tls.profile) ? tls.profile : defaults.profile,
-    disabledRules: Array.isArray(lint.disabledRules)
-      ? lint.disabledRules.filter((rule): rule is string => typeof rule === 'string')
-      : defaults.disabledRules,
+    disabledRules: readStrings(lint.disabledRules, defaults.disabledRules),
+  };
+}
+
+function parseSecurityOptions(security: Record<string, unknown>): SecurityLintOptions {
+  const defaults = DEFAULT_LINT_OPTIONS.security;
+  const lint = isRecord(security.lint) ? security.lint : {};
+  return {
+    enabled: readBoolean(lint.enable, defaults.enabled),
+    disabledRules: readStrings(lint.disabledRules, defaults.disabledRules),
   };
 }
 
@@ -61,6 +70,10 @@ function parseCertificateOptions(certificates: Record<string, unknown>): Certifi
       typeof days === 'number' && Number.isFinite(days) && days >= 0 ? Math.floor(days) : DEFAULT_CERTIFICATE_OPTIONS.expiryWarningDays,
     allowOutsideWorkspace: readBoolean(certificates.allowOutsideWorkspace, DEFAULT_CERTIFICATE_OPTIONS.allowOutsideWorkspace),
   };
+}
+
+function readStrings(value: unknown, fallback: readonly string[]): readonly string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : fallback;
 }
 
 function readBoolean(value: unknown, fallback: boolean): boolean {

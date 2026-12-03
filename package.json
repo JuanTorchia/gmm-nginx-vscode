@@ -165,6 +165,32 @@
           },
           "markdownDescription": "TLS lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-line <rule>` at its end or `# gmm-lint-disable-next-line <rule>` above it."
         },
+        "nginx.security.lint.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Report common nginx security misconfigurations: `alias` path traversal, dropped `add_header` headers, upstreams picked from the client's Host header, `allow` without `deny all`, and more ([rules](https://github.com/JuanTorchia/gmm-nginx-vscode/blob/main/docs/security-lint.md))."
+        },
+        "nginx.security.lint.disabledRules": {
+          "type": "array",
+          "default": [],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "sec-alias-traversal",
+              "sec-add-header-inheritance",
+              "sec-host-spoofing",
+              "sec-server-tokens",
+              "sec-if-in-location",
+              "sec-allow-without-deny",
+              "sec-no-default-server",
+              "sec-valid-referers-none",
+              "sec-add-header-content-type",
+              "sec-unanchored-regex"
+            ]
+          },
+          "markdownDescription": "Security lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-line <rule>` at its end or `# gmm-lint-disable-next-line <rule>` above it."
+        },
         "nginx.certificates.diagnostics": {
           "type": "boolean",
           "default": true,
