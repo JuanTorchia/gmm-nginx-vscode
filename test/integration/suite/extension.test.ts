@@ -60,6 +60,21 @@ suite('nginx extension', () => {
     assert.deepStrictEqual(codes, ['proxy-pass-scheme', 'syntax', 'unknown-directive']);
   });
 
+  test('lints TLS settings and fixes the protocols', async () => {
+    const doc = await vscode.workspace.openTextDocument({
+      language: 'nginx',
+      content: 'events {}\nhttp {\n  ssl_protocols TLSv1 TLSv1.2;\n}\n',
+    });
+    await vscode.window.showTextDocument(doc);
+    const [diagnostic] = await waitFor(() => vscode.languages.getDiagnostics(doc.uri), (d) => d.length > 0);
+    assert.strictEqual(String(diagnostic?.code), 'tls-weak-protocol');
+    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', doc.uri, diagnostic.range);
+    const fix = actions.find((action) => action.kind?.value === 'quickfix');
+    assert.ok(fix?.edit, 'no quick fix offered');
+    await vscode.workspace.applyEdit(fix.edit);
+    assert.strictEqual(doc.lineAt(2).text, '  ssl_protocols TLSv1.2 TLSv1.3;');
+  });
+
   test('completes, hovers, outlines and formats', async () => {
     const doc = await open('docker/default.conf');
     const completions = await waitFor(

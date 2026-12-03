@@ -94,7 +94,8 @@ describe('structure', () => {
 });
 
 describe('missing certificates', () => {
-  const sslServer = (cert: string): string => main(`server { listen 443 ssl; ssl_certificate ${cert}; }`);
+  const sslServer = (cert: string): string =>
+    main(`server { listen 443 ssl; add_header Strict-Transport-Security "max-age=63072000" always; ssl_certificate ${cert}; }`);
   const file = path.join(fixturePath('certs'), 'site.conf');
 
   it('reports a certificate that cannot be found as information', () => {

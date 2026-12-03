@@ -1,7 +1,9 @@
 name: Directive catalog drift
 
 # Fails when nginx.org documents directives the bundled catalog does not have
-# yet. Fix by running `npm run catalog:generate` and opening a PR.
+# yet, or when Mozilla publishes a TLS guideline newer than the pinned one.
+# Fix by running `npm run catalog:generate` / updating GUIDELINE_VERSION in
+# scripts/generate-tls-profiles.cjs (docs/tls-lint.md) and opening a PR.
 on:
   schedule:
     - cron: "0 9 * * 1"
@@ -23,3 +25,7 @@ jobs:
 
       - name: Compare catalog with nginx.org
         run: npm run catalog:check
+
+      - name: Compare TLS profiles with the Mozilla guideline
+        if: ${{ !cancelled() }}
+        run: npm run tls:check

@@ -4,6 +4,7 @@ describe('settings', () => {
   it('falls back to defaults', () => {
     expect(parseServerSettings(undefined)).toEqual(DEFAULT_SETTINGS);
     expect(parseServerSettings({ validate: 'x' })).toEqual(DEFAULT_SETTINGS);
+    expect(parseServerSettings({ tls: { profile: 'old', lint: 'x' } })).toEqual(DEFAULT_SETTINGS);
   });
 
   it('reads nested nginx.* settings', () => {
@@ -12,12 +13,18 @@ describe('settings', () => {
         validate: { enable: false, unknownDirectives: false, missingCertificates: false, ignoredDirectives: ['foo', 3] },
         completion: { enable: false },
         certView: { codeLens: false },
+        tls: { profile: 'modern', lint: { enable: false, disabledRules: ['tls-session-tickets', 1] } },
       })
     ).toEqual({
       validationEnabled: false,
       completionEnabled: false,
       certViewCodeLens: false,
-      lint: { unknownDirectives: false, missingCertificates: false, ignoredDirectives: ['foo'] },
+      lint: {
+        unknownDirectives: false,
+        missingCertificates: false,
+        ignoredDirectives: ['foo'],
+        tls: { enabled: false, profile: 'modern', disabledRules: ['tls-session-tickets'] },
+      },
     });
   });
 });

@@ -1,4 +1,5 @@
-import { DEFAULT_LINT_OPTIONS, LintOptions } from './validation/rules/shared';
+import { DEFAULT_LINT_OPTIONS, LintOptions, TlsLintOptions } from './validation/rules/shared';
+import { isTlsProfileName } from './validation/tls/profiles';
 
 /** Server-side settings mirroring the `nginx.*` contributes.configuration entries. */
 export interface ServerSettings {
@@ -21,6 +22,7 @@ export function parseServerSettings(config: unknown): ServerSettings {
   const validate = isRecord(config.validate) ? config.validate : {};
   const completion = isRecord(config.completion) ? config.completion : {};
   const certView = isRecord(config.certView) ? config.certView : {};
+  const tls = isRecord(config.tls) ? config.tls : {};
   return {
     validationEnabled: readBoolean(validate.enable, DEFAULT_SETTINGS.validationEnabled),
     completionEnabled: readBoolean(completion.enable, DEFAULT_SETTINGS.completionEnabled),
@@ -31,7 +33,20 @@ export function parseServerSettings(config: unknown): ServerSettings {
       ignoredDirectives: Array.isArray(validate.ignoredDirectives)
         ? validate.ignoredDirectives.filter((name): name is string => typeof name === 'string')
         : DEFAULT_LINT_OPTIONS.ignoredDirectives,
+      tls: parseTlsOptions(tls),
     },
+  };
+}
+
+function parseTlsOptions(tls: Record<string, unknown>): TlsLintOptions {
+  const defaults = DEFAULT_LINT_OPTIONS.tls;
+  const lint = isRecord(tls.lint) ? tls.lint : {};
+  return {
+    enabled: readBoolean(lint.enable, defaults.enabled),
+    profile: isTlsProfileName(tls.profile) ? tls.profile : defaults.profile,
+    disabledRules: Array.isArray(lint.disabledRules)
+      ? lint.disabledRules.filter((rule): rule is string => typeof rule === 'string')
+      : defaults.disabledRules,
   };
 }
 

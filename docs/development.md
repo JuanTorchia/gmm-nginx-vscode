@@ -23,7 +23,7 @@ Press F5 in VS Code with the repository open, or package with `npm run package`.
 
 ## Test fixtures
 
-`test/fixtures` holds real-world configs (Debian defaults, Certbot, PHP-FPM, Docker image, stream, mail, OpenResty, a kitchen sink). Every one of them passes `nginx -t` on nginx 1.31 and must stay free of diagnostics (`test/validator/realConfigs.test.ts`). When you add a rule, add a fixture that exercises the valid side of it too.
+`test/fixtures` holds real-world configs (Debian defaults, Certbot, PHP-FPM, Docker image, stream, mail, OpenResty, a kitchen sink). Every one of them passes `nginx -t` on nginx 1.31 and must stay free of diagnostics (`test/validator/realConfigs.test.ts`). When you add a rule, add a fixture that exercises the valid side of it too. The TLS lint is off in that test (the Debian defaults still enable TLSv1); `test/fixtures/mozilla` holds generator output that must stay clean with it on.
 
 ## Directive catalog
 
@@ -35,7 +35,7 @@ npm run catalog:generate -- --cache dir  # keep downloaded pages for repeated ru
 npm run catalog:check                    # fail if nginx.org documents something new
 ```
 
-The `Directive catalog drift` workflow runs `catalog:check` weekly.
+The `Directive catalog drift` workflow runs `catalog:check` weekly, together with `tls:check` for the Mozilla TLS profiles (`server/src/data/mozilla-tls.json`, see [tls-lint.md](tls-lint.md)).
 
 ## Screenshots
 

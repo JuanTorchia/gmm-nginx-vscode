@@ -8,9 +8,11 @@ import { missingCertificateRule } from './rules/missingCertificateRule';
 import { proxyPassRule } from './rules/proxyPassRule';
 import { LintOptions, Rule } from './rules/shared';
 import { structureRule } from './rules/structureRule';
+import { tlsRule } from './rules/tlsRule';
+import { applySuppressions } from './suppression';
 import { looksLikeNginx } from './nginxShape';
 
-const RULES: readonly Rule[] = [structureRule, directiveRule, proxyPassRule, missingCertificateRule];
+const RULES: readonly Rule[] = [structureRule, directiveRule, proxyPassRule, missingCertificateRule, tlsRule];
 
 /** Runs every validation rule over a parsed document. */
 export function validate(
@@ -22,5 +24,5 @@ export function validate(
   const contexts = new ContextResolver(catalog, document);
   if (!looksLikeNginx(document, catalog, contexts)) return [];
   const context = { document, catalog, contexts, options, paths };
-  return RULES.flatMap((rule) => rule(context));
+  return applySuppressions(RULES.flatMap((rule) => rule(context)), document.comments);
 }
