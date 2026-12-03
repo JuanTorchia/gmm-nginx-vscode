@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx configuration support with real linting: directives checked by context and argument count, hover docs from nginx.org, context-aware completion, include and upstream navigation, a formatter that never drops lines, and CertView integration.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
