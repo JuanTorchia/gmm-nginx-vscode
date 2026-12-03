@@ -32,11 +32,16 @@ export function readReferencedFile(
   allowOutsideWorkspace = false
 ): string | undefined {
   if (!allowOutsideWorkspace && !isInsideWorkspace(file, workspaceRoots)) return undefined;
+  let fd: number | undefined;
   try {
-    if (fs.statSync(file).size > MAX_READ_BYTES) return undefined;
-    return fs.readFileSync(file, 'utf8');
+    // Size check and read on the same descriptor, so the file cannot change in between.
+    fd = fs.openSync(file, 'r');
+    if (fs.fstatSync(fd).size > MAX_READ_BYTES) return undefined;
+    return fs.readFileSync(fd, 'utf8');
   } catch {
     return undefined;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
 }
 /* eslint-enable security/detect-non-literal-fs-filename */
