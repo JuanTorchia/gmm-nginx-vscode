@@ -12,6 +12,17 @@ const OUTPUT = path.resolve(__dirname, '..', 'server', 'src', 'data', 'nginx-adv
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
 
+/** Removes every tag, repeating until none is left (`<<b>a>` must not leave `<a>` behind). */
+function stripTags(html) {
+  let previous;
+  let text = html;
+  do {
+    previous = text;
+    text = text.replace(/<[^<>]*>/g, '');
+  } while (text !== previous);
+  return text.replace(/[<>]/g, '');
+}
+
 function decode(text) {
   return text.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name) => ENTITIES[name]).trim();
 }
@@ -34,11 +45,11 @@ function parseAdvisories(html) {
   const advisories = [];
   for (const [, body] of html.matchAll(/<li><p>([\s\S]*?)<\/p><\/li>/g)) {
     const parts = body.split(/<br\s*\/?>/).map((part) => part.trim());
-    const title = decode(parts[0].replace(/<[^>]+>/g, ''));
+    const title = decode(stripTags(parts[0]));
     const cves = [...body.matchAll(/>(CVE-\d{4}-\d+)</g)].map((match) => match[1]);
     const field = (name) => {
       const line = parts.find((part) => part.startsWith(`${name}:`));
-      return line ? decode(line.slice(name.length + 1).replace(/<[^>]+>/g, '')) : '';
+      return line ? decode(stripTags(line.slice(name.length + 1))) : '';
     };
     const vulnerable = field('Vulnerable');
     if (!title || !vulnerable) continue;
