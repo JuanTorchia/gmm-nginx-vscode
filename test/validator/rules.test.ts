@@ -60,7 +60,7 @@ describe('arguments and blocks', () => {
   });
 
   it('distinguishes upstream server from virtual server', () => {
-    expect(lint(main('upstream u { server 10.0.0.1:80 weight=5 max_fails=3 fail_timeout=10s backup; }'))).toEqual([]);
+    expect(lint(main('upstream u { server 10.0.0.1:80 weight=5 max_fails=3 fail_timeout=10s backup; } server { location / { proxy_pass http://u; } }'))).toEqual([]);
   });
 });
 

@@ -32,6 +32,7 @@ import { provideHover } from './hover/hoverProvider';
 import { provideDefinition } from './navigation/definitionProvider';
 import { provideDocumentLinks } from './navigation/documentLinkProvider';
 import { createPathResolver, uriToPath } from './navigation/pathResolver';
+import { resolveNginxVersion } from './nginxVersion';
 import { DEFAULT_SETTINGS, parseServerSettings, ServerSettings } from './settings';
 import { provideSymbols } from './symbols/symbolsProvider';
 
@@ -149,7 +150,9 @@ connection.onDocumentFormatting((params): TextEdit[] => {
 async function refreshSettings(): Promise<void> {
   if (!hasConfigurationCapability) return;
   try {
-    settings = parseServerSettings(await connection.workspace.getConfiguration('nginx'));
+    const parsed = parseServerSettings(await connection.workspace.getConfiguration('nginx'));
+    const version = parsed.lint.cve.enabled ? await resolveNginxVersion(parsed.nginxVersion, parsed.nginxExecutable) : undefined;
+    settings = { ...parsed, lint: { ...parsed.lint, cve: { ...parsed.lint.cve, version } } };
   } catch {
     connection.console.error('Failed to read nginx settings, using defaults.');
   }

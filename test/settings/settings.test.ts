@@ -17,6 +17,9 @@ describe('settings', () => {
         tls: { profile: 'modern', lint: { enable: false, disabledRules: ['tls-session-tickets', 1] } },
         security: { lint: { enable: false, disabledRules: ['sec-if-in-location', null] } },
         certificates: { diagnostics: false, expiryWarningDays: 14.7, allowOutsideWorkspace: true },
+        cve: { enable: false },
+        version: ' 1.26.2 ',
+        executablePath: '/usr/sbin/nginx',
       })
     ).toEqual({
       validationEnabled: false,
@@ -29,7 +32,10 @@ describe('settings', () => {
         tls: { enabled: false, profile: 'modern', disabledRules: ['tls-session-tickets'] },
         security: { enabled: false, disabledRules: ['sec-if-in-location'] },
         certificates: { diagnostics: false, expiryWarningDays: 14, allowOutsideWorkspace: true },
+        cve: { enabled: false },
       },
+      nginxVersion: '1.26.2',
+      nginxExecutable: '/usr/sbin/nginx',
     });
   });
 });

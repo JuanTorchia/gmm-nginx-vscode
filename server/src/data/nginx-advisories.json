@@ -1,0 +1,1307 @@
+{
+  "source": "https://nginx.org/en/security_advisories.html",
+  "advisories": [
+    {
+      "title": "Excessive CPU usage in TLS 1.3 with ssl_early_data",
+      "cves": [
+        "CVE-2026-132779"
+      ],
+      "vulnerable": [
+        [
+          "1.21.4",
+          "1.31.9"
+        ]
+      ],
+      "fixed": [
+        "1.31.10",
+        "1.30.8"
+      ]
+    },
+    {
+      "title": "Use-after-free during response processing in resolver",
+      "cves": [
+        "CVE-2026-123634"
+      ],
+      "vulnerable": [
+        [
+          "0.6.18",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "Memory corruption in HTTP/2 flow control",
+      "cves": [
+        "CVE-2026-123007"
+      ],
+      "vulnerable": [
+        [
+          "1.9.5",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "Use-after-free in HTTP/3",
+      "cves": [
+        "CVE-2026-121810"
+      ],
+      "vulnerable": [
+        [
+          "1.25.0",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "Use-after-free in HTTP/2",
+      "cves": [
+        "CVE-2026-123633"
+      ],
+      "vulnerable": [
+        [
+          "1.19.7",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "Infinite loop while reading client request body over TLS 1.3",
+      "cves": [
+        "CVE-2026-118899"
+      ],
+      "vulnerable": [
+        [
+          "1.13.0",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "Use-after-free in mail proxy module",
+      "cves": [
+        "CVE-2026-113425"
+      ],
+      "vulnerable": [
+        [
+          "0.5.33",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "NULL pointer dereference when using PROXY protocol version 2",
+      "cves": [
+        "CVE-2026-120993"
+      ],
+      "vulnerable": [
+        [
+          "1.31.4",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9"
+      ]
+    },
+    {
+      "title": "Buffer overflow when using alias with try_files",
+      "cves": [
+        "CVE-2026-125283"
+      ],
+      "vulnerable": [
+        [
+          "0.9.6",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "SNI bypass when using client certificate validation in stream",
+      "cves": [
+        "CVE-2026-120967"
+      ],
+      "vulnerable": [
+        [
+          "1.25.5",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "Insufficient validation in stream ssl_preread module",
+      "cves": [
+        "CVE-2026-123640"
+      ],
+      "vulnerable": [
+        [
+          "1.15.2",
+          "1.31.8"
+        ]
+      ],
+      "fixed": [
+        "1.31.9",
+        "1.30.7"
+      ]
+    },
+    {
+      "title": "Buffer overflow when using alias with rewrite",
+      "cves": [
+        "CVE-2026-15176"
+      ],
+      "vulnerable": [
+        [
+          "0.1.29",
+          "1.31.6"
+        ]
+      ],
+      "fixed": [
+        "1.31.7",
+        "1.30.6"
+      ]
+    },
+    {
+      "title": "Buffer overflow in script evaluation",
+      "cves": [
+        "CVE-2026-93479"
+      ],
+      "vulnerable": [
+        [
+          "1.31.2",
+          "1.31.6"
+        ],
+        [
+          "1.30.0",
+          "1.30.5"
+        ]
+      ],
+      "fixed": [
+        "1.31.7",
+        "1.30.6"
+      ]
+    },
+    {
+      "title": "Request body injection in HTTP/3",
+      "cves": [
+        "CVE-2026-95101"
+      ],
+      "vulnerable": [
+        [
+          "1.25.0",
+          "1.31.6"
+        ]
+      ],
+      "fixed": [
+        "1.31.7",
+        "1.30.6"
+      ]
+    },
+    {
+      "title": "Session forgery when using TLS session tickets",
+      "cves": [
+        "CVE-2026-97629"
+      ],
+      "vulnerable": [
+        [
+          "1.23.2",
+          "1.31.6"
+        ]
+      ],
+      "fixed": [
+        "1.31.7",
+        "1.30.6"
+      ]
+    },
+    {
+      "title": "Use-after-free when using asynchronous file I/O (AIO)",
+      "cves": [
+        "CVE-2026-97205"
+      ],
+      "vulnerable": [
+        [
+          "0.8.11",
+          "1.31.6"
+        ]
+      ],
+      "fixed": [
+        "1.31.7",
+        "1.30.6"
+      ]
+    },
+    {
+      "title": "Buffer overflow when using ngx_http_v3_module",
+      "cves": [
+        "CVE-2026-90439"
+      ],
+      "vulnerable": [
+        [
+          "1.29.2",
+          "1.31.5"
+        ]
+      ],
+      "fixed": [
+        "1.31.6",
+        "1.30.5"
+      ]
+    },
+    {
+      "title": "Buffer overflow when using map and regex",
+      "cves": [
+        "CVE-2026-42533"
+      ],
+      "vulnerable": [
+        [
+          "0.9.6",
+          "1.31.2"
+        ]
+      ],
+      "fixed": [
+        "1.31.3",
+        "1.30.4"
+      ]
+    },
+    {
+      "title": "Memory disclosure when using ngx_http_slice_module",
+      "cves": [
+        "CVE-2026-60005"
+      ],
+      "vulnerable": [
+        [
+          "1.15.8",
+          "1.31.2"
+        ]
+      ],
+      "fixed": [
+        "1.31.3",
+        "1.30.4"
+      ]
+    },
+    {
+      "title": "Use-after-free when using ngx_http_ssi_module",
+      "cves": [
+        "CVE-2026-56434"
+      ],
+      "vulnerable": [
+        [
+          "0.8.11",
+          "1.31.2"
+        ]
+      ],
+      "fixed": [
+        "1.31.3",
+        "1.30.4"
+      ]
+    },
+    {
+      "title": "Use-after-free in HTTP/3",
+      "cves": [
+        "CVE-2026-42530"
+      ],
+      "vulnerable": [
+        [
+          "1.31.0",
+          "1.31.1"
+        ]
+      ],
+      "fixed": [
+        "1.31.2"
+      ]
+    },
+    {
+      "title": "Buffer overflow in the ngx_http_proxy_v2_module and ngx_http_grpc_module",
+      "cves": [
+        "CVE-2026-42055"
+      ],
+      "vulnerable": [
+        [
+          "1.13.10",
+          "1.31.1"
+        ]
+      ],
+      "fixed": [
+        "1.31.2",
+        "1.30.3"
+      ]
+    },
+    {
+      "title": "Buffer overread in the ngx_http_charset_module",
+      "cves": [
+        "CVE-2026-48142"
+      ],
+      "vulnerable": [
+        [
+          "0.3.50",
+          "1.31.1"
+        ]
+      ],
+      "fixed": [
+        "1.31.2",
+        "1.30.3"
+      ]
+    },
+    {
+      "title": "Buffer overflow in the ngx_http_rewrite_module",
+      "cves": [
+        "CVE-2026-9256"
+      ],
+      "vulnerable": [
+        [
+          "0.1.17",
+          "1.31.0"
+        ]
+      ],
+      "fixed": [
+        "1.31.1",
+        "1.30.2"
+      ]
+    },
+    {
+      "title": "HTTP/2 request injection in the ngx_http_proxy_module",
+      "cves": [
+        "CVE-2026-42926"
+      ],
+      "vulnerable": [
+        [
+          "1.29.4",
+          "1.30.0"
+        ]
+      ],
+      "fixed": [
+        "1.31.0",
+        "1.30.1"
+      ]
+    },
+    {
+      "title": "Buffer overflow in the ngx_http_rewrite_module",
+      "cves": [
+        "CVE-2026-42945"
+      ],
+      "vulnerable": [
+        [
+          "0.6.27",
+          "1.30.0"
+        ]
+      ],
+      "fixed": [
+        "1.31.0",
+        "1.30.1"
+      ]
+    },
+    {
+      "title": "Buffer overread in the ngx_http_scgi_module and ngx_http_uwsgi_module",
+      "cves": [
+        "CVE-2026-42946"
+      ],
+      "vulnerable": [
+        [
+          "0.8.42",
+          "1.30.0"
+        ]
+      ],
+      "fixed": [
+        "1.31.0",
+        "1.30.1"
+      ]
+    },
+    {
+      "title": "Buffer overread in the ngx_http_charset_module",
+      "cves": [
+        "CVE-2026-42934"
+      ],
+      "vulnerable": [
+        [
+          "0.3.50",
+          "1.30.0"
+        ]
+      ],
+      "fixed": [
+        "1.31.0",
+        "1.30.1"
+      ]
+    },
+    {
+      "title": "HTTP/3 address spoofing",
+      "cves": [
+        "CVE-2026-40460"
+      ],
+      "vulnerable": [
+        [
+          "1.25.0",
+          "1.30.0"
+        ]
+      ],
+      "fixed": [
+        "1.31.0",
+        "1.30.1"
+      ]
+    },
+    {
+      "title": "resolver use-after-free in OCSP",
+      "cves": [
+        "CVE-2026-40701"
+      ],
+      "vulnerable": [
+        [
+          "1.19.0",
+          "1.30.0"
+        ]
+      ],
+      "fixed": [
+        "1.31.0",
+        "1.30.1"
+      ]
+    },
+    {
+      "title": "Buffer overflow in ngx_http_dav_module",
+      "cves": [
+        "CVE-2026-27654"
+      ],
+      "vulnerable": [
+        [
+          "0.5.13",
+          "1.29.6"
+        ]
+      ],
+      "fixed": [
+        "1.29.7",
+        "1.28.3"
+      ]
+    },
+    {
+      "title": "Buffer overflow in the ngx_http_mp4_module",
+      "cves": [
+        "CVE-2026-27784"
+      ],
+      "vulnerable": [
+        [
+          "1.1.19",
+          "1.29.6"
+        ]
+      ],
+      "fixed": [
+        "1.29.7",
+        "1.28.3"
+      ]
+    },
+    {
+      "title": "Buffer overflow in the ngx_http_mp4_module",
+      "cves": [
+        "CVE-2026-32647"
+      ],
+      "vulnerable": [
+        [
+          "1.1.19",
+          "1.29.6"
+        ]
+      ],
+      "fixed": [
+        "1.29.7",
+        "1.28.3"
+      ]
+    },
+    {
+      "title": "NULL pointer dereference while using CRAM-MD5 or APOP",
+      "cves": [
+        "CVE-2026-27651"
+      ],
+      "vulnerable": [
+        [
+          "0.5.15",
+          "1.29.6"
+        ]
+      ],
+      "fixed": [
+        "1.29.7",
+        "1.28.3"
+      ]
+    },
+    {
+      "title": "Injection in auth_http and XCLIENT",
+      "cves": [
+        "CVE-2026-28753"
+      ],
+      "vulnerable": [
+        [
+          "0.6.27",
+          "1.29.6"
+        ]
+      ],
+      "fixed": [
+        "1.29.7",
+        "1.28.3"
+      ]
+    },
+    {
+      "title": "OCSP result bypass in stream",
+      "cves": [
+        "CVE-2026-28755"
+      ],
+      "vulnerable": [
+        [
+          "1.27.2",
+          "1.29.6"
+        ]
+      ],
+      "fixed": [
+        "1.29.7",
+        "1.28.3"
+      ]
+    },
+    {
+      "title": "SSL upstream injection",
+      "cves": [
+        "CVE-2026-1642"
+      ],
+      "vulnerable": [
+        [
+          "1.3.0",
+          "1.29.4"
+        ]
+      ],
+      "fixed": [
+        "1.29.5",
+        "1.28.2"
+      ]
+    },
+    {
+      "title": "Buffer overread in the ngx_mail_smtp_module",
+      "cves": [
+        "CVE-2025-53859"
+      ],
+      "vulnerable": [
+        [
+          "0.7.22",
+          "1.29.0"
+        ]
+      ],
+      "fixed": [
+        "1.29.1"
+      ]
+    },
+    {
+      "title": "SSL session reuse vulnerability",
+      "cves": [
+        "CVE-2025-23419"
+      ],
+      "vulnerable": [
+        [
+          "1.11.4",
+          "1.27.3"
+        ]
+      ],
+      "fixed": [
+        "1.27.4",
+        "1.26.3"
+      ]
+    },
+    {
+      "title": "Buffer overread in the ngx_http_mp4_module",
+      "cves": [
+        "CVE-2024-7347"
+      ],
+      "vulnerable": [
+        [
+          "1.5.13",
+          "1.27.0"
+        ]
+      ],
+      "fixed": [
+        "1.27.1",
+        "1.26.2"
+      ]
+    },
+    {
+      "title": "Buffer overwrite in HTTP/3",
+      "cves": [
+        "CVE-2024-32760"
+      ],
+      "vulnerable": [
+        [
+          "1.25.0",
+          "1.25.5"
+        ],
+        [
+          "1.26.0",
+          "1.26.0"
+        ]
+      ],
+      "fixed": [
+        "1.27.0",
+        "1.26.1"
+      ]
+    },
+    {
+      "title": "Stack overflow and use-after-free in HTTP/3",
+      "cves": [
+        "CVE-2024-31079"
+      ],
+      "vulnerable": [
+        [
+          "1.25.0",
+          "1.25.5"
+        ],
+        [
+          "1.26.0",
+          "1.26.0"
+        ]
+      ],
+      "fixed": [
+        "1.27.0",
+        "1.26.1"
+      ]
+    },
+    {
+      "title": "NULL pointer dereference in HTTP/3",
+      "cves": [
+        "CVE-2024-35200"
+      ],
+      "vulnerable": [
+        [
+          "1.25.0",
+          "1.25.5"
+        ],
+        [
+          "1.26.0",
+          "1.26.0"
+        ]
+      ],
+      "fixed": [
+        "1.27.0",
+        "1.26.1"
+      ]
+    },
+    {
+      "title": "Memory disclosure in HTTP/3",
+      "cves": [
+        "CVE-2024-34161"
+      ],
+      "vulnerable": [
+        [
+          "1.25.0",
+          "1.25.5"
+        ],
+        [
+          "1.26.0",
+          "1.26.0"
+        ]
+      ],
+      "fixed": [
+        "1.27.0",
+        "1.26.1"
+      ]
+    },
+    {
+      "title": "NULL pointer dereference in HTTP/3",
+      "cves": [
+        "CVE-2024-24989"
+      ],
+      "vulnerable": [
+        [
+          "1.25.3",
+          "1.25.3"
+        ]
+      ],
+      "fixed": [
+        "1.25.4"
+      ]
+    },
+    {
+      "title": "Use-after-free in HTTP/3",
+      "cves": [
+        "CVE-2024-24990"
+      ],
+      "vulnerable": [
+        [
+          "1.25.0",
+          "1.25.3"
+        ]
+      ],
+      "fixed": [
+        "1.25.4"
+      ]
+    },
+    {
+      "title": "Memory corruption in the ngx_http_mp4_module",
+      "cves": [
+        "CVE-2022-41741"
+      ],
+      "vulnerable": [
+        [
+          "1.1.3",
+          "1.23.1"
+        ],
+        [
+          "1.0.7",
+          "1.0.15"
+        ]
+      ],
+      "fixed": [
+        "1.23.2",
+        "1.22.1"
+      ]
+    },
+    {
+      "title": "Memory disclosure in the ngx_http_mp4_module",
+      "cves": [
+        "CVE-2022-41742"
+      ],
+      "vulnerable": [
+        [
+          "1.1.3",
+          "1.23.1"
+        ],
+        [
+          "1.0.7",
+          "1.0.15"
+        ]
+      ],
+      "fixed": [
+        "1.23.2",
+        "1.22.1"
+      ]
+    },
+    {
+      "title": "1-byte memory overwrite in resolver",
+      "cves": [
+        "CVE-2021-23017"
+      ],
+      "vulnerable": [
+        [
+          "0.6.18",
+          "1.20.0"
+        ]
+      ],
+      "fixed": [
+        "1.21.0",
+        "1.20.1"
+      ]
+    },
+    {
+      "title": "Excessive CPU usage in HTTP/2 with small window updates",
+      "cves": [
+        "CVE-2019-9511"
+      ],
+      "vulnerable": [
+        [
+          "1.9.5",
+          "1.17.2"
+        ]
+      ],
+      "fixed": [
+        "1.17.3",
+        "1.16.1"
+      ]
+    },
+    {
+      "title": "Excessive CPU usage in HTTP/2 with priority changes",
+      "cves": [
+        "CVE-2019-9513"
+      ],
+      "vulnerable": [
+        [
+          "1.9.5",
+          "1.17.2"
+        ]
+      ],
+      "fixed": [
+        "1.17.3",
+        "1.16.1"
+      ]
+    },
+    {
+      "title": "Excessive memory usage in HTTP/2 with zero length headers",
+      "cves": [
+        "CVE-2019-9516"
+      ],
+      "vulnerable": [
+        [
+          "1.9.5",
+          "1.17.2"
+        ]
+      ],
+      "fixed": [
+        "1.17.3",
+        "1.16.1"
+      ]
+    },
+    {
+      "title": "Excessive memory usage in HTTP/2",
+      "cves": [
+        "CVE-2018-16843"
+      ],
+      "vulnerable": [
+        [
+          "1.9.5",
+          "1.15.5"
+        ]
+      ],
+      "fixed": [
+        "1.15.6",
+        "1.14.1"
+      ]
+    },
+    {
+      "title": "Excessive CPU usage in HTTP/2",
+      "cves": [
+        "CVE-2018-16844"
+      ],
+      "vulnerable": [
+        [
+          "1.9.5",
+          "1.15.5"
+        ]
+      ],
+      "fixed": [
+        "1.15.6",
+        "1.14.1"
+      ]
+    },
+    {
+      "title": "Memory disclosure in the ngx_http_mp4_module",
+      "cves": [
+        "CVE-2018-16845"
+      ],
+      "vulnerable": [
+        [
+          "1.1.3",
+          "1.15.5"
+        ],
+        [
+          "1.0.7",
+          "1.0.15"
+        ]
+      ],
+      "fixed": [
+        "1.15.6",
+        "1.14.1"
+      ]
+    },
+    {
+      "title": "Integer overflow in the range filter",
+      "cves": [
+        "CVE-2017-7529"
+      ],
+      "vulnerable": [
+        [
+          "0.5.6",
+          "1.13.2"
+        ]
+      ],
+      "fixed": [
+        "1.13.3",
+        "1.12.1"
+      ]
+    },
+    {
+      "title": "NULL pointer dereference while writing client request body",
+      "cves": [
+        "CVE-2016-4450"
+      ],
+      "vulnerable": [
+        [
+          "1.3.9",
+          "1.11.0"
+        ]
+      ],
+      "fixed": [
+        "1.11.1",
+        "1.10.1"
+      ]
+    },
+    {
+      "title": "Invalid pointer dereference in resolver",
+      "cves": [
+        "CVE-2016-0742"
+      ],
+      "vulnerable": [
+        [
+          "0.6.18",
+          "1.9.9"
+        ]
+      ],
+      "fixed": [
+        "1.9.10",
+        "1.8.1"
+      ]
+    },
+    {
+      "title": "Use-after-free during CNAME response processing in resolver",
+      "cves": [
+        "CVE-2016-0746"
+      ],
+      "vulnerable": [
+        [
+          "0.6.18",
+          "1.9.9"
+        ]
+      ],
+      "fixed": [
+        "1.9.10",
+        "1.8.1"
+      ]
+    },
+    {
+      "title": "Insufficient limits of CNAME resolution in resolver",
+      "cves": [
+        "CVE-2016-0747"
+      ],
+      "vulnerable": [
+        [
+          "0.6.18",
+          "1.9.9"
+        ]
+      ],
+      "fixed": [
+        "1.9.10",
+        "1.8.1"
+      ]
+    },
+    {
+      "title": "SSL session reuse vulnerability",
+      "cves": [
+        "CVE-2014-3616"
+      ],
+      "vulnerable": [
+        [
+          "0.5.6",
+          "1.7.4"
+        ]
+      ],
+      "fixed": [
+        "1.7.5",
+        "1.6.2"
+      ]
+    },
+    {
+      "title": "STARTTLS command injection",
+      "cves": [
+        "CVE-2014-3556"
+      ],
+      "vulnerable": [
+        [
+          "1.5.6",
+          "1.7.3"
+        ]
+      ],
+      "fixed": [
+        "1.7.4",
+        "1.6.1"
+      ]
+    },
+    {
+      "title": "SPDY heap buffer overflow",
+      "cves": [
+        "CVE-2014-0133"
+      ],
+      "vulnerable": [
+        [
+          "1.3.15",
+          "1.5.11"
+        ]
+      ],
+      "fixed": [
+        "1.5.12",
+        "1.4.7"
+      ]
+    },
+    {
+      "title": "SPDY memory corruption",
+      "cves": [
+        "CVE-2014-0088"
+      ],
+      "vulnerable": [
+        [
+          "1.5.10",
+          "1.5.10"
+        ]
+      ],
+      "fixed": [
+        "1.5.11"
+      ]
+    },
+    {
+      "title": "Request line parsing vulnerability",
+      "cves": [
+        "CVE-2013-4547"
+      ],
+      "vulnerable": [
+        [
+          "0.8.41",
+          "1.5.6"
+        ]
+      ],
+      "fixed": [
+        "1.5.7",
+        "1.4.4"
+      ]
+    },
+    {
+      "title": "Memory disclosure with specially crafted HTTP backend responses",
+      "cves": [
+        "CVE-2013-2070"
+      ],
+      "vulnerable": [
+        [
+          "1.1.4",
+          "1.2.8"
+        ],
+        [
+          "1.3.9",
+          "1.4.0"
+        ]
+      ],
+      "fixed": [
+        "1.5.0",
+        "1.4.1",
+        "1.2.9"
+      ]
+    },
+    {
+      "title": "Stack-based buffer overflow with specially crafted request",
+      "cves": [
+        "CVE-2013-2028"
+      ],
+      "vulnerable": [
+        [
+          "1.3.9",
+          "1.4.0"
+        ]
+      ],
+      "fixed": [
+        "1.5.0",
+        "1.4.1"
+      ]
+    },
+    {
+      "title": "Vulnerabilities with Windows directory aliases",
+      "cves": [
+        "CVE-2011-4963"
+      ],
+      "windows": true,
+      "vulnerable": [
+        [
+          "0.7.52",
+          "1.3.0"
+        ]
+      ],
+      "fixed": [
+        "1.3.1",
+        "1.2.1"
+      ]
+    },
+    {
+      "title": "Buffer overflow in the ngx_http_mp4_module",
+      "cves": [
+        "CVE-2012-2089"
+      ],
+      "vulnerable": [
+        [
+          "1.1.3",
+          "1.1.18"
+        ],
+        [
+          "1.0.7",
+          "1.0.14"
+        ]
+      ],
+      "fixed": [
+        "1.1.19",
+        "1.0.15"
+      ]
+    },
+    {
+      "title": "Memory disclosure with specially crafted backend responses",
+      "cves": [
+        "CVE-2012-1180"
+      ],
+      "vulnerable": [
+        [
+          "0.1.0",
+          "1.1.16"
+        ]
+      ],
+      "fixed": [
+        "1.1.17",
+        "1.0.14"
+      ]
+    },
+    {
+      "title": "Buffer overflow in resolver",
+      "cves": [
+        "CVE-2011-4315"
+      ],
+      "vulnerable": [
+        [
+          "0.6.18",
+          "1.1.7"
+        ]
+      ],
+      "fixed": [
+        "1.1.8",
+        "1.0.10"
+      ]
+    },
+    {
+      "title": "Vulnerabilities with invalid UTF-8 sequence on Windows",
+      "cves": [
+        "CVE-2010-2266"
+      ],
+      "windows": true,
+      "vulnerable": [
+        [
+          "0.7.52",
+          "0.8.40"
+        ]
+      ],
+      "fixed": [
+        "0.8.41",
+        "0.7.67"
+      ]
+    },
+    {
+      "title": "Vulnerabilities with Windows file default stream",
+      "cves": [
+        "CVE-2010-2263"
+      ],
+      "windows": true,
+      "vulnerable": [
+        [
+          "0.7.52",
+          "0.8.39"
+        ]
+      ],
+      "fixed": [
+        "0.8.40",
+        "0.7.66"
+      ]
+    },
+    {
+      "title": "Vulnerabilities with Windows 8.3 filename pseudonyms",
+      "cves": [],
+      "windows": true,
+      "vulnerable": [
+        [
+          "0.7.52",
+          "0.8.32"
+        ]
+      ],
+      "fixed": [
+        "0.8.33",
+        "0.7.65"
+      ]
+    },
+    {
+      "title": "An error log data are not sanitized",
+      "cves": [
+        "CVE-2009-4487"
+      ],
+      "vulnerable": [
+        [
+          "0.0.0",
+          "999.999.999"
+        ]
+      ],
+      "fixed": []
+    },
+    {
+      "title": "The renegotiation vulnerability in SSL protocol",
+      "cves": [
+        "CVE-2009-3555"
+      ],
+      "vulnerable": [
+        [
+          "0.1.0",
+          "0.8.22"
+        ]
+      ],
+      "fixed": [
+        "0.8.23",
+        "0.7.64"
+      ]
+    },
+    {
+      "title": "Directory traversal vulnerability",
+      "cves": [
+        "CVE-2009-3898"
+      ],
+      "vulnerable": [
+        [
+          "0.1.0",
+          "0.8.16"
+        ]
+      ],
+      "fixed": [
+        "0.8.17",
+        "0.7.63"
+      ]
+    },
+    {
+      "title": "Buffer underflow vulnerability",
+      "cves": [
+        "CVE-2009-2629"
+      ],
+      "vulnerable": [
+        [
+          "0.1.0",
+          "0.8.14"
+        ]
+      ],
+      "fixed": [
+        "0.8.15",
+        "0.7.62",
+        "0.6.39",
+        "0.5.38"
+      ]
+    },
+    {
+      "title": "Null pointer dereference vulnerability",
+      "cves": [
+        "CVE-2009-3896"
+      ],
+      "vulnerable": [
+        [
+          "0.1.0",
+          "0.8.13"
+        ]
+      ],
+      "fixed": [
+        "0.8.14",
+        "0.7.62",
+        "0.6.39",
+        "0.5.38"
+      ]
+    }
+  ]
+}

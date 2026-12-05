@@ -29,3 +29,7 @@ jobs:
       - name: Compare TLS profiles with the Mozilla guideline
         if: ${{ !cancelled() }}
         run: npm run tls:check
+
+      - name: Compare security advisories with nginx.org
+        if: ${{ !cancelled() }}
+        run: npm run advisories:check

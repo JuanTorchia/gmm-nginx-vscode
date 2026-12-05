@@ -1,6 +1,7 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver-types';
-import { Directive, NginxDocument } from '../../parser/ast';
+import { Directive, NginxDocument, Token } from '../../parser/ast';
 import { walkDirectives } from '../../parser/parser';
+import { findRedos } from '../regex/redos';
 import { Codes, diagnostic, Rule, RuleContext } from './shared';
 
 const REGEX_MODIFIERS = new Set(['~', '~*']);
@@ -12,6 +13,12 @@ const REDIRECT_CODES = new Set(['301', '302', '303', '307', '308']);
 /** A pattern that ends in a file extension match: `\.php`, `\.(php|phtml)`. */
 const TRAILING_EXTENSION = /\\\.(?:\w+|\([\w|?:]+\))$/;
 const HSTS = 'strict-transport-security';
+const IF_REGEX_OPERATORS = new Set(['~', '~*', '!~', '!~*']);
+/** `scheme://host[:port]` of a literal *_pass URL. */
+// eslint-disable-next-line security/detect-unsafe-regex -- anchored, linear in the argument length
+const PASS_URL = /^(?:https?|grpcs?):\/\/([^/:$?]+)(?::\d+)?(?:[/?]|$)/;
+// eslint-disable-next-line security/detect-unsafe-regex -- anchored, bounded repetition
+const IP_ADDRESS = /^(?:\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-fA-F:.]+\])$/;
 
 /**
  * Static security checks of common nginx misconfigurations (docs/security-lint.md).
@@ -38,6 +45,7 @@ class SecurityChecker {
       if (directive.name === 'allow' && (where.family === 'http' || where.family === 'stream')) this.checkAllow(directive);
     }
     for (const http of this.httpScopes()) this.checkDefaultServer(http);
+    this.checkRegexes();
     return this.diagnostics;
   }
 
@@ -52,10 +60,23 @@ class SecurityChecker {
         break;
       case 'proxy_pass':
         this.checkProxyHost(directive);
+        this.checkStaleDns(directive);
+        break;
+      case 'grpc_pass':
+      case 'uwsgi_pass':
+        this.checkStaleDns(directive);
+        break;
+      case 'autoindex':
+        // Inside a location it is a deliberate download listing; on a whole server it exposes everything.
+        if (directive.args[0]?.value === 'on' && (!directive.parent || directive.parent.name === 'http' || directive.parent.name === 'server')) {
+          this.report(directive.args[0].range, Codes.secAutoindex, DiagnosticSeverity.Information,
+            `autoindex on lists every file of every directory in this ${directive.parent?.name ?? 'config'}, including backups, dumps and files never meant to be linked. Turn it off here and enable it only in a location that holds public downloads.`);
+        }
         break;
       case 'rewrite':
       case 'return':
         this.checkRedirectHost(directive);
+        this.checkHttpsDowngrade(directive);
         break;
       case 'server_tokens':
         if (directive.args[0]?.value === 'on') {
@@ -70,7 +91,69 @@ class SecurityChecker {
         this.checkValidReferers(directive);
         break;
     }
-    if (directive.block && !directive.block.raw) this.checkHeaderInheritance(directive);
+    if (directive.block && !directive.block.raw) {
+      this.checkHeaderInheritance(directive);
+      this.checkCors(directive);
+    }
+  }
+
+  /** Reflecting any Origin (or `*`) together with credentials lets every site read authenticated responses. */
+  private checkCors(block: Directive): void {
+    const headers = (block.block?.children ?? []).filter((d) => d.name === 'add_header');
+    const credentials = headers.find((d) => headerName(d) === 'access-control-allow-credentials' && d.args[1]?.value.toLowerCase() === 'true');
+    const origin = headers.find((d) => headerName(d) === 'access-control-allow-origin');
+    const value = origin?.args[1];
+    if (!credentials || !value || !/^(?:\*|\$\{?http_origin\}?)$/.test(value.value)) return;
+    this.report(value.range, Codes.secCorsCredentials, DiagnosticSeverity.Warning,
+      value.value === '*'
+        ? 'Access-Control-Allow-Origin "*" with Access-Control-Allow-Credentials true: browsers reject this pair, and the usual "fix" of echoing $http_origin lets any site read authenticated responses. Allow a fixed list of origins with a map.'
+        : 'Echoing $http_origin with Access-Control-Allow-Credentials true lets any website read responses with the user\'s cookies. Check the origin against an allow list with a map and send only allowed values.');
+  }
+
+  /** An HTTPS server that redirects to http:// sends users (and their cookies) back to plain text. */
+  private checkHttpsDowngrade(directive: Directive): void {
+    const server = enclosing(directive, 'server');
+    if (!server || !listensWithTls(server) || listensPlain(server)) return;
+    const { args } = directive;
+    const target = directive.name === 'rewrite' ? args[1] : args.length === 2 && REDIRECT_CODES.has(args[0].value) ? args[1] : undefined;
+    if (!target || !target.value.startsWith('http://')) return;
+    this.report(target.range, Codes.secHttpsDowngrade, DiagnosticSeverity.Warning,
+      'This HTTPS server redirects to http://, so the next request (with its cookies) travels unencrypted and can be read or changed on the way. Redirect to https:// or to $scheme://.');
+  }
+
+  /** nginx resolves a host name in a literal *_pass URL once, at startup or reload. */
+  private checkStaleDns(directive: Directive): void {
+    const url = directive.args[0];
+    const host = url && !url.value.includes('$') ? PASS_URL.exec(url.value)?.[1] : undefined;
+    if (!host || !host.includes('.') || IP_ADDRESS.test(host) || this.upstreamNames().has(host)) return;
+    this.report(url.range, Codes.secStaleDns, DiagnosticSeverity.Information,
+      `nginx resolves ${host} only when it starts or reloads and keeps that address afterwards; when the name moves (cloud load balancers, containers, failover) requests keep going to the old address. Use an upstream with "server ${host} resolve;" and a resolver (nginx 1.27.3+), or a variable in ${directive.name} with a resolver.`);
+  }
+
+  private upstreamNamesCache: Set<string> | undefined;
+
+  private upstreamNames(): Set<string> {
+    this.upstreamNamesCache ??= new Set(
+      [...walkDirectives(this.context.document.directives)].filter((d) => d.name === 'upstream' && d.args[0]).map((d) => d.args[0].value)
+    );
+    return this.upstreamNamesCache;
+  }
+
+  /** Regexes that backtrack exponentially let one crafted request hold a worker. */
+  private checkRegexes(): void {
+    const { document, contexts } = this.context;
+    for (const directive of walkDirectives(document.directives)) {
+      if (contexts.contextOf(directive).opaque && directive.parent?.name !== 'map') continue;
+      for (const token of regexTokens(directive)) {
+        const pattern = token.value.replace(/^~\*?/, '');
+        const finding = findRedos(pattern);
+        if (!finding) continue;
+        this.report(token.range, Codes.secRedos, DiagnosticSeverity.Warning,
+          finding.reason === 'nested'
+            ? `"${finding.fragment}" repeats a group that can itself repeat over the same text, so a long non-matching request makes PCRE try exponentially many ways (ReDoS). Remove the inner repetition or use a possessive quantifier ("++", "*+") or an atomic group "(?>…)".`
+            : `"${finding.fragment}" repeats alternatives that can match the same text, so a long non-matching request makes PCRE try exponentially many ways (ReDoS). Make the alternatives exclusive or use an atomic group "(?>…)".`);
+      }
+    }
   }
 
   /** `location /files { alias /data/; }` serves /files../secret as /data/../secret. */
@@ -221,6 +304,37 @@ class SecurityChecker {
   private report(range: Range, code: string, severity: DiagnosticSeverity, message: string): void {
     this.diagnostics.push(diagnostic(range, message, code, severity));
   }
+}
+
+/** Arguments of a directive that nginx compiles as PCRE. */
+function regexTokens(directive: Directive): Token[] {
+  const { name, args } = directive;
+  if (name === 'location' && args.length >= 2 && REGEX_MODIFIERS.has(args[0].value)) return [args[1]];
+  if (name === 'location' && args.length === 1 && /^~\*?\S/.test(args[0].value) && args[0].value !== '~') return [];
+  if (name === 'rewrite' && args[0]) return [args[0]];
+  if ((name === 'server_name' || name === 'valid_referers') && args.length > 0) return args.filter((arg) => arg.value.startsWith('~'));
+  if (name === 'if') {
+    const operator = args.findIndex((arg) => IF_REGEX_OPERATORS.has(arg.value));
+    const pattern = operator >= 0 ? args[operator + 1] : undefined;
+    return pattern ? [{ ...pattern, value: pattern.value.replace(/\)$/, '') }] : [];
+  }
+  if (directive.parent?.name === 'map' && args.length >= 1 && directive.name.startsWith('~')) {
+    return [{ ...directive.nameToken, value: directive.name }];
+  }
+  return [];
+}
+
+function enclosing(directive: Directive, name: string): Directive | undefined {
+  for (let level = directive.parent; level; level = level.parent) if (level.name === name) return level;
+  return undefined;
+}
+
+function listensWithTls(server: Directive): boolean {
+  return (server.block?.children ?? []).some((d) => d.name === 'listen' && d.args.some((arg) => arg.value === 'ssl' || arg.value === 'quic'));
+}
+
+function listensPlain(server: Directive): boolean {
+  return (server.block?.children ?? []).some((d) => d.name === 'listen' && !d.args.some((arg) => arg.value === 'ssl' || arg.value === 'quic'));
 }
 
 function childrenOf(document: NginxDocument, block: Directive | undefined): readonly Directive[] {

@@ -68,7 +68,7 @@ Includes are not followed, so when a header or `resolver` may come from an inclu
 
 ### Security lint
 
-Common nginx misconfigurations are reported with the same switches and comments as the TLS lint (`nginx.security.lint.enable`, `nginx.security.lint.disabledRules`, `# gmm-lint-disable-next-line sec-…`). Each rule only fires when the whole scope it needs is in the file, so a level with an `include` is skipped.
+Common nginx misconfigurations (and upstreams no `*_pass` uses, shown faded) are reported with the same switches and comments as the TLS lint (`nginx.security.lint.enable`, `nginx.security.lint.disabledRules`, `# gmm-lint-disable-next-line sec-…`). Each rule only fires when the whole scope it needs is in the file, so a level with an `include` is skipped.
 
 | Rule | Severity | Example |
 | --- | --- | --- |
@@ -82,6 +82,12 @@ Common nginx misconfigurations are reported with the same switches and comments 
 | `sec-valid-referers-none` | Information | `valid_referers none …` accepts requests without a Referer |
 | `sec-add-header-content-type` | Information | `add_header Content-Type …` (use `default_type`) |
 | `sec-unanchored-regex` | Information | `location ~ \.php { fastcgi_pass …; }` also matches `/uploads/a.php.png` |
+| `sec-autoindex` | Information | `autoindex on;` for a whole `server` (a download `location` is fine) |
+| `sec-cors-credentials` | Warning | `Access-Control-Allow-Origin $http_origin` together with `Access-Control-Allow-Credentials true` |
+| `sec-https-downgrade` | Warning | An HTTPS-only server that redirects to `http://` |
+| `sec-stale-dns` | Information | `proxy_pass http://api.example.com;` is resolved once at startup and never again |
+| `sec-redos` | Warning | `location ~ ^/(\w+\s?)+$` backtracks exponentially on a long URL |
+| `sec-cve` | Warning | The nginx version in use (`nginx.version` or `nginx -v`) has a [security advisory](https://nginx.org/en/security_advisories.html); feature-specific ones (HTTP/2, `resolver`, `mp4`, …) are shown on the directive that turns the feature on |
 
 See [docs/security-lint.md](docs/security-lint.md) for what each rule checks and what it deliberately leaves alone.
 
@@ -167,6 +173,9 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 | `nginx.tls.lint.disabledRules` | `[]` | TLS rule IDs that are never reported. |
 | `nginx.security.lint.enable` | `true` | Report common security misconfigurations. |
 | `nginx.security.lint.disabledRules` | `[]` | Security rule IDs that are never reported. |
+| `nginx.cve.enable` | `true` | Report known vulnerabilities of the nginx version in use (`sec-cve`). |
+| `nginx.version` | `""` | nginx version to check, for example `1.26.2`. Empty: ask `nginx -v`. |
+| `nginx.executablePath` | `""` | nginx binary for `nginx -v`. Empty: `nginx` from `PATH`. |
 | `nginx.certificates.diagnostics` | `true` | Report expired/expiring certificates, mismatched keys, names outside the SANs and chain problems. |
 | `nginx.certificates.expiryWarningDays` | `30` | Days before expiry that `cert-expiring` starts. |
 | `nginx.certificates.allowOutsideWorkspace` | `false` | Read certificate and key files outside the workspace. |
@@ -176,7 +185,7 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 
 ## Privacy
 
-No telemetry, no network access. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks) and the certificate, key and `ssl_dhparam` files they reference inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere.
+No telemetry, no network access. To know your nginx version it runs `nginx -v` once (unless `nginx.version` is set or `nginx.cve.enable` is off); the advisory list ships with the extension. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks) and the certificate, key and `ssl_dhparam` files they reference inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere.
 
 ## Development
 
