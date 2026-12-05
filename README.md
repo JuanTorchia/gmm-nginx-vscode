@@ -95,7 +95,6 @@ See [docs/security-lint.md](docs/security-lint.md) for what each rule checks and
 
 Hover a variable to see its nginx.org documentation (all 258 embedded variables, including prefixes such as `$arg_*`, `$http_*` and `$cookie_*`), or where the file sets it. Typing `$` completes variables and `@` completes named locations.
 
-
 ![Hover documentation](docs/images/hover.png)
 
 Syntax, default, allowed contexts, module, the version it appeared in, an **NGINX Plus only** badge where it applies, and the start of the official description with a link to the full page. Ambiguous names (`server`, `listen`, `proxy_pass`) show the variant for the block you are in.
