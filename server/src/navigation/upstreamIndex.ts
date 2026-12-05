@@ -53,13 +53,17 @@ export function* nginxFilesIn(roots: readonly string[]): Generator<string> {
 
 /** Text of a workspace nginx file, or undefined when it is too large or unreadable. */
 export function readNginxFile(filePath: string): string | undefined {
+  let fd: number | undefined;
   try {
+    // The size is checked on the opened descriptor, so the file read is the file measured.
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- workspace nginx files only
-    if (fs.statSync(filePath).size > MAX_FILE_BYTES) return undefined;
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- workspace nginx files only
-    return fs.readFileSync(filePath, 'utf8');
+    fd = fs.openSync(filePath, 'r');
+    if (fs.fstatSync(fd).size > MAX_FILE_BYTES) return undefined;
+    return fs.readFileSync(fd, 'utf8');
   } catch {
     return undefined;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
 }
 
