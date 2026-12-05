@@ -36,6 +36,8 @@ import { provideFoldingRanges } from './folding/foldingProvider';
 import { formatEdits } from './formatting/formatter';
 import { provideCertificateHover } from './hover/certificateHover';
 import { provideHover } from './hover/hoverProvider';
+import { provideIngressCodeActions, provideIngressCompletions, provideIngressHover } from './ingress/providers';
+import { createIngressMigrationReport } from './ingress/report';
 import { provideDefinition } from './navigation/definitionProvider';
 import { provideDocumentLinks } from './navigation/documentLinkProvider';
 import { createPathResolver, uriToPath } from './navigation/pathResolver';
@@ -67,7 +69,7 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
   return {
     capabilities: {
       textDocumentSync: TextDocumentSyncKind.Incremental,
-      completionProvider: { resolveProvider: false, triggerCharacters: [' ', '$', '@'] },
+      completionProvider: { resolveProvider: false, triggerCharacters: [' ', '$', '@', '/', '.'] },
       hoverProvider: true,
       documentFormattingProvider: true,
       documentSymbolProvider: true,
@@ -110,6 +112,13 @@ connection.onExit(() => documentState.releaseAll());
 
 connection.onCompletion((params): CompletionItem[] => {
   const doc = documents.get(params.textDocument.uri);
+  const ingress = documentState.ingressCache.get(params.textDocument.uri);
+  if (doc && ingress) {
+    const lineStart = doc.offsetAt({ line: params.position.line, character: 0 });
+    return settings.completionEnabled
+      ? provideIngressCompletions(ingress, params.position, doc.getText().slice(lineStart, doc.offsetAt(params.position)))
+      : [];
+  }
   const ast = astCache.get(params.textDocument.uri);
   if (!settings.completionEnabled || !doc || !ast) return [];
   const lineStart = doc.offsetAt({ line: params.position.line, character: 0 });
@@ -118,6 +127,8 @@ connection.onCompletion((params): CompletionItem[] => {
 });
 
 connection.onHover((params): Hover | null => {
+  const ingress = documentState.ingressCache.get(params.textDocument.uri);
+  if (ingress) return provideIngressHover(ingress, params.position);
   const ast = astCache.get(params.textDocument.uri);
   if (!ast) return null;
   const paths = createPathResolver(params.textDocument.uri, workspaceRoots);
@@ -185,6 +196,13 @@ connection.onCodeLens((params): CodeLens[] => {
 });
 
 connection.onCodeAction((params): CodeAction[] => {
+  const ingress = documentState.ingressCache.get(params.textDocument.uri);
+  if (ingress) {
+    const only = params.context.only;
+    return provideIngressCodeActions(ingress, params.range).filter(
+      (action) => !only || only.some((kind) => action.kind?.startsWith(kind))
+    );
+  }
   const quickFixes = provideQuickFixes(params.textDocument.uri, params.context.diagnostics);
   const ast = astCache.get(params.textDocument.uri);
   const doc = documents.get(params.textDocument.uri);
@@ -215,8 +233,11 @@ connection.onSignatureHelp((params): SignatureHelp | null => {
 
 connection.onDocumentFormatting((params): TextEdit[] => {
   const doc = documents.get(params.textDocument.uri);
+  if (doc && documentState.ingressCache.has(params.textDocument.uri)) return [];
   return doc ? formatEdits(doc.getText(), { ...params.options, alignValues: settings.alignValues }) : [];
 });
+
+connection.onRequest('nginx/ingressMigrationReport', (): string => createIngressMigrationReport(workspaceRoots, documents.all()));
 
 async function refreshSettings(): Promise<void> {
   if (!hasConfigurationCapability) return;

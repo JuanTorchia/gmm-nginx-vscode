@@ -10,10 +10,12 @@ server/src/server.ts           LSP wiring only
         ├─ parser/             tokenizer (nginx's ngx_conf_read_token rules) → fault-tolerant AST
         ├─ catalog/            directive catalog, syntax → argument count, context resolution
         ├─ validation/         rules (one file each) composed by validator.ts
+        ├─ ingress/            isolated YAML scanner, annotation providers and migration report
         ├─ completion/ hover/ symbols/ folding/ formatting/ codelens/
         └─ navigation/         path & glob resolution, include/upstream definitions, links
 server/src/data/directives.json   generated from nginx.org (scripts/generate-catalog.cjs)
 server/src/data/mozilla-tls.json  generated from the Mozilla TLS guideline (scripts/generate-tls-profiles.cjs)
+server/src/data/ingress-nginx-annotations.json  generated from the final official annotation docs
 ```
 
 ## Parser
@@ -44,6 +46,12 @@ Each catalog entry is one directive as documented by one module (`server` has fo
 ## Formatter
 
 `formatting/formatter.ts` computes an indentation level per line from the token stream and only rewrites leading/trailing whitespace. Lines inside multi-line strings and Lua blocks are frozen. The output always has the same lines and the same non-whitespace characters as the input.
+
+## Kubernetes Ingress YAML
+
+The language client also observes `yaml` and `helm`, but starts for them only when the document contains an ingress-nginx annotation or an `Ingress` selecting class `nginx`. `ingress/scanner.ts` splits multi-document YAML and recognizes only matching Ingress resources (plus `values*.yaml` ingress sections); other YAML has no diagnostics, hover, completion or code actions from this extension. It intentionally does not register a YAML grammar or replace the YAML language server.
+
+The generated annotation catalog drives hover, completion, validation and the migration mapping. `ingress/report.ts` scans bounded workspace YAML on explicit command, overlays unsaved open documents, and returns Markdown to the client without executing `kubectl` or `ingress2gateway`.
 
 ## CertView
 

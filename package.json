@@ -1,8 +1,8 @@
 {
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
-  "description": "nginx configuration support with real linting: directives checked by context and argument count, hover docs from nginx.org, context-aware completion, include and upstream navigation, a formatter that never drops lines, and CertView integration.",
-  "version": "0.4.0",
+  "description": "nginx configuration support with real linting, plus ingress-nginx annotation lint and migration reports for Kubernetes YAML.",
+  "version": "0.5.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -43,6 +43,9 @@
     "ssl",
     "certificates",
     "tls",
+    "kubernetes",
+    "ingress-nginx",
+    "gateway-api",
     "mozilla",
     "hsts"
   ],
@@ -52,7 +55,10 @@
     "theme": "dark"
   },
   "main": "./client/out/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:yaml",
+    "onLanguage:helm"
+  ],
   "contributes": {
     "languages": [
       {
@@ -270,12 +276,24 @@
       {
         "command": "nginx.openInCertView",
         "title": "NGINX: Open Certificate in CertView"
+      },
+      {
+        "command": "nginx.ingressMigrationReport",
+        "title": "NGINX: ingress-nginx Migration Report"
+      },
+      {
+        "command": "nginx.openIngressMigrationGuide",
+        "title": "NGINX: Open ingress-nginx Migration Guide"
       }
     ],
     "menus": {
       "commandPalette": [
         {
           "command": "nginx.openInCertView",
+          "when": "false"
+        },
+        {
+          "command": "nginx.openIngressMigrationGuide",
           "when": "false"
         }
       ]
@@ -306,7 +324,9 @@
     "advisories:generate": "node scripts/generate-advisories.cjs",
     "advisories:check": "node scripts/generate-advisories.cjs --check",
     "variables:generate": "node scripts/generate-variables.cjs",
-    "variables:check": "node scripts/generate-variables.cjs --check"
+    "variables:check": "node scripts/generate-variables.cjs --check",
+    "ingress:generate": "node scripts/generate-ingress-annotations.cjs",
+    "ingress:check": "node scripts/generate-ingress-annotations.cjs --check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

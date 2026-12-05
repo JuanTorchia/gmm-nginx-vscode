@@ -22,6 +22,18 @@ It was tuned against more than 450 real-world configs (Debian/Ubuntu defaults, t
 
 ## Features
 
+### ingress-nginx annotation lint and migration report
+
+ingress-nginx was [retired in March 2026](https://kubernetes.io/blog/2025/11/11/ingress-Nginx-retirement/) and no longer receives bug fixes or security updates. In ordinary YAML and Helm files, this extension recognizes only Kubernetes `Ingress` resources that use `nginx.ingress.kubernetes.io/*` annotations or the `nginx` ingress class; it leaves every other YAML resource to your normal YAML tooling.
+
+- Hover and completion for all 130 annotations named in the final official ingress-nginx documentation, plus the controller's canonical `allowlist-source-range` alias, generated reproducibly with `npm run ingress:generate`.
+- Diagnostics for unknown or misspelled annotations, invalid values, deprecated aliases and the retirement notice.
+- Warnings for `configuration-snippet`, `server-snippet`, `auth-snippet` and `stream-snippet`: arbitrary snippets have no portable equivalent and were involved in [CVE-2021-25742](https://github.com/kubernetes/ingress-nginx/issues/7837).
+- A light-bulb action opens the [annotation-by-annotation migration mapping](docs/ingress-nginx-migration.md) for Gateway API, Traefik and F5 NGINX Ingress. Approximate conversions are explicitly marked **verify**.
+- **NGINX: ingress-nginx Migration Report** scans YAML in the workspace and opens a Markdown inventory with annotation counts, portability, risky snippets, a suggested starting target per Ingress and an optional [Ingress2Gateway 1.0](https://kubernetes.io/blog/2026/03/20/ingress2gateway-1-0-release/) command.
+
+The report and diagnostics never run `kubectl`, contact a cluster or rewrite manifests. Ingress2Gateway output is a reviewed starting point, not a one-click migration.
+
 ### Validation that mirrors `nginx -t`
 
 ![Diagnostics](docs/images/diagnostics.png)
@@ -205,7 +217,7 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 
 ## Privacy
 
-No telemetry, no network access. To know your nginx version it runs `nginx -v` once (unless `nginx.version` is set or `nginx.cve.enable` is off); the advisory list ships with the extension. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks) and the certificate, key and `ssl_dhparam` files they reference inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere.
+No telemetry or background network access. To know your nginx version it runs `nginx -v` once (unless `nginx.version` is set or `nginx.cve.enable` is off); the advisory and ingress annotation catalogs ship with the extension. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks), YAML files when you request the migration report, and the certificate, key and `ssl_dhparam` files referenced by nginx configs inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere. Documentation actions open their public upstream or GitHub page in your browser.
 
 ## Development
 
@@ -215,9 +227,10 @@ npm run build
 npm test                  # unit + integration (integration needs a display, e.g. xvfb-run)
 npm run catalog:generate  # refresh the directive catalog from nginx.org
 npm run tls:generate      # refresh the Mozilla TLS profiles (pinned guideline)
+npm run ingress:generate  # refresh the final ingress-nginx catalog and mapping
 ```
 
-See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/tls-lint.md](docs/tls-lint.md), [docs/security-lint.md](docs/security-lint.md) and [docs/certificates.md](docs/certificates.md).
+See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/ingress-nginx-migration.md](docs/ingress-nginx-migration.md), [docs/tls-lint.md](docs/tls-lint.md), [docs/security-lint.md](docs/security-lint.md) and [docs/certificates.md](docs/certificates.md).
 
 ## License
 

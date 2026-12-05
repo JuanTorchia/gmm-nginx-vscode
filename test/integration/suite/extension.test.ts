@@ -60,6 +60,42 @@ suite('nginx extension', () => {
     assert.deepStrictEqual(codes, ['proxy-pass-scheme', 'syntax', 'unknown-directive']);
   });
 
+  test('lints ingress-nginx annotations in YAML without touching other resources', async () => {
+    const ingress = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(FIXTURES, 'ingress/official-example.yaml')));
+    assert.strictEqual(ingress.languageId, 'yaml');
+    await vscode.window.showTextDocument(ingress);
+    const diagnostics = await waitFor(
+      () => vscode.languages.getDiagnostics(ingress.uri),
+      (items) => items.some((item) => String(item.code) === 'ingress-nginx-retired')
+    );
+    assert.ok(diagnostics.some((item) => String(item.code) === 'ingress-nginx-risky-snippet'));
+
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', ingress.uri, new vscode.Position(6, 20));
+    const markdown = hovers.flatMap((hover) => hover.contents.map((content) => typeof content === 'string' ? content : 'value' in content ? content.value : '')).join('');
+    assert.ok(markdown.includes('Gateway API'), markdown);
+
+    const service = await vscode.workspace.openTextDocument({
+      language: 'yaml',
+      content: 'apiVersion: v1\nkind: Service\nmetadata:\n  annotations:\n    nginx.ingress.kubernetes.io/rewrite-target: "/"\n',
+    });
+    await vscode.window.showTextDocument(service);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.deepStrictEqual(vscode.languages.getDiagnostics(service.uri), []);
+  });
+
+  test('completes annotation names only inside a recognized nginx Ingress', async () => {
+    const doc = await vscode.workspace.openTextDocument({
+      language: 'yaml',
+      content: 'apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  annotations:\n    nginx\nspec:\n  ingressClassName: nginx\n',
+    });
+    await vscode.window.showTextDocument(doc);
+    const completions = await waitFor(
+      () => vscode.commands.executeCommand<vscode.CompletionList>('vscode.executeCompletionItemProvider', doc.uri, new vscode.Position(4, 9)),
+      (list) => list.items.some((item) => item.label === 'nginx.ingress.kubernetes.io/rewrite-target')
+    );
+    assert.ok(completions.items.some((item) => item.label === 'nginx.ingress.kubernetes.io/allowlist-source-range'));
+  });
+
   test('lints TLS settings and fixes the protocols', async () => {
     const doc = await vscode.workspace.openTextDocument({
       language: 'nginx',

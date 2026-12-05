@@ -3,10 +3,11 @@ jest.mock('vscode', () => ({ workspace: {} }), { virtual: true });
 
 import { createStartOnce, startWhenNginxAppears } from '../../client/src/lazyLanguageServer';
 
-type FakeDoc = { languageId: string };
+type FakeDoc = { languageId: string; getText?(): string };
 
 function setup(openDocs: FakeDoc[]) {
   let onOpen: ((d: FakeDoc) => void) | undefined;
+  let onChange: ((event: { document: FakeDoc }) => void) | undefined;
   const dispose = jest.fn();
   const start = jest.fn();
   const context = { subscriptions: [] as { dispose(): void }[] };
@@ -16,8 +17,12 @@ function setup(openDocs: FakeDoc[]) {
       onOpen = listener;
       return { dispose };
     },
+    onDidChangeTextDocument: (listener) => {
+      onChange = listener;
+      return { dispose };
+    },
   });
-  return { start, dispose, context, open: (d: FakeDoc) => onOpen?.(d) };
+  return { start, dispose, context, open: (d: FakeDoc) => onOpen?.(d), change: (d: FakeDoc) => onChange?.({ document: d }) };
 }
 
 describe('startWhenNginxAppears', () => {
@@ -35,10 +40,24 @@ describe('startWhenNginxAppears', () => {
 
   it('starts once when the first nginx document opens and stops listening', () => {
     const { start, dispose, open, context } = setup([]);
-    expect(context.subscriptions).toHaveLength(1);
+    expect(context.subscriptions).toHaveLength(2);
     open({ languageId: 'nginx' });
     expect(start).toHaveBeenCalledTimes(1);
     expect(dispose).toHaveBeenCalled();
+  });
+
+  it('starts for an ingress-nginx YAML document but ignores unrelated YAML', () => {
+    const { start, open } = setup([]);
+    open({ languageId: 'yaml', getText: () => 'kind: Service\nmetadata:\n  name: api\n' });
+    expect(start).not.toHaveBeenCalled();
+    open({ languageId: 'yaml', getText: () => 'kind: Ingress\nmetadata:\n  annotations:\n    nginx.ingress.kubernetes.io/rewrite-target: /\n' });
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts when an initially blank YAML document becomes an nginx Ingress', () => {
+    const { start, change } = setup([]);
+    change({ languageId: 'yaml', getText: () => 'kind: Ingress\nspec:\n  ingressClassName: nginx\n' });
+    expect(start).toHaveBeenCalledTimes(1);
   });
 });
 
