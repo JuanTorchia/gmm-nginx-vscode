@@ -39,7 +39,7 @@ function plain(markdown) {
     .replace(/^\s{4}/gm, '')
     .replace(/```[\s\S]*?```/g, '')
     .replace(/!?(?:\[([^\]]+)\])\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
+    .replace(/[<>]/g, '')
     .replace(/[`*_#>|]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -177,7 +177,7 @@ function parse(markdown) {
     'upstream-hash-by-subset': '"true" or "false"',
     'upstream-hash-by-subset-size': 'number',
   };
-  const allNames = [...new Set(markdown.match(/nginx\.ingress\.kubernetes\.io\/[a-z0-9-]+/g) ?? [])].sort();
+  const allNames = annotationNames(markdown);
   for (const name of allNames) {
     if (known.has(name)) continue;
     const position = markdown.indexOf(name);
@@ -215,9 +215,24 @@ function parse(markdown) {
   };
 }
 
+function annotationNames(markdown) {
+  const prefix = 'nginx.ingress.kubernetes.io/';
+  const names = new Set();
+  let cursor = 0;
+  while ((cursor = markdown.indexOf(prefix, cursor)) >= 0) {
+    let end = cursor + prefix.length;
+    while (end < markdown.length && 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(markdown[end])) end++;
+    names.add(markdown.slice(cursor, end));
+    cursor = end;
+  }
+  return [...names].sort();
+}
+
 function migrationDoc(catalog) {
   const rows = catalog.annotations.map((annotation) => {
-    const target = (value) => `${value.portability === 'approximate' ? 'approximate, verify' : value.portability}: ${value.equivalent}`.replace(/\|/g, '\\|');
+    const target = (value) => `${value.portability === 'approximate' ? 'approximate, verify' : value.portability}: ${value.equivalent}`
+      .replace(/\\/g, '\\\\')
+      .replace(/\|/g, '\\|');
     return `| \`${annotation.name}\` | ${target(annotation.migration.gatewayApi)} | ${target(annotation.migration.traefik)} | ${target(annotation.migration.f5)} |`;
   });
   return [

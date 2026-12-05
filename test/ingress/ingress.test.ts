@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { pathToFileURL } from 'url';
 import { Position, Range } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getIngressCatalog } from '../../server/src/ingress/catalog';
@@ -83,9 +84,10 @@ describe('ingress-nginx YAML support', () => {
   });
 
   it('builds a Markdown workspace report with inventory, risk, command, and post idea', () => {
-    const uri = 'file:///workspace/official-example.yaml';
+    const root = path.resolve('report-workspace');
+    const uri = pathToFileURL(path.join(root, 'official-example.yaml')).toString();
     const open = TextDocument.create(uri, 'yaml', 1, fixture('official-example.yaml'));
-    const report = createIngressMigrationReport(['/workspace'], [open]);
+    const report = createIngressMigrationReport([root], [open]);
     expect(report).toContain('Ingress resources: **1**');
     expect(report).toContain('configuration-snippet');
     expect(report).toContain('ingress2gateway print --input-file');

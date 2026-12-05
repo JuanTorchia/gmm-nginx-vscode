@@ -106,7 +106,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-always-set-cookie",
       "type": "\"true\" or \"false\"",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -126,7 +126,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-cache-duration",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -146,7 +146,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-cache-key",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -166,7 +166,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-keepalive",
       "type": "number",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -186,7 +186,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-keepalive-requests",
       "type": "number",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -206,7 +206,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-keepalive-share-vars",
       "type": "\"true\" or \"false\"",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -226,7 +226,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-keepalive-timeout",
       "type": "number",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -246,7 +246,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-method",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -266,7 +266,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-proxy-set-headers",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -306,7 +306,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-request-redirect",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -326,7 +326,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-response-headers",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -386,7 +386,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-signin",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -406,7 +406,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-signin-redirect-param",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -426,7 +426,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-snippet",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -586,7 +586,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/auth-url",
       "type": "string",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -946,7 +946,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/custom-headers",
       "type": "string",
-      "documentation": "This annotation is of the form nginx.ingress.kubernetes.io/custom-headers: / to specify a namespace and configmap name that contains custom headers. This annotation uses moresetheaders nginx directive. Example annotation for following example configmap: Example configmap: First define the allowed response headers in global-allowed-response-headers.",
+      "documentation": "This annotation is of the form nginx.ingress.kubernetes.io/custom-headers: namespace/custom headers configmap to specify a namespace and configmap name that contains custom headers. This annotation uses moresetheaders nginx directive. Example annotation for following example configmap: Example configmap: First define the allowed response headers in global-allowed-response-headers.",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-headers",
       "migration": {
         "gatewayApi": {
@@ -986,7 +986,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/default-backend",
       "type": "string",
-      "documentation": "This annotation is of the form nginx.ingress.kubernetes.io/default-backend: to specify a custom default backend. This is a reference to a service inside of the same namespace in which you are applying this annotation. This annotation overrides the global default backend. In case the service has multiple ports, the first one is the one which will receive the backend traffic. This service will be used to handle the response when the configured service in the Ingress rule does not have any active endpoints. It will also be used to handle the error responses if both this annotation and the custom-",
+      "documentation": "This annotation is of the form nginx.ingress.kubernetes.io/default-backend: svc name to specify a custom default backend. This svc name is a reference to a service inside of the same namespace in which you are applying this annotation. This annotation overrides the global default backend. In case the service has multiple ports, the first one is the one which will receive the backend traffic. This service will be used to handle the response when the configured service in the Ingress rule does not have any active endpoints. It will also be used to handle the error responses if both this annotati",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#default-backend",
       "migration": {
         "gatewayApi": {
@@ -1066,7 +1066,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/enable-global-auth",
       "type": "\"true\" or \"false\"",
-      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingress.kubernete",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
       "migration": {
         "gatewayApi": {
@@ -2106,7 +2106,7 @@
     {
       "name": "nginx.ingress.kubernetes.io/server-alias",
       "type": "string",
-      "documentation": "Allows the definition of one or more aliases in the server definition of the NGINX configuration using the annotation nginx.ingress.kubernetes.io/server-alias: \",\". This will create a server with the same configuration, but adding new values to the servername directive. A server-alias name cannot conflict with the hostname of an existing server. If it does, the server-alias annotation will be ignored. If a server-alias is created and later a new server with the same hostname is created, the new server configuration will take place over the alias configuration. For more information please see t",
+      "documentation": "Allows the definition of one or more aliases in the server definition of the NGINX configuration using the annotation nginx.ingress.kubernetes.io/server-alias: \"alias 1,alias 2\". This will create a server with the same configuration, but adding new values to the servername directive. A server-alias name cannot conflict with the hostname of an existing server. If it does, the server-alias annotation will be ignored. If a server-alias is created and later a new server with the same hostname is created, the new server configuration will take place over the alias configuration. For more informatio",
       "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#server-alias",
       "migration": {
         "gatewayApi": {

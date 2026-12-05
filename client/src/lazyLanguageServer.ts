@@ -69,6 +69,6 @@ function isRelevant(doc: DocumentLike): boolean {
   if (doc.languageId === NGINX_LANGUAGE_ID) return true;
   if (doc.languageId !== 'yaml' && doc.languageId !== 'helm') return false;
   const text = doc.getText?.() ?? '';
-  return /nginx\.ingress\.kubernetes\.io\//.test(text)
+  return text.includes('nginx.ingress.kubernetes.io/')
     || (/^\s*kind:\s*Ingress\s*$/m.test(text) && /(?:ingressClassName|kubernetes\.io\/ingress\.class)\s*:\s*["']?nginx\b/im.test(text));
 }
