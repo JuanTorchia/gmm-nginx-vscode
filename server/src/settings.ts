@@ -12,6 +12,10 @@ export interface ServerSettings {
   readonly nginxVersion: string;
   /** `nginx.executablePath`: the nginx binary `nginx -v` runs; empty means `nginx` from PATH. */
   readonly nginxExecutable: string;
+  /** `nginx.inlayHints.parameterNames`: argument names before the arguments of `rewrite`, `add_header`, … */
+  readonly parameterNameHints: boolean;
+  /** `nginx.format.alignValues`: line up `map`/`geo`/`types` values when formatting. */
+  readonly alignValues: boolean;
 }
 
 export const DEFAULT_SETTINGS: ServerSettings = {
@@ -21,6 +25,8 @@ export const DEFAULT_SETTINGS: ServerSettings = {
   lint: DEFAULT_LINT_OPTIONS,
   nginxVersion: '',
   nginxExecutable: '',
+  parameterNameHints: true,
+  alignValues: true,
 };
 
 /** Normalizes the raw `nginx` configuration section sent by the client. */
@@ -33,6 +39,8 @@ export function parseServerSettings(config: unknown): ServerSettings {
   const certificates = isRecord(config.certificates) ? config.certificates : {};
   const security = isRecord(config.security) ? config.security : {};
   const cve = isRecord(config.cve) ? config.cve : {};
+  const inlayHints = isRecord(config.inlayHints) ? config.inlayHints : {};
+  const format = isRecord(config.format) ? config.format : {};
   return {
     validationEnabled: readBoolean(validate.enable, DEFAULT_SETTINGS.validationEnabled),
     completionEnabled: readBoolean(completion.enable, DEFAULT_SETTINGS.completionEnabled),
@@ -50,6 +58,8 @@ export function parseServerSettings(config: unknown): ServerSettings {
     },
     nginxVersion: typeof config.version === 'string' ? config.version.trim() : '',
     nginxExecutable: typeof config.executablePath === 'string' ? config.executablePath.trim() : '',
+    parameterNameHints: readBoolean(inlayHints.parameterNames, DEFAULT_SETTINGS.parameterNameHints),
+    alignValues: readBoolean(format.alignValues, DEFAULT_SETTINGS.alignValues),
   };
 }
 

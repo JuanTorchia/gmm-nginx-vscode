@@ -235,6 +235,16 @@
           "default": true,
           "markdownDescription": "Enable context-aware completion of nginx directives and values."
         },
+        "nginx.inlayHints.parameterNames": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show argument names before the arguments of directives with two or more parameters, such as `rewrite regex: replacement:` or `add_header name: value:`. VS Code's `editor.inlayHints.enabled` also applies."
+        },
+        "nginx.format.alignValues": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "When formatting, line up the values of `map`, `geo`, `types` and `split_clients` entries in one column."
+        },
         "nginx.certView.codeLens": {
           "type": "boolean",
           "default": true,

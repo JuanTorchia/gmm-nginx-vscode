@@ -12,6 +12,8 @@ import {
   FoldingRange,
   Hover,
   InitializeParams,
+  InlayHint,
+  SignatureHelp,
   InitializeResult,
   Location,
   ProposedFeatures,
@@ -23,6 +25,8 @@ import {
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCatalog } from './catalog/catalog';
 import { provideQuickFixes } from './codeactions/quickFixProvider';
+import { provideRefactorings } from './codeactions/refactorProvider';
+import { provideInlayHints, provideSignatureHelp } from './hints/parameters';
 import { CertificateLoader } from './certificates/certificateLoader';
 import { provideCertificateLenses } from './codelens/certificateLens';
 import { provideCompletions } from './completion/completionProvider';
@@ -48,12 +52,14 @@ const astCache = documentState.astCache;
 
 let settings: ServerSettings = DEFAULT_SETTINGS;
 let hasConfigurationCapability = false;
+let canCreateFiles = false;
 let workspaceRoots: readonly string[] = [];
 
 const pipeline = new DocumentPipeline(connection, documentState, () => ({ settings, workspaceRoots }));
 
 connection.onInitialize((params: InitializeParams): InitializeResult => {
   hasConfigurationCapability = Boolean(params.capabilities.workspace?.configuration);
+  canCreateFiles = params.capabilities.workspace?.workspaceEdit?.resourceOperations?.includes('create') ?? false;
   workspaceRoots = (params.workspaceFolders ?? [])
     .map((folder) => uriToPath(folder.uri))
     .filter((root): root is string => root !== undefined);
@@ -72,7 +78,11 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
       documentLinkProvider: { resolveProvider: false },
       foldingRangeProvider: true,
       codeLensProvider: { resolveProvider: false },
-      codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
+      codeActionProvider: {
+        codeActionKinds: [CodeActionKind.QuickFix, CodeActionKind.RefactorRewrite, CodeActionKind.RefactorExtract, CodeActionKind.RefactorInline],
+      },
+      inlayHintProvider: true,
+      signatureHelpProvider: { triggerCharacters: [' '] },
     },
   };
 });
@@ -174,13 +184,38 @@ connection.onCodeLens((params): CodeLens[] => {
   return provideCertificateLenses(ast, paths, paths && new CertificateLoader(paths, settings.lint.certificates));
 });
 
-connection.onCodeAction((params): CodeAction[] =>
-  provideQuickFixes(params.textDocument.uri, params.context.diagnostics)
-);
+connection.onCodeAction((params): CodeAction[] => {
+  const quickFixes = provideQuickFixes(params.textDocument.uri, params.context.diagnostics);
+  const ast = astCache.get(params.textDocument.uri);
+  const doc = documents.get(params.textDocument.uri);
+  if (!ast || !doc) return quickFixes;
+  const refactorings = provideRefactorings({
+    document: ast,
+    text: doc.getText(),
+    range: params.range,
+    paths: createPathResolver(params.textDocument.uri, workspaceRoots),
+    canCreateFiles,
+  });
+  const only = params.context.only;
+  return [...quickFixes, ...refactorings].filter((action) => !only || only.some((kind) => action.kind?.startsWith(kind)));
+});
+
+connection.languages.inlayHint.on((params): InlayHint[] => {
+  const ast = astCache.get(params.textDocument.uri);
+  return ast && settings.parameterNameHints ? provideInlayHints(ast, getCatalog(), params.range) : [];
+});
+
+connection.onSignatureHelp((params): SignatureHelp | null => {
+  const ast = astCache.get(params.textDocument.uri);
+  const doc = documents.get(params.textDocument.uri);
+  if (!ast || !doc) return null;
+  const lineStart = doc.offsetAt({ line: params.position.line, character: 0 });
+  return provideSignatureHelp(ast, getCatalog(), params.position, doc.getText().slice(lineStart, doc.offsetAt(params.position)));
+});
 
 connection.onDocumentFormatting((params): TextEdit[] => {
   const doc = documents.get(params.textDocument.uri);
-  return doc ? formatEdits(doc.getText(), params.options) : [];
+  return doc ? formatEdits(doc.getText(), { ...params.options, alignValues: settings.alignValues }) : [];
 });
 
 async function refreshSettings(): Promise<void> {
