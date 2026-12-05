@@ -99,6 +99,19 @@ Hover a variable to see its nginx.org documentation (all 258 embedded variables,
 
 Syntax, default, allowed contexts, module, the version it appeared in, an **NGINX Plus only** badge where it applies, and the start of the official description with a link to the full page. Ambiguous names (`server`, `listen`, `proxy_pass`) show the variant for the block you are in.
 
+### Parameter hints and signature help
+
+Directives with two or more positional arguments show their names inline (`rewrite regex: ^/old replacement: /new`, `add_header name: X-Frame-Options value: DENY`, `map string: $uri variable: $new`), and while typing a directive the syntax from nginx.org is shown with the current argument highlighted. Turn the inline names off with `nginx.inlayHints.parameterNames`.
+
+### Refactorings
+
+From the light bulb or *Refactor…*:
+
+- **Add IPv6 listen** next to `listen 443 ssl;` (`listen [::]:443 ssl;`).
+- **Add HTTP to HTTPS redirect server** for an HTTPS-only server.
+- **Extract to include**: move the selected directives to `snippets/<block>-<line>.conf` under the nginx prefix and replace them with `include`.
+- **Inline include**: replace `include file;` (one file, not a mask) with its content.
+
 ### Context-aware completion
 
 ![Completion](docs/images/completion.png)
@@ -121,6 +134,8 @@ Only the directives valid in the current block (`http`, `server`, `location`, `u
 ![Formatting](docs/images/formatting.png)
 
 **Format Document** only re-indents by block depth and trims trailing whitespace. It never joins, splits, adds or removes lines, never touches the text of comments, multi-line strings or Lua code, and running it twice changes nothing. It is tested for exactly that on every fixture and on 560+ real configs.
+
+With `nginx.format.alignValues` (on by default) the values of `map`, `geo`, `types` and `split_clients` entries are lined up in one column; keys longer than 40 characters keep a single space.
 
 ### Certificate details and checks
 
@@ -183,6 +198,8 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 | `nginx.certificates.expiryWarningDays` | `30` | Days before expiry that `cert-expiring` starts. |
 | `nginx.certificates.allowOutsideWorkspace` | `false` | Read certificate and key files outside the workspace. |
 | `nginx.completion.enable` | `true` | Context-aware completion. |
+| `nginx.inlayHints.parameterNames` | `true` | Argument names before the arguments of `rewrite`, `add_header`, `map`, … |
+| `nginx.format.alignValues` | `true` | Line up `map`/`geo`/`types`/`split_clients` values when formatting. |
 | `nginx.certView.codeLens` | `true` | Show **Open in CertView** when CertView is installed. |
 | `nginx.trace.server` | `off` | Language server protocol tracing. |
 

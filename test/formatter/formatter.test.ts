@@ -18,7 +18,7 @@ const squash = (text: string): string => text.replace(/\s+/g, '');
 describe('formatter safety on every fixture', () => {
   it.each(allFixtures().map((file) => [path.relative(FIXTURES, file), file]))('%s', (_name, file) => {
     const original = fs.readFileSync(file, 'utf8');
-    for (const options of [SPACES, { tabSize: 2, insertSpaces: true }, { tabSize: 4, insertSpaces: false }]) {
+    for (const options of [SPACES, { tabSize: 2, insertSpaces: true }, { tabSize: 4, insertSpaces: false }, { ...SPACES, alignValues: true }]) {
       const formatted = formatText(original, options);
       expect(formatted.split('\n')).toHaveLength(original.split('\n').length);
       expect(squash(formatted)).toBe(squash(original));
@@ -71,5 +71,29 @@ describe('formatter', () => {
     expect(edits).toEqual([
       { range: { start: { line: 1, character: 0 }, end: { line: 1, character: 10 } }, newText: '    listen 80;' },
     ]);
+  });
+});
+
+describe('value alignment', () => {
+  const ALIGN = { ...SPACES, alignValues: true };
+
+  it('lines up map, geo and types values', () => {
+    const text = 'map $uri $new {\n  default 0;\n  /old/page.html /new;\n  ~^/a  1;\n}\ntypes {\n text/html html;\n application/javascript js;\n}\n';
+    expect(formatText(text, ALIGN)).toBe(
+      'map $uri $new {\n    default        0;\n    /old/page.html /new;\n    ~^/a           1;\n}\ntypes {\n    text/html              html;\n    application/javascript js;\n}\n'
+    );
+  });
+
+  it('leaves long keys, multi-line entries and other blocks alone', () => {
+    const long = 'x'.repeat(50);
+    const text = `map $a $b {\n    default 0;\n    one 1;\n    ${long} 2;\n    "two\nlines" 3;\n}\nserver {\n    listen   80;\n}\n`;
+    const formatted = formatText(text, ALIGN);
+    expect(formatted).toContain(`    ${long} 2;`);
+    expect(formatted).toContain('    default 0;\n    one     1;');
+    expect(formatted).toContain('    listen   80;');
+  });
+
+  it('is off unless asked for', () => {
+    expect(formatText('map $a $b {\n    default 0;\n    one 1;\n}\n', SPACES)).toBe('map $a $b {\n    default 0;\n    one 1;\n}\n');
   });
 });

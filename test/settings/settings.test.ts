@@ -20,6 +20,8 @@ describe('settings', () => {
         cve: { enable: false },
         version: ' 1.26.2 ',
         executablePath: '/usr/sbin/nginx',
+        inlayHints: { parameterNames: false },
+        format: { alignValues: false },
       })
     ).toEqual({
       validationEnabled: false,
@@ -36,6 +38,8 @@ describe('settings', () => {
       },
       nginxVersion: '1.26.2',
       nginxExecutable: '/usr/sbin/nginx',
+      parameterNameHints: false,
+      alignValues: false,
     });
   });
 });

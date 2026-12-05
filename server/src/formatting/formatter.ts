@@ -1,10 +1,25 @@
 import { TextEdit } from 'vscode-languageserver-types';
-import { isRawBlockDirective } from '../parser/parser';
+import { isRawBlockDirective, parseNginx, walkDirectives } from '../parser/parser';
 import { Lexeme, Tokenizer } from '../parser/tokenizer';
 
 export interface FormatOptions {
   readonly tabSize: number;
   readonly insertSpaces: boolean;
+  /** Line up the values of `map`, `geo`, `types` and `split_clients` entries in one column. */
+  readonly alignValues?: boolean;
+}
+
+/** Blocks whose entries are `key value;` pairs. */
+const ALIGNED_BLOCKS = new Set(['map', 'geo', 'types', 'split_clients', 'charset_map']);
+/** Longer keys do not push the whole column to the right; they keep one space. */
+const MAX_ALIGNED_KEY = 40;
+
+/** Where a key ends and its value starts on a line, and the column the value moves to. */
+interface Alignment {
+  readonly keyStart: number;
+  readonly keyEnd: number;
+  readonly valueStart: number;
+  readonly width: number;
 }
 
 interface LineLayout {
@@ -26,7 +41,8 @@ export function formatText(text: string, options: FormatOptions): string {
   const lines = text.split('\n');
   const layout = analyze(text, lines);
   const unit = options.insertSpaces ? ' '.repeat(options.tabSize) : '\t';
-  return lines.map((line, index) => formatLine(line, layout[index], unit)).join('\n');
+  const alignments = options.alignValues ? alignmentsOf(text) : new Map<number, Alignment>();
+  return lines.map((line, index) => formatLine(alignLine(line, alignments.get(index)), layout[index], unit)).join('\n');
 }
 
 /** The same result as {@link formatText}, as one edit per changed line. */
@@ -116,4 +132,44 @@ function analyze(text: string, lines: readonly string[]): LineLayout[] {
 function freezeMultiLineWord(layout: LineLayout[], lexeme: Lexeme): void {
   layout[lexeme.range.start.line].keepTrailing = true;
   for (let i = lexeme.range.start.line + 1; i <= lexeme.range.end.line; i++) layout[i].frozen = true;
+}
+
+/**
+ * Single-line entries of `map`/`geo`/`types`/`split_clients` blocks. Only the
+ * whitespace between a key and its value changes, so tokens stay the same.
+ */
+function alignmentsOf(text: string): Map<number, Alignment> {
+  const alignments = new Map<number, Alignment>();
+  for (const block of walkDirectives(parseNginx(text, 'untitled:format').directives)) {
+    if (!ALIGNED_BLOCKS.has(block.name) || !block.block || block.block.raw) continue;
+    const lines = new Set<number>();
+    const entries = block.block.children.filter((entry) => {
+      const single = entry.range.start.line === entry.range.end.line && !entry.block && entry.args.length > 0;
+      const alone = single && !lines.has(entry.range.start.line);
+      lines.add(entry.range.start.line);
+      return alone;
+    });
+    // Two entries on one line cannot both be aligned.
+    const aligned = entries.filter((entry) => entries.filter((other) => other.range.start.line === entry.range.start.line).length === 1);
+    const keys = aligned.map((entry) => entry.nameToken.text.length).filter((length) => length <= MAX_ALIGNED_KEY);
+    if (keys.length < 2) continue;
+    const width = Math.max(...keys);
+    for (const entry of aligned) {
+      alignments.set(entry.range.start.line, {
+        keyStart: entry.nameToken.range.start.character,
+        keyEnd: entry.nameToken.range.end.character,
+        valueStart: entry.args[0].range.start.character,
+        width,
+      });
+    }
+  }
+  return alignments;
+}
+
+function alignLine(line: string, alignment: Alignment | undefined): string {
+  if (!alignment) return line;
+  const { keyStart, keyEnd, valueStart, width } = alignment;
+  const key = line.slice(keyStart, keyEnd);
+  const padding = ' '.repeat(Math.max(1, width - key.length + 1));
+  return line.slice(0, keyEnd) + padding + line.slice(valueStart);
 }
