@@ -59,6 +59,7 @@ export function readNginxFile(filePath: string): string | undefined {
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- workspace nginx files only
     fd = fs.openSync(filePath, 'r');
     if (fs.fstatSync(fd).size > MAX_FILE_BYTES) return undefined;
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- descriptor opened above
     return fs.readFileSync(fd, 'utf8');
   } catch {
     return undefined;
