@@ -294,7 +294,9 @@
     "demo:capture": "npm run build && tsc -p test/integration/tsconfig.json && xvfb-run -a -s \"-screen 0 1600x1000x24\" node ./test/integration/runTests.js --demo",
     "demo:gifs": "node scripts/generate-demo-gifs.cjs",
     "advisories:generate": "node scripts/generate-advisories.cjs",
-    "advisories:check": "node scripts/generate-advisories.cjs --check"
+    "advisories:check": "node scripts/generate-advisories.cjs --check",
+    "variables:generate": "node scripts/generate-variables.cjs",
+    "variables:check": "node scripts/generate-variables.cjs --check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

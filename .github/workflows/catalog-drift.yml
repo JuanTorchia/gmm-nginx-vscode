@@ -26,6 +26,10 @@ jobs:
       - name: Compare catalog with nginx.org
         run: npm run catalog:check
 
+      - name: Compare variable docs with nginx.org
+        if: ${{ !cancelled() }}
+        run: npm run variables:check
+
       - name: Compare TLS profiles with the Mozilla guideline
         if: ${{ !cancelled() }}
         run: npm run tls:check

@@ -23,8 +23,14 @@ export function isNginxFileName(filePath: string): boolean {
  */
 export function findUpstreamDefinitions(name: string, roots: readonly string[]): Location[] {
   const locations: Location[] = [];
+  for (const file of nginxFilesIn(roots)) locations.push(...upstreamsIn(file, name));
+  return locations;
+}
+
+/** Nginx files under the given roots, depth-first, skipping dependency and build folders. */
+export function* nginxFilesIn(roots: readonly string[]): Generator<string> {
   let budget = MAX_FILES;
-  const visit = (dir: string, depth: number): void => {
+  function* visit(dir: string, depth: number): Generator<string> {
     if (depth > MAX_DEPTH || budget <= 0) return;
     let entries: fs.Dirent[];
     try {
@@ -36,26 +42,35 @@ export function findUpstreamDefinitions(name: string, roots: readonly string[]):
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!SKIPPED_DIRECTORIES.has(entry.name)) visit(full, depth + 1);
+        if (!SKIPPED_DIRECTORIES.has(entry.name)) yield* visit(full, depth + 1);
       } else if (entry.isFile() && isNginxFileName(full) && budget-- > 0) {
-        locations.push(...upstreamsIn(full, name));
+        yield full;
       }
     }
-  };
-  for (const root of new Set(roots)) visit(root, 0);
-  return locations;
+  }
+  for (const root of new Set(roots)) yield* visit(root, 0);
+}
+
+/** Text of a workspace nginx file, or undefined when it is too large or unreadable. */
+export function readNginxFile(filePath: string): string | undefined {
+  let fd: number | undefined;
+  try {
+    // The size is checked on the opened descriptor, so the file read is the file measured.
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- workspace nginx files only
+    fd = fs.openSync(filePath, 'r');
+    if (fs.fstatSync(fd).size > MAX_FILE_BYTES) return undefined;
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- descriptor opened above
+    return fs.readFileSync(fd, 'utf8');
+  } catch {
+    return undefined;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
 }
 
 function upstreamsIn(filePath: string, name: string): Location[] {
-  let text: string;
-  try {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- workspace nginx files only
-    if (fs.statSync(filePath).size > MAX_FILE_BYTES) return [];
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- workspace nginx files only
-    text = fs.readFileSync(filePath, 'utf8');
-  } catch {
-    return [];
-  }
+  const text = readNginxFile(filePath);
+  if (text === undefined) return [];
   const locations: Location[] = [];
   for (const match of text.matchAll(UPSTREAM)) {
     if (match[1] !== name) continue;
