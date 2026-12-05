@@ -4,6 +4,8 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-05
+
 ### Added
 
 - CVE advisor (`sec-cve`): the nginx version in use (`nginx.version`, or what `nginx -v` prints) is checked against the nginx.org security advisories bundled with the extension. Advisories that need a feature (HTTP/2, HTTP/3, `resolver`, `mp4`, `ssi`, mail, stream, …) are reported on the directive that turns it on; the rest are listed on the first line of the main config with the release that fixes them. New settings `nginx.cve.enable`, `nginx.version` and `nginx.executablePath`.
@@ -14,6 +16,11 @@ All notable changes to this extension are documented here. The format follows [K
 - Refactorings: add an IPv6 `listen`, add an HTTP to HTTPS redirect server, extract directives to an include file, inline an include.
 - The formatter lines up `map`, `geo`, `types` and `split_clients` values (`nginx.format.alignValues`, on by default).
 - `unused-upstream` hint, shown faded, for upstreams no `*_pass` of a self-contained config uses.
+
+### Security
+
+- Workspace nginx files are measured and read through the same file descriptor (no stat/read race).
+- The catalog and advisory generators remove nested and malformed HTML tags completely.
 
 ## [0.3.0] - 2026-12-03
 
@@ -50,7 +57,8 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/releases/tag/v0.1.0

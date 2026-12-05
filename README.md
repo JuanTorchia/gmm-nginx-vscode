@@ -133,7 +133,7 @@ Only the directives valid in the current block (`http`, `server`, `location`, `u
 
 ![Formatting](docs/images/formatting.png)
 
-**Format Document** only re-indents by block depth and trims trailing whitespace. It never joins, splits, adds or removes lines, never touches the text of comments, multi-line strings or Lua code, and running it twice changes nothing. It is tested for exactly that on every fixture and on 560+ real configs.
+**Format Document** re-indents by block depth and trims trailing whitespace. It never joins, splits, adds or removes lines, never touches the text of comments, multi-line strings or Lua code, and running it twice changes nothing. It is tested for exactly that on every fixture and on 560+ real configs.
 
 With `nginx.format.alignValues` (on by default) the values of `map`, `geo`, `types` and `split_clients` entries are lined up in one column; keys longer than 40 characters keep a single space.
 

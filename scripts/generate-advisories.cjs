@@ -20,7 +20,8 @@ function stripTags(html) {
     previous = text;
     text = text.replace(/<[^<>]*>/g, '');
   } while (text !== previous);
-  return text.replace(/[<>]/g, '');
+  // A lone ">" is text (`openssl rand 80 > key`); only a left-over "<" could start a tag.
+  return text.replace(/</g, '');
 }
 
 function decode(text) {

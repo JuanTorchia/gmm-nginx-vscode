@@ -33,6 +33,14 @@ describe('catalog generator', () => {
     expect(entry.description).toContain('```nginx\nexample_dir 2k;\n```');
     expect(entry.description).not.toContain('Embedded Variables');
   });
+
+  it('fully removes nested and malformed tags from generated text', () => {
+    const hostilePage = PAGE.replace('Sets the <code>size</code>.', 'Sets <<script>script>alert(1)</script> and <code><<b>size></code>.');
+    const [entry] = parseModulePage(hostilePage, 'http/ngx_http_example_module.html');
+    expect(entry.description).toContain('Sets alert(1) and ``.');
+    expect(entry.description).not.toContain('<');
+    expect(entry.description).not.toContain('>');
+  });
 });
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports

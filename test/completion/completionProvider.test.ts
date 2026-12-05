@@ -5,7 +5,8 @@ import { parseNginx } from '../../server/src/parser/parser';
 /** Completes at the `|` marker. */
 function complete(textWithCursor: string) {
   const offset = textWithCursor.indexOf('|');
-  const text = textWithCursor.replace('|', '');
+  if (offset === -1 || textWithCursor.indexOf('|', offset + 1) !== -1) throw new Error('Expected exactly one cursor marker');
+  const text = textWithCursor.slice(0, offset) + textWithCursor.slice(offset + 1);
   const before = text.slice(0, offset).split('\n');
   const position = { line: before.length - 1, character: before[before.length - 1]!.length };
   return provideCompletions(parseNginx(text, 'u'), getCatalog(), position, before[before.length - 1]!);
