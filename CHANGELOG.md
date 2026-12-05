@@ -17,6 +17,11 @@ All notable changes to this extension are documented here. The format follows [K
 - The formatter lines up `map`, `geo`, `types` and `split_clients` values (`nginx.format.alignValues`, on by default).
 - `unused-upstream` hint, shown faded, for upstreams no `*_pass` of a self-contained config uses.
 
+### Security
+
+- Workspace nginx files are measured and read through the same file descriptor (no stat/read race).
+- The catalog and advisory generators remove nested and malformed HTML tags completely.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
