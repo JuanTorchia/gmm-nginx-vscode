@@ -45,6 +45,17 @@ async function fetchPage(relative, cacheDir) {
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–' };
 
+/** Removes every tag, repeating until none is left (`<<b>a>` must not leave `<a>` behind). */
+function stripTags(html) {
+  let previous;
+  let text = html;
+  do {
+    previous = text;
+    text = text.replace(/<[^<>]*>/g, '');
+  } while (text !== previous);
+  return text.replace(/[<>]/g, '');
+}
+
 function decodeEntities(text) {
   return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, entity) => {
     if (entity[0] === '#') {
@@ -56,23 +67,22 @@ function decodeEntities(text) {
 }
 
 function htmlToText(html) {
-  return decodeEntities(html.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/[ \t]+/g, ' ').trim();
+  return decodeEntities(stripTags(html.replace(/<br\s*\/?>/gi, '\n'))).replace(/[ \t]+/g, ' ').trim();
 }
 
 /** Converts a fragment of nginx doc HTML into compact Markdown. */
 function htmlToMarkdown(html, moduleUrl) {
   let text = html
     .replace(/<blockquote class="example"><pre>([\s\S]*?)<\/pre><\/blockquote>/gi, (_, code) =>
-      `\n\n\`\`\`nginx\n${decodeEntities(code.replace(/<[^>]+>/g, '')).replace(/^\n+|\n+$/g, '')}\n\`\`\`\n\n`)
+      `\n\n\`\`\`nginx\n${decodeEntities(stripTags(code)).replace(/^\n+|\n+$/g, '')}\n\`\`\`\n\n`)
     .replace(/<a href="([^"]+)">([\s\S]*?)<\/a>/gi, (_, href, label) => {
       const absolute = new URL(href, moduleUrl).toString();
-      return `[${label.replace(/<[^>]+>/g, '')}](${absolute})`;
+      return `[${stripTags(label)}](${absolute})`;
     })
-    .replace(/<code>([\s\S]*?)<\/code>/gi, (_, code) => `\`${code.replace(/<[^>]+>/g, '')}\``)
+    .replace(/<code>([\s\S]*?)<\/code>/gi, (_, code) => `\`${stripTags(code)}\``)
     .replace(/<li>/gi, '\n- ')
-    .replace(/<\/p>|<p>/gi, '\n\n')
-    .replace(/<[^>]+>/g, '');
-  text = decodeEntities(text);
+    .replace(/<\/p>|<p>/gi, '\n\n');
+  text = decodeEntities(stripTags(text));
   const blocks = [];
   for (const block of text.split(/\n{2,}/)) {
     const trimmed = block.startsWith('```') ? block.trim() : block.replace(/[ \t]*\n[ \t]*/g, ' ').replace(/ - /g, '\n- ').trim();
