@@ -20,6 +20,7 @@ Press F5 in VS Code with the repository open, or package with `npm run package`.
 | `npm run test:unit` | Jest: parser, catalog, every rule, providers, formatter safety, real-world configs |
 | `npm run test:integration` | VS Code integration tests (`xvfb-run -a` on Linux) |
 | `npm run package:check` | Inspects the VSIX against an allowlist and size ceiling |
+| `npm run ingress:check` | Rebuilds the pinned final ingress-nginx annotation catalog and mapping and fails on drift |
 
 ## Test fixtures
 
@@ -36,6 +37,10 @@ npm run catalog:check                    # fail if nginx.org documents something
 ```
 
 The `Directive catalog drift` workflow runs `catalog:check` weekly, together with `tls:check` for the Mozilla TLS profiles (`server/src/data/mozilla-tls.json`, see [tls-lint.md](tls-lint.md)).
+
+## ingress-nginx catalog
+
+`npm run ingress:generate` fetches the annotation table from the pinned final controller release (`controller-v1.15.1`) and rewrites both `server/src/data/ingress-nginx-annotations.json` and [ingress-nginx-migration.md](ingress-nginx-migration.md). Every catalog entry must include mappings for Gateway API, Traefik and F5 NGINX Ingress. Keep uncertain or implementation-specific conversions marked `approximate` and reserve `exact` for behavior covered by the target API without controller-specific assumptions.
 
 ## Screenshots
 

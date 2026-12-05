@@ -1,0 +1,2627 @@
+{
+  "version": "controller-v1.15.1",
+  "source": "https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/docs/user-guide/nginx-configuration/annotations.md",
+  "sourceSha256": "accd1f546187c8f0d997a53024549a207050c9a83c2cf9484a15a59e42810e46",
+  "annotations": [
+    {
+      "name": "nginx.ingress.kubernetes.io/affinity",
+      "type": "cookie",
+      "documentation": "The annotation nginx.ingress.kubernetes.io/affinity enables and sets the affinity type in all Upstreams of an Ingress. This way, a request will always be directed to the same upstream server. The only affinity type available for NGINX is cookie. The annotation nginx.ingress.kubernetes.io/affinity-mode defines the stickiness of a session. Setting this to balanced (default) will redistribute some sessions if a deployment gets scaled up, therefore rebalancing the load on the servers. Setting this to persistent will not rebalance sessions to new servers, therefore providing maximum stickiness. The",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#session-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/affinity-canary-behavior",
+      "type": "\"sticky\" or \"legacy\"",
+      "documentation": "The annotation nginx.ingress.kubernetes.io/affinity enables and sets the affinity type in all Upstreams of an Ingress. This way, a request will always be directed to the same upstream server. The only affinity type available for NGINX is cookie. The annotation nginx.ingress.kubernetes.io/affinity-mode defines the stickiness of a session. Setting this to balanced (default) will redistribute some sessions if a deployment gets scaled up, therefore rebalancing the load on the servers. Setting this to persistent will not rebalance sessions to new servers, therefore providing maximum stickiness. The",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#session-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/affinity-mode",
+      "type": "\"balanced\" or \"persistent\"",
+      "documentation": "The annotation nginx.ingress.kubernetes.io/affinity enables and sets the affinity type in all Upstreams of an Ingress. This way, a request will always be directed to the same upstream server. The only affinity type available for NGINX is cookie. The annotation nginx.ingress.kubernetes.io/affinity-mode defines the stickiness of a session. Setting this to balanced (default) will redistribute some sessions if a deployment gets scaled up, therefore rebalancing the load on the servers. Setting this to persistent will not rebalance sessions to new servers, therefore providing maximum stickiness. The",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#session-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/allowlist-source-range",
+      "type": "CIDR",
+      "documentation": "Canonical inclusive spelling of the documented whitelist-source-range annotation. Allows a comma-separated list of IP addresses and CIDR networks.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#whitelist-source-range",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "IPAllowList Middleware; deny-list behavior may require inversion."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/app-root",
+      "type": "string",
+      "documentation": "In some scenarios the exposed URL in the backend service differs from the specified path in the Ingress rule. Without a rewrite any request will return 404. Set the annotation nginx.ingress.kubernetes.io/rewrite-target to the path expected by the service. If the Application Root is exposed in a different path and needs to be redirected, set the annotation nginx.ingress.kubernetes.io/app-root to redirect requests for /. Please check the rewrite example.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rewrite",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute URLRewrite filter (best-effort; verify regex and path semantics)."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ReplacePath or ReplacePathRegex Middleware; verify capture syntax."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer route action or nginx.org/rewrites; verify path semantics."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-always-set-cookie",
+      "type": "\"true\" or \"false\"",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-cache-duration",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-cache-key",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-keepalive",
+      "type": "number",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-keepalive-requests",
+      "type": "number",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-keepalive-share-vars",
+      "type": "\"true\" or \"false\"",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-keepalive-timeout",
+      "type": "number",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-method",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-proxy-set-headers",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-realm",
+      "type": "string",
+      "documentation": "It is possible to add authentication by adding additional annotations in the Ingress rule. The source of the authentication is a secret that contains usernames and passwords. The annotations are: Indicates the HTTP Authentication Type: Basic or Digest Access Authentication. The name of the Secret that contains the usernames and passwords which are granted access to the paths defined in the Ingress rules. This annotation also accepts the alternative form \"namespace/secretName\", in which case the Secret lookup is performed in the referenced namespace instead of the Ingress namespace. The auth-se",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-request-redirect",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-response-headers",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-secret",
+      "type": "string",
+      "documentation": "It is possible to add authentication by adding additional annotations in the Ingress rule. The source of the authentication is a secret that contains usernames and passwords. The annotations are: Indicates the HTTP Authentication Type: Basic or Digest Access Authentication. The name of the Secret that contains the usernames and passwords which are granted access to the paths defined in the Ingress rules. This annotation also accepts the alternative form \"namespace/secretName\", in which case the Secret lookup is performed in the referenced namespace instead of the Ingress namespace. The auth-se",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-secret-type",
+      "type": "string",
+      "documentation": "It is possible to add authentication by adding additional annotations in the Ingress rule. The source of the authentication is a secret that contains usernames and passwords. The annotations are: Indicates the HTTP Authentication Type: Basic or Digest Access Authentication. The name of the Secret that contains the usernames and passwords which are granted access to the paths defined in the Ingress rules. This annotation also accepts the alternative form \"namespace/secretName\", in which case the Secret lookup is performed in the referenced namespace instead of the Ingress namespace. The auth-se",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-signin",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-signin-redirect-param",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-snippet",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Re-express intent with typed Gateway API fields or policies; verify manually."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable snippet equivalent. Re-express intent with typed Middleware and verify manually."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-tls-error-page",
+      "type": "string",
+      "documentation": "It is possible to enable Client Certificate Authentication using additional annotations in Ingress Rule. Client Certificate Authentication is applied per host and it is not possible to specify rules that differ for individual paths. To enable, add the annotation nginx.ingress.kubernetes.io/auth-tls-secret: namespace/secretName. This secret must have a file named ca.crt containing the full Certificate Authority chain ca.crt that is enabled to authenticate against this Ingress. You can further customize client certificate authentication and behavior with these annotations: nginx.ingress.kubernet",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#client-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-tls-match-cn",
+      "type": "string",
+      "documentation": "It is possible to enable Client Certificate Authentication using additional annotations in Ingress Rule. Client Certificate Authentication is applied per host and it is not possible to specify rules that differ for individual paths. To enable, add the annotation nginx.ingress.kubernetes.io/auth-tls-secret: namespace/secretName. This secret must have a file named ca.crt containing the full Certificate Authority chain ca.crt that is enabled to authenticate against this Ingress. You can further customize client certificate authentication and behavior with these annotations: nginx.ingress.kubernet",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#client-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream",
+      "type": "\"true\" or \"false\"",
+      "documentation": "It is possible to enable Client Certificate Authentication using additional annotations in Ingress Rule. Client Certificate Authentication is applied per host and it is not possible to specify rules that differ for individual paths. To enable, add the annotation nginx.ingress.kubernetes.io/auth-tls-secret: namespace/secretName. This secret must have a file named ca.crt containing the full Certificate Authority chain ca.crt that is enabled to authenticate against this Ingress. You can further customize client certificate authentication and behavior with these annotations: nginx.ingress.kubernet",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#client-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-tls-secret",
+      "type": "string",
+      "documentation": "It is possible to enable Client Certificate Authentication using additional annotations in Ingress Rule. Client Certificate Authentication is applied per host and it is not possible to specify rules that differ for individual paths. To enable, add the annotation nginx.ingress.kubernetes.io/auth-tls-secret: namespace/secretName. This secret must have a file named ca.crt containing the full Certificate Authority chain ca.crt that is enabled to authenticate against this Ingress. You can further customize client certificate authentication and behavior with these annotations: nginx.ingress.kubernet",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#client-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-tls-verify-client",
+      "type": "string",
+      "documentation": "It is possible to enable Client Certificate Authentication using additional annotations in Ingress Rule. Client Certificate Authentication is applied per host and it is not possible to specify rules that differ for individual paths. To enable, add the annotation nginx.ingress.kubernetes.io/auth-tls-secret: namespace/secretName. This secret must have a file named ca.crt containing the full Certificate Authority chain ca.crt that is enabled to authenticate against this Ingress. You can further customize client certificate authentication and behavior with these annotations: nginx.ingress.kubernet",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#client-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-tls-verify-depth",
+      "type": "number",
+      "documentation": "It is possible to enable Client Certificate Authentication using additional annotations in Ingress Rule. Client Certificate Authentication is applied per host and it is not possible to specify rules that differ for individual paths. To enable, add the annotation nginx.ingress.kubernetes.io/auth-tls-secret: namespace/secretName. This secret must have a file named ca.crt containing the full Certificate Authority chain ca.crt that is enabled to authenticate against this Ingress. You can further customize client certificate authentication and behavior with these annotations: nginx.ingress.kubernet",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#client-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-type",
+      "type": "\"basic\" or \"digest\"",
+      "documentation": "It is possible to add authentication by adding additional annotations in the Ingress rule. The source of the authentication is a secret that contains usernames and passwords. The annotations are: Indicates the HTTP Authentication Type: Basic or Digest Access Authentication. The name of the Secret that contains the usernames and passwords which are granted access to the paths defined in the Ingress rules. This annotation also accepts the alternative form \"namespace/secretName\", in which case the Secret lookup is performed in the referenced namespace instead of the Ingress namespace. The auth-se",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/auth-url",
+      "type": "string",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/backend-protocol",
+      "type": "string",
+      "documentation": "Using backend-protocol annotations is possible to indicate how NGINX should communicate with the backend service. (Replaces secure-backends in older versions) Valid Values: HTTP, HTTPS, AUTOHTTP, GRPC, GRPCS and FCGI By default NGINX uses HTTP. Example:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#backend-protocol",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "BackendTLSPolicy and backend protocol/appProtocol; verify TLS identity and controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport plus Service scheme; verify TLS options."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/canary",
+      "type": "\"true\" or \"false\"",
+      "documentation": "In some cases, you may want to \"canary\" a new set of changes by sending a small number of requests to a different service than the production service. The canary annotation enables the Ingress spec to act as an alternative service for requests to route to depending on the rules applied. The following annotations to configure canary can be enabled after nginx.ingress.kubernetes.io/canary: \"true\" is set: nginx.ingress.kubernetes.io/canary-by-header: The header to use for notifying the Ingress to route the request to the service specified in the Canary Ingress. When the request header is set to a",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute backendRefs weights and header matches; verify precedence and cookie-based routing."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Weighted TraefikService plus routing rules; cookie behavior needs verification."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer splits and matches; verify precedence."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/canary-by-cookie",
+      "type": "string",
+      "documentation": "In some cases, you may want to \"canary\" a new set of changes by sending a small number of requests to a different service than the production service. The canary annotation enables the Ingress spec to act as an alternative service for requests to route to depending on the rules applied. The following annotations to configure canary can be enabled after nginx.ingress.kubernetes.io/canary: \"true\" is set: nginx.ingress.kubernetes.io/canary-by-header: The header to use for notifying the Ingress to route the request to the service specified in the Canary Ingress. When the request header is set to a",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute backendRefs weights and header matches; verify precedence and cookie-based routing."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Weighted TraefikService plus routing rules; cookie behavior needs verification."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer splits and matches; verify precedence."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/canary-by-header",
+      "type": "string",
+      "documentation": "In some cases, you may want to \"canary\" a new set of changes by sending a small number of requests to a different service than the production service. The canary annotation enables the Ingress spec to act as an alternative service for requests to route to depending on the rules applied. The following annotations to configure canary can be enabled after nginx.ingress.kubernetes.io/canary: \"true\" is set: nginx.ingress.kubernetes.io/canary-by-header: The header to use for notifying the Ingress to route the request to the service specified in the Canary Ingress. When the request header is set to a",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute backendRefs weights and header matches; verify precedence and cookie-based routing."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Weighted TraefikService plus routing rules; cookie behavior needs verification."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer splits and matches; verify precedence."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/canary-by-header-pattern",
+      "type": "string",
+      "documentation": "In some cases, you may want to \"canary\" a new set of changes by sending a small number of requests to a different service than the production service. The canary annotation enables the Ingress spec to act as an alternative service for requests to route to depending on the rules applied. The following annotations to configure canary can be enabled after nginx.ingress.kubernetes.io/canary: \"true\" is set: nginx.ingress.kubernetes.io/canary-by-header: The header to use for notifying the Ingress to route the request to the service specified in the Canary Ingress. When the request header is set to a",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute backendRefs weights and header matches; verify precedence and cookie-based routing."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Weighted TraefikService plus routing rules; cookie behavior needs verification."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer splits and matches; verify precedence."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/canary-by-header-value",
+      "type": "string",
+      "documentation": "In some cases, you may want to \"canary\" a new set of changes by sending a small number of requests to a different service than the production service. The canary annotation enables the Ingress spec to act as an alternative service for requests to route to depending on the rules applied. The following annotations to configure canary can be enabled after nginx.ingress.kubernetes.io/canary: \"true\" is set: nginx.ingress.kubernetes.io/canary-by-header: The header to use for notifying the Ingress to route the request to the service specified in the Canary Ingress. When the request header is set to a",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute backendRefs weights and header matches; verify precedence and cookie-based routing."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Weighted TraefikService plus routing rules; cookie behavior needs verification."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer splits and matches; verify precedence."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/canary-weight",
+      "type": "number",
+      "documentation": "In some cases, you may want to \"canary\" a new set of changes by sending a small number of requests to a different service than the production service. The canary annotation enables the Ingress spec to act as an alternative service for requests to route to depending on the rules applied. The following annotations to configure canary can be enabled after nginx.ingress.kubernetes.io/canary: \"true\" is set: nginx.ingress.kubernetes.io/canary-by-header: The header to use for notifying the Ingress to route the request to the service specified in the Canary Ingress. When the request header is set to a",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute backendRefs weights and header matches; verify precedence and cookie-based routing."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Weighted TraefikService plus routing rules; cookie behavior needs verification."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer splits and matches; verify precedence."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/canary-weight-total",
+      "type": "number",
+      "documentation": "In some cases, you may want to \"canary\" a new set of changes by sending a small number of requests to a different service than the production service. The canary annotation enables the Ingress spec to act as an alternative service for requests to route to depending on the rules applied. The following annotations to configure canary can be enabled after nginx.ingress.kubernetes.io/canary: \"true\" is set: nginx.ingress.kubernetes.io/canary-by-header: The header to use for notifying the Ingress to route the request to the service specified in the Canary Ingress. When the request header is set to a",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute backendRefs weights and header matches; verify precedence and cookie-based routing."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Weighted TraefikService plus routing rules; cookie behavior needs verification."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer splits and matches; verify precedence."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/client-body-buffer-size",
+      "type": "string",
+      "documentation": "Sets buffer size for reading client request body per location. In case the request body is larger than the buffer, the whole body or only its part is written to a temporary file. By default, buffer size is equal to two memory pages. This is 8K on x86, other 32-bit platforms, and x86-64. It is usually 16K on other 64-bit platforms. This annotation is applied to each location provided in the ingress rule. The annotation value must be given in a format understood by Nginx. nginx.ingress.kubernetes.io/client-body-buffer-size: \"1000\" 1000 bytes nginx.ingress.kubernetes.io/client-body-buffer-size: 1",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#client-body-buffer-size",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core Gateway API equivalent; use an implementation-specific policy if available."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Buffering Middleware maxRequestBodyBytes/memRequestBodyBytes."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/client-max-body-size or VirtualServer/Policy equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/configuration-snippet",
+      "type": "string",
+      "documentation": "Using this annotation you can add additional configuration to the NGINX location. For example: Be aware this can be dangerous in multi-tenant clusters, as it can lead to people with otherwise limited permissions being able to retrieve all secrets on the cluster. The recommended mitigation for this threat is to disable this feature, so it may not work for you. See CVE-2021-25742 and the related issue on github for more information.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#configuration-snippet",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Re-express intent with typed Gateway API fields or policies; verify manually."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable snippet equivalent. Re-express intent with typed Middleware and verify manually."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/connection-proxy-header",
+      "type": "string",
+      "documentation": "Using this annotation will override the default connection header set by NGINX. To use custom values in an Ingress rule, define the annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#connection-proxy-header",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/cors-allow-credentials",
+      "type": "\"true\" or \"false\"",
+      "documentation": "To enable Cross-Origin Resource Sharing (CORS) in an Ingress rule, add the annotation nginx.ingress.kubernetes.io/enable-cors: \"true\". This will add a section in the server location enabling this functionality. CORS can be controlled with the following annotations: nginx.ingress.kubernetes.io/cors-allow-methods: Controls which methods are accepted. This is a multi-valued field, separated by ',' and accepts only letters (upper and lower case). - Default: GET, PUT, POST, DELETE, PATCH, OPTIONS - Example: nginx.ingress.kubernetes.io/cors-allow-methods: \"PUT, GET, POST, OPTIONS\" nginx.ingress.kube",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-cors",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute CORS filter; verify controller conformance and defaults."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware CORS fields; verify defaults."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/cors-allow-headers",
+      "type": "string",
+      "documentation": "To enable Cross-Origin Resource Sharing (CORS) in an Ingress rule, add the annotation nginx.ingress.kubernetes.io/enable-cors: \"true\". This will add a section in the server location enabling this functionality. CORS can be controlled with the following annotations: nginx.ingress.kubernetes.io/cors-allow-methods: Controls which methods are accepted. This is a multi-valued field, separated by ',' and accepts only letters (upper and lower case). - Default: GET, PUT, POST, DELETE, PATCH, OPTIONS - Example: nginx.ingress.kubernetes.io/cors-allow-methods: \"PUT, GET, POST, OPTIONS\" nginx.ingress.kube",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-cors",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute CORS filter; verify controller conformance and defaults."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware CORS fields; verify defaults."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/cors-allow-methods",
+      "type": "string",
+      "documentation": "To enable Cross-Origin Resource Sharing (CORS) in an Ingress rule, add the annotation nginx.ingress.kubernetes.io/enable-cors: \"true\". This will add a section in the server location enabling this functionality. CORS can be controlled with the following annotations: nginx.ingress.kubernetes.io/cors-allow-methods: Controls which methods are accepted. This is a multi-valued field, separated by ',' and accepts only letters (upper and lower case). - Default: GET, PUT, POST, DELETE, PATCH, OPTIONS - Example: nginx.ingress.kubernetes.io/cors-allow-methods: \"PUT, GET, POST, OPTIONS\" nginx.ingress.kube",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-cors",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute CORS filter; verify controller conformance and defaults."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware CORS fields; verify defaults."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/cors-allow-origin",
+      "type": "string",
+      "documentation": "To enable Cross-Origin Resource Sharing (CORS) in an Ingress rule, add the annotation nginx.ingress.kubernetes.io/enable-cors: \"true\". This will add a section in the server location enabling this functionality. CORS can be controlled with the following annotations: nginx.ingress.kubernetes.io/cors-allow-methods: Controls which methods are accepted. This is a multi-valued field, separated by ',' and accepts only letters (upper and lower case). - Default: GET, PUT, POST, DELETE, PATCH, OPTIONS - Example: nginx.ingress.kubernetes.io/cors-allow-methods: \"PUT, GET, POST, OPTIONS\" nginx.ingress.kube",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-cors",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute CORS filter; verify controller conformance and defaults."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware CORS fields; verify defaults."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/cors-expose-headers",
+      "type": "string",
+      "documentation": "To enable Cross-Origin Resource Sharing (CORS) in an Ingress rule, add the annotation nginx.ingress.kubernetes.io/enable-cors: \"true\". This will add a section in the server location enabling this functionality. CORS can be controlled with the following annotations: nginx.ingress.kubernetes.io/cors-allow-methods: Controls which methods are accepted. This is a multi-valued field, separated by ',' and accepts only letters (upper and lower case). - Default: GET, PUT, POST, DELETE, PATCH, OPTIONS - Example: nginx.ingress.kubernetes.io/cors-allow-methods: \"PUT, GET, POST, OPTIONS\" nginx.ingress.kube",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-cors",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute CORS filter; verify controller conformance and defaults."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware CORS fields; verify defaults."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/cors-max-age",
+      "type": "number",
+      "documentation": "To enable Cross-Origin Resource Sharing (CORS) in an Ingress rule, add the annotation nginx.ingress.kubernetes.io/enable-cors: \"true\". This will add a section in the server location enabling this functionality. CORS can be controlled with the following annotations: nginx.ingress.kubernetes.io/cors-allow-methods: Controls which methods are accepted. This is a multi-valued field, separated by ',' and accepts only letters (upper and lower case). - Default: GET, PUT, POST, DELETE, PATCH, OPTIONS - Example: nginx.ingress.kubernetes.io/cors-allow-methods: \"PUT, GET, POST, OPTIONS\" nginx.ingress.kube",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-cors",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute CORS filter; verify controller conformance and defaults."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware CORS fields; verify defaults."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/custom-headers",
+      "type": "string",
+      "documentation": "This annotation is of the form nginx.ingress.kubernetes.io/custom-headers: namespace/custom headers configmap to specify a namespace and configmap name that contains custom headers. This annotation uses moresetheaders nginx directive. Example annotation for following example configmap: Example configmap: First define the allowed response headers in global-allowed-response-headers.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-headers",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestHeaderModifier/ResponseHeaderModifier filter; verify source ConfigMap behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer requestHeaders/responseHeaders action or Policy."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/custom-http-errors",
+      "type": "[]int",
+      "documentation": "Like the custom-http-errors value in the ConfigMap, this annotation will set NGINX proxy-intercept-errors, but only for the NGINX location associated with this ingress. If a default backend annotation is specified on the ingress, the errors will be routed to that annotation's default backend service (instead of the global default backend). Different ingresses can specify different sets of error codes. Even if multiple ingress objects share the same hostname, this annotation can be used to intercept different error codes for each ingress (for example, different error codes to be intercepted for",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-http-errors",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/default-backend",
+      "type": "string",
+      "documentation": "This annotation is of the form nginx.ingress.kubernetes.io/default-backend: svc name to specify a custom default backend. This svc name is a reference to a service inside of the same namespace in which you are applying this annotation. This annotation overrides the global default backend. In case the service has multiple ports, the first one is the one which will receive the backend traffic. This service will be used to handle the response when the configured service in the Ingress rule does not have any active endpoints. It will also be used to handle the error responses if both this annotati",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#default-backend",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/denylist-source-range",
+      "type": "CIDR",
+      "documentation": "You can specify blocked client IP source ranges through the nginx.ingress.kubernetes.io/denylist-source-range annotation. The value is a comma separated list of CIDRs, e.g. 10.0.0.0/24,172.10.0.1. To configure this setting globally for all Ingress rules, the denylist-source-range value may be set in the NGINX ConfigMap. Adding an annotation to an Ingress rule overrides any global restriction.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#denylist-source-range",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "IPAllowList Middleware; deny-list behavior may require inversion."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/enable-access-log",
+      "type": "\"true\" or \"false\"",
+      "documentation": "Access logs are enabled by default, but in some scenarios access logs might be required to be disabled for a given ingress. To do this, use the annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-access-log",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/enable-cors",
+      "type": "\"true\" or \"false\"",
+      "documentation": "To enable Cross-Origin Resource Sharing (CORS) in an Ingress rule, add the annotation nginx.ingress.kubernetes.io/enable-cors: \"true\". This will add a section in the server location enabling this functionality. CORS can be controlled with the following annotations: nginx.ingress.kubernetes.io/cors-allow-methods: Controls which methods are accepted. This is a multi-valued field, separated by ',' and accepts only letters (upper and lower case). - Default: GET, PUT, POST, DELETE, PATCH, OPTIONS - Example: nginx.ingress.kubernetes.io/cors-allow-methods: \"PUT, GET, POST, OPTIONS\" nginx.ingress.kube",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-cors",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute CORS filter; verify controller conformance and defaults."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware CORS fields; verify defaults."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/enable-global-auth",
+      "type": "\"true\" or \"false\"",
+      "documentation": "To use an existing service that provides authentication the Ingress rule can be annotated with nginx.ingress.kubernetes.io/auth-url to indicate the URL where the HTTP request should be sent. Additionally it is possible to set: nginx.ingress.kubernetes.io/auth-keepalive: Connections to specify the maximum number of keepalive connections to auth-url. Only takes effect when no variables are used in the host part of the URL. Defaults to 0 (keepalive disabled). Note: does not work with HTTP/2 listener because of a limitation in Lua subrequests. UseHTTP2 configuration should be disabled! nginx.ingre",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#external-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "Implementation-specific external-auth policy or HTTPRoute ExtensionRef; no universal core equivalent."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "BasicAuth, DigestAuth, ForwardAuth, or PassTLSClientCert Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/enable-modsecurity",
+      "type": "bool",
+      "documentation": "ModSecurity is an OpenSource Web Application firewall. It can be enabled for a particular set of ingress locations. The ModSecurity module must first be enabled by enabling ModSecurity in the ConfigMap. Note this will enable ModSecurity for all paths, and each path must be disabled manually. It can be enabled using the following annotation: ModSecurity will run in \"Detection-Only\" mode using the recommended configuration. You can enable the OWASP Core Rule Set by setting the following annotation: You can pass transactionIDs from nginx by setting up the following: You can also add your own set ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#modsecurity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "WAF configuration is implementation-specific; no core Gateway API equivalent."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No built-in portable ModSecurity equivalent; use a plugin or external WAF and verify."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "WAF Policy/VirtualServer integration; product and licensing requirements vary."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/enable-opentelemetry",
+      "type": "\"true\" or \"false\"",
+      "documentation": "Opentelemetry can be enabled or disabled globally through the ConfigMap but this will sometimes need to be overridden to enable it or disable it for a specific ingress (e.g. to turn off telemetry of external health check endpoints)",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-opentelemetry",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "Telemetry is controller deployment/policy configuration, not a core HTTPRoute field."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Configure tracing globally or per entry point; scope differs."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Configure OpenTelemetry on the controller/Policy; scope differs."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/enable-owasp-core-rules",
+      "type": "bool",
+      "documentation": "ModSecurity is an OpenSource Web Application firewall. It can be enabled for a particular set of ingress locations. The ModSecurity module must first be enabled by enabling ModSecurity in the ConfigMap. Note this will enable ModSecurity for all paths, and each path must be disabled manually. It can be enabled using the following annotation: ModSecurity will run in \"Detection-Only\" mode using the recommended configuration. You can enable the OWASP Core Rule Set by setting the following annotation: You can pass transactionIDs from nginx by setting up the following: You can also add your own set ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#modsecurity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "WAF configuration is implementation-specific; no core Gateway API equivalent."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No built-in portable ModSecurity equivalent; use a plugin or external WAF and verify."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "WAF Policy/VirtualServer integration; product and licensing requirements vary."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/enable-rewrite-log",
+      "type": "\"true\" or \"false\"",
+      "documentation": "Rewrite logs are not enabled by default. In some scenarios it could be required to enable NGINX rewrite logs. Note that rewrite logs are sent to the errorlog file at the notice level. To enable this feature use the annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#enable-rewrite-log",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/force-ssl-redirect",
+      "type": "\"true\" or \"false\"",
+      "documentation": "By default the controller redirects (308) to HTTPS if TLS is enabled for that ingress. If you want to disable this behavior globally, you can use ssl-redirect: \"false\" in the NGINX ConfigMap. To configure this feature for specific ingress resources, you can use the nginx.ingress.kubernetes.io/ssl-redirect: \"false\" annotation in the particular resource. When using SSL offloading outside of cluster (e.g. AWS ELB) it may be useful to enforce a redirect to HTTPS even when there is no TLS certificate available. This can be achieved by using the nginx.ingress.kubernetes.io/force-ssl-redirect: \"true\"",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#server-side-https-enforcement-through-redirect",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/from-to-www-redirect",
+      "type": "\"true\" or \"false\"",
+      "documentation": "Official ingress-nginx annotation documented under redirect fromto www.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#redirect-fromto-www",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/http2-push-preload",
+      "type": "\"true\" or \"false\"",
+      "documentation": "Enables automatic conversion of preload links specified in the “Link” response header fields into push requests. nginx.ingress.kubernetes.io/http2-push-preload: \"true\"",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#http2-push-preload",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/limit-burst-multiplier",
+      "type": "number",
+      "documentation": "These annotations define limits on connections and transmission rates. These can be used to mitigate DDoS Attacks. Rate limits are applied per Ingress NGINX controller replica. If you're running multiple replicas or using a horizontal pod autoscaler (HPA), the effective rate limit will be multiplied by the number of replicas. When using HPA, the exact rate limit becomes dynamic as the number of replicas may change based on load. nginx.ingress.kubernetes.io/limit-connections: number of concurrent connections allowed from a single IP address per controller replica. A 503 error is returned when e",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rate-limiting",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RateLimit Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/limit-connections",
+      "type": "number",
+      "documentation": "These annotations define limits on connections and transmission rates. These can be used to mitigate DDoS Attacks. Rate limits are applied per Ingress NGINX controller replica. If you're running multiple replicas or using a horizontal pod autoscaler (HPA), the effective rate limit will be multiplied by the number of replicas. When using HPA, the exact rate limit becomes dynamic as the number of replicas may change based on load. nginx.ingress.kubernetes.io/limit-connections: number of concurrent connections allowed from a single IP address per controller replica. A 503 error is returned when e",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rate-limiting",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RateLimit Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/limit-rate",
+      "type": "number",
+      "documentation": "These annotations define limits on connections and transmission rates. These can be used to mitigate DDoS Attacks. Rate limits are applied per Ingress NGINX controller replica. If you're running multiple replicas or using a horizontal pod autoscaler (HPA), the effective rate limit will be multiplied by the number of replicas. When using HPA, the exact rate limit becomes dynamic as the number of replicas may change based on load. nginx.ingress.kubernetes.io/limit-connections: number of concurrent connections allowed from a single IP address per controller replica. A 503 error is returned when e",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rate-limiting",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RateLimit Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/limit-rate-after",
+      "type": "number",
+      "documentation": "These annotations define limits on connections and transmission rates. These can be used to mitigate DDoS Attacks. Rate limits are applied per Ingress NGINX controller replica. If you're running multiple replicas or using a horizontal pod autoscaler (HPA), the effective rate limit will be multiplied by the number of replicas. When using HPA, the exact rate limit becomes dynamic as the number of replicas may change based on load. nginx.ingress.kubernetes.io/limit-connections: number of concurrent connections allowed from a single IP address per controller replica. A 503 error is returned when e",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rate-limiting",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RateLimit Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/limit-rpm",
+      "type": "number",
+      "documentation": "These annotations define limits on connections and transmission rates. These can be used to mitigate DDoS Attacks. Rate limits are applied per Ingress NGINX controller replica. If you're running multiple replicas or using a horizontal pod autoscaler (HPA), the effective rate limit will be multiplied by the number of replicas. When using HPA, the exact rate limit becomes dynamic as the number of replicas may change based on load. nginx.ingress.kubernetes.io/limit-connections: number of concurrent connections allowed from a single IP address per controller replica. A 503 error is returned when e",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rate-limiting",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RateLimit Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/limit-rps",
+      "type": "number",
+      "documentation": "These annotations define limits on connections and transmission rates. These can be used to mitigate DDoS Attacks. Rate limits are applied per Ingress NGINX controller replica. If you're running multiple replicas or using a horizontal pod autoscaler (HPA), the effective rate limit will be multiplied by the number of replicas. When using HPA, the exact rate limit becomes dynamic as the number of replicas may change based on load. nginx.ingress.kubernetes.io/limit-connections: number of concurrent connections allowed from a single IP address per controller replica. A 503 error is returned when e",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rate-limiting",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RateLimit Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/limit-whitelist",
+      "type": "CIDR",
+      "documentation": "These annotations define limits on connections and transmission rates. These can be used to mitigate DDoS Attacks. Rate limits are applied per Ingress NGINX controller replica. If you're running multiple replicas or using a horizontal pod autoscaler (HPA), the effective rate limit will be multiplied by the number of replicas. When using HPA, the exact rate limit becomes dynamic as the number of replicas may change based on load. nginx.ingress.kubernetes.io/limit-connections: number of concurrent connections allowed from a single IP address per controller replica. A 503 error is returned when e",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rate-limiting",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RateLimit Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/load-balance",
+      "type": "string",
+      "documentation": "This is similar to load-balance in ConfigMap, but configures load balancing algorithm per ingress. Note that nginx.ingress.kubernetes.io/upstream-hash-by takes preference over this. If this and nginx.ingress.kubernetes.io/upstream-hash-by are not set then we fallback to using globally configured load balancing algorithm.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-nginx-load-balancing",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No equivalent core HTTPRoute load-balancer algorithm field; use implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "TraefikService strategy/sticky configuration; verify algorithm support."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/mirror-host",
+      "type": "string",
+      "documentation": "Enables a request to be mirrored to a mirror backend. Responses by mirror backends are ignored. This feature is useful, to see how requests will react in \"test\" backends. The mirror backend can be set by applying: By default the request-body is sent to the mirror backend, but can be turned off by applying: Also by default header Host for mirrored requests will be set the same as a host part of uri in the \"mirror-target\" annotation. You can override it by \"mirror-host\" annotation: Note: The mirror directive will be applied to all paths within the ingress resource. The request sent to the mirror",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#mirror",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestMirror filter; body and host behavior may differ."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Mirroring TraefikService."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer route action or Policy; verify mirroring support."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/mirror-request-body",
+      "type": "string",
+      "documentation": "Enables a request to be mirrored to a mirror backend. Responses by mirror backends are ignored. This feature is useful, to see how requests will react in \"test\" backends. The mirror backend can be set by applying: By default the request-body is sent to the mirror backend, but can be turned off by applying: Also by default header Host for mirrored requests will be set the same as a host part of uri in the \"mirror-target\" annotation. You can override it by \"mirror-host\" annotation: Note: The mirror directive will be applied to all paths within the ingress resource. The request sent to the mirror",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#mirror",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestMirror filter; body and host behavior may differ."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Mirroring TraefikService."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer route action or Policy; verify mirroring support."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/mirror-target",
+      "type": "string",
+      "documentation": "Enables a request to be mirrored to a mirror backend. Responses by mirror backends are ignored. This feature is useful, to see how requests will react in \"test\" backends. The mirror backend can be set by applying: By default the request-body is sent to the mirror backend, but can be turned off by applying: Also by default header Host for mirrored requests will be set the same as a host part of uri in the \"mirror-target\" annotation. You can override it by \"mirror-host\" annotation: Note: The mirror directive will be applied to all paths within the ingress resource. The request sent to the mirror",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#mirror",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestMirror filter; body and host behavior may differ."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Mirroring TraefikService."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer route action or Policy; verify mirroring support."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/modsecurity-snippet",
+      "type": "string",
+      "documentation": "ModSecurity is an OpenSource Web Application firewall. It can be enabled for a particular set of ingress locations. The ModSecurity module must first be enabled by enabling ModSecurity in the ConfigMap. Note this will enable ModSecurity for all paths, and each path must be disabled manually. It can be enabled using the following annotation: ModSecurity will run in \"Detection-Only\" mode using the recommended configuration. You can enable the OWASP Core Rule Set by setting the following annotation: You can pass transactionIDs from nginx by setting up the following: You can also add your own set ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#modsecurity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Re-express intent with typed Gateway API fields or policies; verify manually."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable snippet equivalent. Re-express intent with typed Middleware and verify manually."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/modsecurity-transaction-id",
+      "type": "string",
+      "documentation": "ModSecurity is an OpenSource Web Application firewall. It can be enabled for a particular set of ingress locations. The ModSecurity module must first be enabled by enabling ModSecurity in the ConfigMap. Note this will enable ModSecurity for all paths, and each path must be disabled manually. It can be enabled using the following annotation: ModSecurity will run in \"Detection-Only\" mode using the recommended configuration. You can enable the OWASP Core Rule Set by setting the following annotation: You can pass transactionIDs from nginx by setting up the following: You can also add your own set ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#modsecurity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "WAF configuration is implementation-specific; no core Gateway API equivalent."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No built-in portable ModSecurity equivalent; use a plugin or external WAF and verify."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "WAF Policy/VirtualServer integration; product and licensing requirements vary."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/opentelemetry-trust-incoming-span",
+      "type": "\"true\" or \"false\"",
+      "documentation": "The option to trust incoming trace spans can be enabled or disabled globally through the ConfigMap but this will sometimes need to be overridden to enable it or disable it for a specific ingress (e.g. only enable on a private endpoint) This annotation requires nginx.ingress.kubernetes.io/enable-opentelemetry to be set to \"true\", otherwise it will be ignored.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#opentelemetry-trust-incoming-span",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "Telemetry is controller deployment/policy configuration, not a core HTTPRoute field."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Configure tracing globally or per entry point; scope differs."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Configure OpenTelemetry on the controller/Policy; scope differs."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/permanent-redirect",
+      "type": "string",
+      "documentation": "This annotation allows to return a permanent redirect (Return Code 301) instead of sending data to the upstream. For example nginx.ingress.kubernetes.io/permanent-redirect: https://www.google.com would redirect everything to Google.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#permanent-redirect",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/permanent-redirect-code",
+      "type": "number",
+      "documentation": "This annotation allows you to modify the status code used for permanent redirects. For example nginx.ingress.kubernetes.io/permanent-redirect-code: '308' would return your permanent-redirect with a 308.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#permanent-redirect-code",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/preserve-trailing-slash",
+      "type": "\"true\" or \"false\"",
+      "documentation": "By default the controller redirects (308) to HTTPS if TLS is enabled for that ingress. If you want to disable this behavior globally, you can use ssl-redirect: \"false\" in the NGINX ConfigMap. To configure this feature for specific ingress resources, you can use the nginx.ingress.kubernetes.io/ssl-redirect: \"false\" annotation in the particular resource. When using SSL offloading outside of cluster (e.g. AWS ELB) it may be useful to enforce a redirect to HTTPS even when there is no TLS certificate available. This can be achieved by using the nginx.ingress.kubernetes.io/force-ssl-redirect: \"true\"",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#server-side-https-enforcement-through-redirect",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-body-size",
+      "type": "string",
+      "documentation": "For NGINX, an 413 error will be returned to the client when the size in a request exceeds the maximum allowed size of the client request body. This size can be configured by the parameter clientmaxbodysize. To configure this setting globally for all Ingress rules, the proxy-body-size value may be set in the NGINX ConfigMap. To use custom values in an Ingress rule define these annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-max-body-size",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core Gateway API equivalent; use an implementation-specific policy if available."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Buffering Middleware maxRequestBodyBytes/memRequestBodyBytes."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/client-max-body-size or VirtualServer/Policy equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-buffer-size",
+      "type": "string",
+      "documentation": "Sets the size of the buffer proxybuffersize used for reading the first part of the response received from the proxied server. By default proxy buffer size is set as \"4k\" To configure this setting globally, set proxy-buffer-size in NGINX ConfigMap. To use custom values in an Ingress rule, define this annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-buffer-size",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core Gateway API buffering equivalent; check implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Buffering Middleware or ServersTransport; verify streaming behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/proxy-buffer-size; verify supported annotation name and defaults."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-buffering",
+      "type": "string",
+      "documentation": "Enable or disable proxy buffering proxybuffering. By default proxy buffering is disabled in the NGINX config. To configure this setting globally for all Ingress rules, the proxy-buffering value may be set in the NGINX ConfigMap. To use custom values in an Ingress rule define these annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-buffering",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core Gateway API buffering equivalent; check implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Buffering Middleware or ServersTransport; verify streaming behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/proxy-buffering; verify supported annotation name and defaults."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-buffers-number",
+      "type": "number",
+      "documentation": "Sets the number of the buffers in proxybuffers used for reading the first part of the response received from the proxied server. By default proxy buffers number is set as 4 To configure this setting globally, set proxy-buffers-number in NGINX ConfigMap. To use custom values in an Ingress rule, define this annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-buffers-number",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core Gateway API buffering equivalent; check implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Buffering Middleware or ServersTransport; verify streaming behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/proxy-buffers-number; verify supported annotation name and defaults."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-busy-buffers-size",
+      "type": "string",
+      "documentation": "Limits the total size of buffers that can be busy sending a response to the client while the response is not yet fully read. By default, size is limited by the size of two buffers set by the proxybuffersize and proxybuffers directives. To configure this setting globally, set proxy-busy-buffers-size in the ConfigMap. To use custom values in an Ingress rule, define this annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-busy-buffers-size",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-connect-timeout",
+      "type": "number",
+      "documentation": "Using the configuration configmap it is possible to set the default global timeout for connections to the upstream servers. In some scenarios is required to have different values. To allow this we provide annotations that allows this customization: - nginx.ingress.kubernetes.io/proxy-connect-timeout - nginx.ingress.kubernetes.io/proxy-send-timeout - nginx.ingress.kubernetes.io/proxy-read-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream - nginx.ingress.kubernetes.io/proxy-next-upstream-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream-tries - nginx.ingress.kubernetes.io/proxy-r",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-timeouts",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute rules.timeouts (Ingress2Gateway best-effort; TCP and request semantics differ)."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport or entryPoint forwardingTimeouts; scope differs."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/proxy-connect-timeout; verify units and defaults."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-cookie-domain",
+      "type": "string",
+      "documentation": "Sets a text that should be changed in the domain attribute of the \"Set-Cookie\" header fields of a proxied server response. Value must be either off or two space-separated tokens (source domain and replacement). To configure this setting globally for all Ingress rules, the proxy-cookie-domain value may be set in the NGINX ConfigMap.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-cookie-domain",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-cookie-path",
+      "type": "string",
+      "documentation": "Sets a text that should be changed in the path attribute of the \"Set-Cookie\" header fields of a proxied server response. To configure this setting globally for all Ingress rules, the proxy-cookie-path value may be set in the NGINX ConfigMap.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-cookie-path",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-http-version",
+      "type": "\"1.0\" or \"1.1\"",
+      "documentation": "Using this annotation sets the proxyhttpversion that the Nginx reverse proxy will use to communicate with the backend. By default this is set to \"1.1\".",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-http-version",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-max-temp-file-size",
+      "type": "string",
+      "documentation": "When buffering of responses from the proxied server is enabled, and the whole response does not fit into the buffers set by the proxybuffersize and proxybuffers directives, a part of the response can be saved to a temporary file. This directive sets the maximum size of the temporary file setting the proxymaxtempfilesize. The size of data written to the temporary file at a time is set by the proxytempfilewritesize directive. The zero value disables buffering of responses to temporary files. To use custom values in an Ingress rule, define this annotation:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-max-temp-file-size",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core Gateway API buffering equivalent; check implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Buffering Middleware or ServersTransport; verify streaming behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/proxy-max-temp-file-size; verify supported annotation name and defaults."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-next-upstream",
+      "type": "string",
+      "documentation": "Using the configuration configmap it is possible to set the default global timeout for connections to the upstream servers. In some scenarios is required to have different values. To allow this we provide annotations that allows this customization: - nginx.ingress.kubernetes.io/proxy-connect-timeout - nginx.ingress.kubernetes.io/proxy-send-timeout - nginx.ingress.kubernetes.io/proxy-read-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream - nginx.ingress.kubernetes.io/proxy-next-upstream-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream-tries - nginx.ingress.kubernetes.io/proxy-r",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-timeouts",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-next-upstream-timeout",
+      "type": "number",
+      "documentation": "Using the configuration configmap it is possible to set the default global timeout for connections to the upstream servers. In some scenarios is required to have different values. To allow this we provide annotations that allows this customization: - nginx.ingress.kubernetes.io/proxy-connect-timeout - nginx.ingress.kubernetes.io/proxy-send-timeout - nginx.ingress.kubernetes.io/proxy-read-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream - nginx.ingress.kubernetes.io/proxy-next-upstream-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream-tries - nginx.ingress.kubernetes.io/proxy-r",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-timeouts",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-next-upstream-tries",
+      "type": "number",
+      "documentation": "Using the configuration configmap it is possible to set the default global timeout for connections to the upstream servers. In some scenarios is required to have different values. To allow this we provide annotations that allows this customization: - nginx.ingress.kubernetes.io/proxy-connect-timeout - nginx.ingress.kubernetes.io/proxy-send-timeout - nginx.ingress.kubernetes.io/proxy-read-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream - nginx.ingress.kubernetes.io/proxy-next-upstream-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream-tries - nginx.ingress.kubernetes.io/proxy-r",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-timeouts",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-read-timeout",
+      "type": "number",
+      "documentation": "Using the configuration configmap it is possible to set the default global timeout for connections to the upstream servers. In some scenarios is required to have different values. To allow this we provide annotations that allows this customization: - nginx.ingress.kubernetes.io/proxy-connect-timeout - nginx.ingress.kubernetes.io/proxy-send-timeout - nginx.ingress.kubernetes.io/proxy-read-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream - nginx.ingress.kubernetes.io/proxy-next-upstream-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream-tries - nginx.ingress.kubernetes.io/proxy-r",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-timeouts",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute rules.timeouts (Ingress2Gateway best-effort; TCP and request semantics differ)."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport or entryPoint forwardingTimeouts; scope differs."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/proxy-read-timeout; verify units and defaults."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-redirect-from",
+      "type": "string",
+      "documentation": "The annotations nginx.ingress.kubernetes.io/proxy-redirect-from and nginx.ingress.kubernetes.io/proxy-redirect-to will set the first and second parameters of NGINX's proxyredirect directive respectively. It is possible to set the text that should be changed in the Location and Refresh header fields of a proxied server response Setting \"off\" or \"default\" in the annotation nginx.ingress.kubernetes.io/proxy-redirect-from disables nginx.ingress.kubernetes.io/proxy-redirect-to, otherwise, both annotations must be used in unison. Note that each annotation must be a string without spaces. By default ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-redirect",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-redirect-to",
+      "type": "string",
+      "documentation": "The annotations nginx.ingress.kubernetes.io/proxy-redirect-from and nginx.ingress.kubernetes.io/proxy-redirect-to will set the first and second parameters of NGINX's proxyredirect directive respectively. It is possible to set the text that should be changed in the Location and Refresh header fields of a proxied server response Setting \"off\" or \"default\" in the annotation nginx.ingress.kubernetes.io/proxy-redirect-from disables nginx.ingress.kubernetes.io/proxy-redirect-to, otherwise, both annotations must be used in unison. Note that each annotation must be a string without spaces. By default ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#proxy-redirect",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-request-buffering",
+      "type": "string",
+      "documentation": "Using the configuration configmap it is possible to set the default global timeout for connections to the upstream servers. In some scenarios is required to have different values. To allow this we provide annotations that allows this customization: - nginx.ingress.kubernetes.io/proxy-connect-timeout - nginx.ingress.kubernetes.io/proxy-send-timeout - nginx.ingress.kubernetes.io/proxy-read-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream - nginx.ingress.kubernetes.io/proxy-next-upstream-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream-tries - nginx.ingress.kubernetes.io/proxy-r",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-timeouts",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core Gateway API buffering equivalent; check implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Buffering Middleware or ServersTransport; verify streaming behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/proxy-request-buffering; verify supported annotation name and defaults."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-send-timeout",
+      "type": "number",
+      "documentation": "Using the configuration configmap it is possible to set the default global timeout for connections to the upstream servers. In some scenarios is required to have different values. To allow this we provide annotations that allows this customization: - nginx.ingress.kubernetes.io/proxy-connect-timeout - nginx.ingress.kubernetes.io/proxy-send-timeout - nginx.ingress.kubernetes.io/proxy-read-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream - nginx.ingress.kubernetes.io/proxy-next-upstream-timeout - nginx.ingress.kubernetes.io/proxy-next-upstream-tries - nginx.ingress.kubernetes.io/proxy-r",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-timeouts",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute rules.timeouts (Ingress2Gateway best-effort; TCP and request semantics differ)."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport or entryPoint forwardingTimeouts; scope differs."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/proxy-send-timeout; verify units and defaults."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-ssl-ciphers",
+      "type": "string",
+      "documentation": "It is possible to authenticate to a proxied HTTPS backend with certificate using additional annotations in Ingress Rule. nginx.ingress.kubernetes.io/proxy-ssl-secret: secretName: Specifies a Secret with the certificate tls.crt, key tls.key in PEM format used for authentication to a proxied HTTPS server. It should also contain trusted CA certificates ca.crt in PEM format used to verify the certificate of the proxied HTTPS server. This annotation expects the Secret name in the form \"namespace/secretName\". nginx.ingress.kubernetes.io/proxy-ssl-verify: Enables or disables verification of the proxi",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#backend-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "BackendTLSPolicy and backend protocol/appProtocol; verify TLS identity and controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport plus Service scheme; verify TLS options."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-ssl-name",
+      "type": "string",
+      "documentation": "It is possible to authenticate to a proxied HTTPS backend with certificate using additional annotations in Ingress Rule. nginx.ingress.kubernetes.io/proxy-ssl-secret: secretName: Specifies a Secret with the certificate tls.crt, key tls.key in PEM format used for authentication to a proxied HTTPS server. It should also contain trusted CA certificates ca.crt in PEM format used to verify the certificate of the proxied HTTPS server. This annotation expects the Secret name in the form \"namespace/secretName\". nginx.ingress.kubernetes.io/proxy-ssl-verify: Enables or disables verification of the proxi",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#backend-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "BackendTLSPolicy and backend protocol/appProtocol; verify TLS identity and controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport plus Service scheme; verify TLS options."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-ssl-protocols",
+      "type": "string",
+      "documentation": "It is possible to authenticate to a proxied HTTPS backend with certificate using additional annotations in Ingress Rule. nginx.ingress.kubernetes.io/proxy-ssl-secret: secretName: Specifies a Secret with the certificate tls.crt, key tls.key in PEM format used for authentication to a proxied HTTPS server. It should also contain trusted CA certificates ca.crt in PEM format used to verify the certificate of the proxied HTTPS server. This annotation expects the Secret name in the form \"namespace/secretName\". nginx.ingress.kubernetes.io/proxy-ssl-verify: Enables or disables verification of the proxi",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#backend-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "BackendTLSPolicy and backend protocol/appProtocol; verify TLS identity and controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport plus Service scheme; verify TLS options."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-ssl-secret",
+      "type": "string",
+      "documentation": "It is possible to authenticate to a proxied HTTPS backend with certificate using additional annotations in Ingress Rule. nginx.ingress.kubernetes.io/proxy-ssl-secret: secretName: Specifies a Secret with the certificate tls.crt, key tls.key in PEM format used for authentication to a proxied HTTPS server. It should also contain trusted CA certificates ca.crt in PEM format used to verify the certificate of the proxied HTTPS server. This annotation expects the Secret name in the form \"namespace/secretName\". nginx.ingress.kubernetes.io/proxy-ssl-verify: Enables or disables verification of the proxi",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#backend-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "BackendTLSPolicy and backend protocol/appProtocol; verify TLS identity and controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport plus Service scheme; verify TLS options."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-ssl-server-name",
+      "type": "string",
+      "documentation": "It is possible to authenticate to a proxied HTTPS backend with certificate using additional annotations in Ingress Rule. nginx.ingress.kubernetes.io/proxy-ssl-secret: secretName: Specifies a Secret with the certificate tls.crt, key tls.key in PEM format used for authentication to a proxied HTTPS server. It should also contain trusted CA certificates ca.crt in PEM format used to verify the certificate of the proxied HTTPS server. This annotation expects the Secret name in the form \"namespace/secretName\". nginx.ingress.kubernetes.io/proxy-ssl-verify: Enables or disables verification of the proxi",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#backend-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "BackendTLSPolicy and backend protocol/appProtocol; verify TLS identity and controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport plus Service scheme; verify TLS options."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-ssl-verify",
+      "type": "string",
+      "documentation": "It is possible to authenticate to a proxied HTTPS backend with certificate using additional annotations in Ingress Rule. nginx.ingress.kubernetes.io/proxy-ssl-secret: secretName: Specifies a Secret with the certificate tls.crt, key tls.key in PEM format used for authentication to a proxied HTTPS server. It should also contain trusted CA certificates ca.crt in PEM format used to verify the certificate of the proxied HTTPS server. This annotation expects the Secret name in the form \"namespace/secretName\". nginx.ingress.kubernetes.io/proxy-ssl-verify: Enables or disables verification of the proxi",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#backend-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "BackendTLSPolicy and backend protocol/appProtocol; verify TLS identity and controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport plus Service scheme; verify TLS options."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/proxy-ssl-verify-depth",
+      "type": "number",
+      "documentation": "It is possible to authenticate to a proxied HTTPS backend with certificate using additional annotations in Ingress Rule. nginx.ingress.kubernetes.io/proxy-ssl-secret: secretName: Specifies a Secret with the certificate tls.crt, key tls.key in PEM format used for authentication to a proxied HTTPS server. It should also contain trusted CA certificates ca.crt in PEM format used to verify the certificate of the proxied HTTPS server. This annotation expects the Secret name in the form \"namespace/secretName\". nginx.ingress.kubernetes.io/proxy-ssl-verify: Enables or disables verification of the proxi",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#backend-certificate-authentication",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "BackendTLSPolicy and backend protocol/appProtocol; verify TLS identity and controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ServersTransport plus Service scheme; verify TLS options."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/rewrite-target",
+      "type": "URI",
+      "documentation": "In some scenarios the exposed URL in the backend service differs from the specified path in the Ingress rule. Without a rewrite any request will return 404. Set the annotation nginx.ingress.kubernetes.io/rewrite-target to the path expected by the service. If the Application Root is exposed in a different path and needs to be redirected, set the annotation nginx.ingress.kubernetes.io/app-root to redirect requests for /. Please check the rewrite example.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#rewrite",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute URLRewrite filter (best-effort; verify regex and path semantics)."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "ReplacePath or ReplacePathRegex Middleware; verify capture syntax."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer route action or nginx.org/rewrites; verify path semantics."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/satisfy",
+      "type": "string",
+      "documentation": "By default, a request would need to satisfy all authentication requirements in order to be allowed. By using this annotation, requests that satisfy either any or all authentication requirements are allowed, based on the configuration value.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#satisfy",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/server-alias",
+      "type": "string",
+      "documentation": "Allows the definition of one or more aliases in the server definition of the NGINX configuration using the annotation nginx.ingress.kubernetes.io/server-alias: \"alias 1,alias 2\". This will create a server with the same configuration, but adding new values to the servername directive. A server-alias name cannot conflict with the hostname of an existing server. If it does, the server-alias annotation will be ignored. If a server-alias is created and later a new server with the same hostname is created, the new server configuration will take place over the alias configuration. For more informatio",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#server-alias",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/server-snippet",
+      "type": "string",
+      "documentation": "Using the annotation nginx.ingress.kubernetes.io/server-snippet it is possible to add custom configuration in the server configuration block. This annotation can be used only once per host.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#server-snippet",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Re-express intent with typed Gateway API fields or policies; verify manually."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable snippet equivalent. Re-express intent with typed Middleware and verify manually."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/service-upstream",
+      "type": "\"true\" or \"false\"",
+      "documentation": "By default the Ingress-Nginx Controller uses a list of all endpoints (Pod IP/port) in the NGINX upstream configuration. The nginx.ingress.kubernetes.io/service-upstream annotation disables that behavior and instead uses a single upstream in NGINX, the service's Cluster IP and port. This can be desirable for things like zero-downtime deployments . See issue 257. Known Issues If the service-upstream annotation is specified the following things should be taken into consideration: Sticky Sessions will not work as only round-robin load balancing is supported. The proxynextupstream directive will no",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#service-upstream",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No equivalent core HTTPRoute load-balancer algorithm field; use implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "TraefikService strategy/sticky configuration; verify algorithm support."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-change-on-failure",
+      "type": "\"true\" or \"false\"",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-conditional-samesite-none",
+      "type": "\"true\" or \"false\"",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-domain",
+      "type": "string",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-expires",
+      "type": "string",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-max-age",
+      "type": "string",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-name",
+      "type": "string",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-path",
+      "type": "string",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-samesite",
+      "type": "string",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/session-cookie-secure",
+      "type": "string",
+      "documentation": "Official ingress-nginx annotation documented under cookie affinity.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#cookie-affinity",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute session-affinity field; use an implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Service sticky.cookie configuration."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/ssl-ciphers",
+      "type": "string",
+      "documentation": "Specifies the enabled ciphers. Using this annotation will set the sslciphers directive at the server level. This configuration is active for all the paths in the host. The following annotation will set the sslpreferserverciphers directive at the server level. This configuration specifies that server ciphers should be preferred over client ciphers when using the SSLv3 and TLS protocols.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#ssl-ciphers",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/ssl-passthrough",
+      "type": "\"true\" or \"false\"",
+      "documentation": "The annotation nginx.ingress.kubernetes.io/ssl-passthrough instructs the controller to send TLS connections directly to the backend instead of letting NGINX decrypt the communication. See also TLS/HTTPS in the User guide. SSL Passthrough is disabled by default and requires starting the controller with the --enable-ssl-passthrough flag. Because SSL Passthrough works on layer 4 of the OSI model (TCP) and not on the layer 7 (HTTP), using SSL Passthrough invalidates all the other annotations set on an Ingress object.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#ssl-passthrough",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "TLSRoute with a TLS Gateway listener; verify controller support."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "IngressRouteTCP with TLS passthrough."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "TransportServer TLS passthrough."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/ssl-prefer-server-ciphers",
+      "type": "\"true\" or \"false\"",
+      "documentation": "Specifies the enabled ciphers. Using this annotation will set the sslciphers directive at the server level. This configuration is active for all the paths in the host. The following annotation will set the sslpreferserverciphers directive at the server level. This configuration specifies that server ciphers should be preferred over client ciphers when using the SSLv3 and TLS protocols.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#ssl-ciphers",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/ssl-redirect",
+      "type": "\"true\" or \"false\"",
+      "documentation": "By default the controller redirects (308) to HTTPS if TLS is enabled for that ingress. If you want to disable this behavior globally, you can use ssl-redirect: \"false\" in the NGINX ConfigMap. To configure this feature for specific ingress resources, you can use the nginx.ingress.kubernetes.io/ssl-redirect: \"false\" annotation in the particular resource. When using SSL offloading outside of cluster (e.g. AWS ELB) it may be useful to enforce a redirect to HTTPS even when there is no TLS certificate available. This can be achieved by using the nginx.ingress.kubernetes.io/force-ssl-redirect: \"true\"",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#server-side-https-enforcement-through-redirect",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/stream-snippet",
+      "type": "string",
+      "documentation": "Using the annotation nginx.ingress.kubernetes.io/stream-snippet it is possible to add custom stream configuration.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#stream-snippet",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Re-express intent with typed Gateway API fields or policies; verify manually."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable snippet equivalent. Re-express intent with typed Middleware and verify manually."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/temporal-redirect",
+      "type": "string",
+      "documentation": "This annotation allows you to return a temporal redirect (Return Code 302) instead of sending data to the upstream. For example nginx.ingress.kubernetes.io/temporal-redirect: https://www.google.com would redirect everything to Google with a Return Code of 302 (Moved Temporarily)",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#temporal-redirect",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/temporal-redirect-code",
+      "type": "number",
+      "documentation": "This annotation allows you to modify the status code used for temporal redirects. For example nginx.ingress.kubernetes.io/temporal-redirect-code: '307' would return your temporal-redirect with a 307.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#temporal-redirect-code",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestRedirect filter; verify status code, host, and path behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "RedirectScheme or RedirectRegex Middleware; verify matching behavior."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/upstream-hash-by",
+      "type": "string",
+      "documentation": "NGINX supports load balancing by client-server mapping based on consistent hashing for a given key. The key can contain text, variables or any combination thereof. This feature allows for request stickiness other than client IP or cookies. The ketama consistent hashing method will be used which ensures only a few keys would be remapped to different servers on upstream group changes. There is a special mode of upstream hashing called subset. In this mode, upstream servers are grouped into subsets, and stickiness works by mapping keys to a subset instead of individual upstream servers. Specific ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-nginx-upstream-hashing",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No equivalent core HTTPRoute load-balancer algorithm field; use implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "TraefikService strategy/sticky configuration; verify algorithm support."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/upstream-hash-by-subset",
+      "type": "\"true\" or \"false\"",
+      "documentation": "NGINX supports load balancing by client-server mapping based on consistent hashing for a given key. The key can contain text, variables or any combination thereof. This feature allows for request stickiness other than client IP or cookies. The ketama consistent hashing method will be used which ensures only a few keys would be remapped to different servers on upstream group changes. There is a special mode of upstream hashing called subset. In this mode, upstream servers are grouped into subsets, and stickiness works by mapping keys to a subset instead of individual upstream servers. Specific ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-nginx-upstream-hashing",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No equivalent core HTTPRoute load-balancer algorithm field; use implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "TraefikService strategy/sticky configuration; verify algorithm support."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/upstream-hash-by-subset-size",
+      "type": "number",
+      "documentation": "NGINX supports load balancing by client-server mapping based on consistent hashing for a given key. The key can contain text, variables or any combination thereof. This feature allows for request stickiness other than client IP or cookies. The ketama consistent hashing method will be used which ensures only a few keys would be remapped to different servers on upstream group changes. There is a special mode of upstream hashing called subset. In this mode, upstream servers are grouped into subsets, and stickiness works by mapping keys to a subset instead of individual upstream servers. Specific ",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-nginx-upstream-hashing",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No equivalent core HTTPRoute load-balancer algorithm field; use implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "TraefikService strategy/sticky configuration; verify algorithm support."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/upstream-vhost",
+      "type": "string",
+      "documentation": "This configuration setting allows you to control the value for host in the following statement: proxysetheader Host $host, which forms part of the location block. This is useful if you need to call the upstream server by something other than $host.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-nginx-upstream-vhost",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No equivalent core HTTPRoute load-balancer algorithm field; use implementation-specific policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "TraefikService strategy/sticky configuration; verify algorithm support."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/use-regex",
+      "type": "bool",
+      "documentation": "When using this annotation with the NGINX annotation nginx.ingress.kubernetes.io/affinity of type cookie, nginx.ingress.kubernetes.io/session-cookie-path must be also set; Session cookie paths do not support regex. Using the nginx.ingress.kubernetes.io/use-regex annotation will indicate whether or not the paths defined on an Ingress use regular expressions. The default value is false. The following will indicate that regular expression paths are being used: The following will indicate that regular expression paths are not being used: When this annotation is set to true, the case insensitive re",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#use-regex",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No portable Gateway API equivalent; redesign and verify behavior."
+        },
+        "traefik": {
+          "portability": "none",
+          "equivalent": "No portable Traefik equivalent; redesign and verify behavior."
+        },
+        "f5": {
+          "portability": "none",
+          "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/whitelist-source-range",
+      "type": "CIDR",
+      "documentation": "You can specify allowed client IP source ranges through the nginx.ingress.kubernetes.io/whitelist-source-range annotation. The value is a comma separated list of CIDRs, e.g. 10.0.0.0/24,172.10.0.1. To configure this setting globally for all Ingress rules, the whitelist-source-range value may be set in the NGINX ConfigMap. Adding an annotation to an Ingress rule overrides any global restriction.",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#whitelist-source-range",
+      "migration": {
+        "gatewayApi": {
+          "portability": "none",
+          "equivalent": "No core HTTPRoute rate/IP policy; use an implementation-specific security policy."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "IPAllowList Middleware; deny-list behavior may require inversion."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        }
+      }
+    },
+    {
+      "name": "nginx.ingress.kubernetes.io/x-forwarded-prefix",
+      "type": "string",
+      "documentation": "To add the non-standard X-Forwarded-Prefix header to the upstream request with a string value, the following annotation can be used:",
+      "docsUrl": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#x-forwarded-prefix-header",
+      "migration": {
+        "gatewayApi": {
+          "portability": "approximate",
+          "equivalent": "HTTPRoute RequestHeaderModifier/ResponseHeaderModifier filter; verify source ConfigMap behavior."
+        },
+        "traefik": {
+          "portability": "approximate",
+          "equivalent": "Headers Middleware."
+        },
+        "f5": {
+          "portability": "approximate",
+          "equivalent": "VirtualServer requestHeaders/responseHeaders action or Policy."
+        }
+      }
+    }
+  ]
+}

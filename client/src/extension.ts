@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { commands, ExtensionContext, window } from 'vscode';
+import { commands, env, ExtensionContext, Uri, window, workspace } from 'vscode';
 import { LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from 'vscode-languageclient/node';
 import { filterCertViewLenses, isCertViewInstalled, OPEN_IN_CERTVIEW_COMMAND, openInCertView } from './certView';
 import { restartLanguageServer, startLanguageServer } from './languageServerLifecycle';
@@ -23,7 +23,16 @@ export function activate(context: ExtensionContext): void {
         showInformationMessage: window.showInformationMessage,
       });
     }),
-    commands.registerCommand(OPEN_IN_CERTVIEW_COMMAND, openInCertView)
+    commands.registerCommand(OPEN_IN_CERTVIEW_COMMAND, openInCertView),
+    commands.registerCommand('nginx.openIngressMigrationGuide', async () => {
+      await env.openExternal(Uri.parse('https://github.com/JuanTorchia/gmm-nginx-vscode/blob/main/docs/ingress-nginx-migration.md'));
+    }),
+    commands.registerCommand('nginx.ingressMigrationReport', async () => {
+      if (!(await server.start())) return;
+      const report = await lsClient.sendRequest<string>('nginx/ingressMigrationReport');
+      const document = await workspace.openTextDocument({ language: 'markdown', content: report });
+      await window.showTextDocument(document, { preview: false });
+    })
   );
   startWhenNginxAppears(context, () => void server.start());
 }
@@ -46,6 +55,10 @@ function createLanguageClient(context: ExtensionContext): LanguageClient {
     documentSelector: [
       { scheme: 'file', language: 'nginx' },
       { scheme: 'untitled', language: 'nginx' },
+      { scheme: 'file', language: 'yaml' },
+      { scheme: 'untitled', language: 'yaml' },
+      { scheme: 'file', language: 'helm' },
+      { scheme: 'untitled', language: 'helm' },
     ],
     outputChannelName: 'NGINX',
     // Certificate hovers link to "Open in CertView"; no other command can run from server markdown.

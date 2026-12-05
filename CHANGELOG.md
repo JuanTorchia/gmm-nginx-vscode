@@ -4,6 +4,20 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
+### Added
+
+- ingress-nginx support in plain YAML and parseable Helm manifests/values without taking over the YAML language: detection is limited to `Ingress` resources with `nginx.ingress.kubernetes.io/*` annotations or the `nginx` ingress class.
+- Reproducible catalog of all 130 annotations named in the final official ingress-nginx docs (`controller-v1.15.1`), plus the canonical allowlist alias, with hover documentation, scoped completion, unknown/misspelled annotation diagnostics and value validation.
+- Retirement notice, deprecated-alias diagnostics and high-risk warnings for arbitrary NGINX snippet annotations associated with CVE-2021-25742.
+- Annotation-by-annotation migration mapping for Gateway API, Traefik and F5 NGINX Ingress, marking best-effort and implementation-specific equivalents as approximate.
+- **NGINX: ingress-nginx Migration Report** command: workspace annotation inventory, portability and risky-snippet summary, suggested starting target per Ingress, optional Ingress2Gateway 1.0 command, cutover checklist and a juanchi.dev post idea.
+
+### Security
+
+- The migration report stays inside workspace roots, skips dependency/build directories, never follows directory symlinks, caps file count and size, and never invokes cluster or migration commands.
+
 ## [0.4.0] - 2026-12-05
 
 ### Added
@@ -57,7 +71,8 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.1.0...v0.2.0

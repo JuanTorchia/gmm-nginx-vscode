@@ -37,3 +37,7 @@ jobs:
       - name: Compare security advisories with nginx.org
         if: ${{ !cancelled() }}
         run: npm run advisories:check
+
+      - name: Verify the pinned ingress-nginx annotation catalog
+        if: ${{ !cancelled() }}
+        run: npm run ingress:check

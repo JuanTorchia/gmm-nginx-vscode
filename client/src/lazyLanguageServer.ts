@@ -4,17 +4,20 @@ const NGINX_LANGUAGE_ID = 'nginx';
 
 interface DocumentLike {
   readonly languageId: string;
+  getText?(): string;
 }
 
 /** VS Code calls the lazy start needs, injectable for unit tests. */
 export interface DocumentEventsApi {
   textDocuments(): readonly DocumentLike[];
   onDidOpenTextDocument(listener: (doc: DocumentLike) => void): Disposable;
+  onDidChangeTextDocument(listener: (event: { document: DocumentLike }) => void): Disposable;
 }
 
 const vscodeApi: DocumentEventsApi = {
   textDocuments: () => workspace.textDocuments,
   onDidOpenTextDocument: (listener) => workspace.onDidOpenTextDocument(listener),
+  onDidChangeTextDocument: (listener) => workspace.onDidChangeTextDocument(listener),
 };
 
 /** A start action that runs at most once, however many callers request it. */
@@ -47,18 +50,25 @@ export function startWhenNginxAppears(
   start: () => void,
   api: DocumentEventsApi = vscodeApi
 ): void {
-  if (api.textDocuments().some(isNginx)) {
+  if (api.textDocuments().some(isRelevant)) {
     start();
     return;
   }
-  const listener = api.onDidOpenTextDocument((doc) => {
-    if (!isNginx(doc)) return;
-    listener.dispose();
+  const listeners: Disposable[] = [];
+  const startIfRelevant = (doc: DocumentLike): void => {
+    if (!isRelevant(doc)) return;
+    for (const listener of listeners) listener.dispose();
     start();
-  });
-  context.subscriptions.push(listener);
+  };
+  listeners.push(api.onDidOpenTextDocument(startIfRelevant));
+  listeners.push(api.onDidChangeTextDocument((event) => startIfRelevant(event.document)));
+  context.subscriptions.push(...listeners);
 }
 
-function isNginx(doc: DocumentLike): boolean {
-  return doc.languageId === NGINX_LANGUAGE_ID;
+function isRelevant(doc: DocumentLike): boolean {
+  if (doc.languageId === NGINX_LANGUAGE_ID) return true;
+  if (doc.languageId !== 'yaml' && doc.languageId !== 'helm') return false;
+  const text = doc.getText?.() ?? '';
+  return text.includes('nginx.ingress.kubernetes.io/')
+    || (/^\s*kind:\s*Ingress\s*$/m.test(text) && /(?:ingressClassName|kubernetes\.io\/ingress\.class)\s*:\s*["']?nginx\b/im.test(text));
 }

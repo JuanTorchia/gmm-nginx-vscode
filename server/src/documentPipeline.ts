@@ -3,6 +3,8 @@ import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCatalog } from './catalog/catalog';
 import { MAX_VALIDATION_LINE_COUNT, shouldSkipValidationForLineCount } from './documentSizePolicy';
 import { DocumentState } from './documentState';
+import { scanIngressYaml } from './ingress/scanner';
+import { validateIngressYaml } from './ingress/providers';
 import { createPathResolver } from './navigation/pathResolver';
 import { parseNginx } from './parser/parser';
 import { ServerSettings } from './settings';
@@ -31,7 +33,13 @@ export class DocumentPipeline {
   /** Parse an opened or changed document and schedule its validation. */
   refresh(doc: TextDocument): void {
     if (this.handleOversizedDocument(doc)) return;
-    this.documentState.astCache.set(doc.uri, parseNginx(doc.getText(), doc.uri));
+    if (isYamlLanguage(doc.languageId)) {
+      this.documentState.astCache.delete(doc.uri);
+      this.documentState.ingressCache.set(doc.uri, scanIngressYaml(doc.getText(), doc.uri));
+    } else {
+      this.documentState.ingressCache.delete(doc.uri);
+      this.documentState.astCache.set(doc.uri, parseNginx(doc.getText(), doc.uri));
+    }
     this.scheduleValidation(doc);
   }
 
@@ -47,6 +55,11 @@ export class DocumentPipeline {
 
   private validateDocument(doc: TextDocument): void {
     const { settings, workspaceRoots } = this.getContext();
+    const ingress = this.documentState.ingressCache.get(doc.uri);
+    if (ingress) {
+      void this.connection.sendDiagnostics({ uri: doc.uri, diagnostics: settings.validationEnabled ? validateIngressYaml(ingress) : [] });
+      return;
+    }
     const ast = this.documentState.astCache.get(doc.uri);
     if (!ast || !settings.validationEnabled) {
       this.clearDiagnostics(doc.uri);
@@ -63,6 +76,7 @@ export class DocumentPipeline {
       return false;
     }
     this.documentState.astCache.delete(doc.uri);
+    this.documentState.ingressCache.delete(doc.uri);
     this.documentState.clearPendingValidation(doc.uri);
     this.clearDiagnostics(doc.uri);
     if (oversizedDocuments.markSkipped(doc.uri)) {
@@ -76,4 +90,8 @@ export class DocumentPipeline {
   private clearDiagnostics(uri: string): void {
     void this.connection.sendDiagnostics({ uri, diagnostics: [] });
   }
+}
+
+function isYamlLanguage(languageId: string): boolean {
+  return languageId === 'yaml' || languageId === 'helm';
 }
