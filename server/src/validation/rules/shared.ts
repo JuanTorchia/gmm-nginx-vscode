@@ -16,6 +16,14 @@ export interface LintOptions {
   readonly tls: TlsLintOptions;
   readonly security: SecurityLintOptions;
   readonly certificates: CertificateOptions;
+  readonly cve: CveOptions;
+}
+
+/** `nginx.cve.*`: known vulnerabilities of the nginx version in use. */
+export interface CveOptions {
+  readonly enabled: boolean;
+  /** Version to check (`nginx.version` or `nginx -v`); undefined skips the check. */
+  readonly version?: string;
 }
 
 /** `nginx.tls.*`: the Mozilla TLS lint (docs/tls-lint.md). */
@@ -38,6 +46,7 @@ export const DEFAULT_LINT_OPTIONS: LintOptions = {
   tls: { enabled: true, profile: 'intermediate', disabledRules: [] },
   security: { enabled: true, disabledRules: [] },
   certificates: DEFAULT_CERTIFICATE_OPTIONS,
+  cve: { enabled: true },
 };
 
 export interface RuleContext {
@@ -84,6 +93,13 @@ export const Codes = {
   secValidReferersNone: 'sec-valid-referers-none',
   secAddHeaderContentType: 'sec-add-header-content-type',
   secUnanchoredRegex: 'sec-unanchored-regex',
+  secAutoindex: 'sec-autoindex',
+  secCorsCredentials: 'sec-cors-credentials',
+  secHttpsDowngrade: 'sec-https-downgrade',
+  secStaleDns: 'sec-stale-dns',
+  secRedos: 'sec-redos',
+  secCve: 'sec-cve',
+  unusedUpstream: 'unused-upstream',
   certExpired: 'cert-expired',
   certExpiring: 'cert-expiring',
   certKeyMismatch: 'cert-key-mismatch',

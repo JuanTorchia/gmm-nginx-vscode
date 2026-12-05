@@ -1,0 +1,4 @@
+{
+  "//": "Integration tests must not depend on the nginx installed on the machine.",
+  "nginx.cve.enable": false
+}

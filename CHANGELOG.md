@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- CVE advisor (`sec-cve`): the nginx version in use (`nginx.version`, or what `nginx -v` prints) is checked against the nginx.org security advisories bundled with the extension. Advisories that need a feature (HTTP/2, HTTP/3, `resolver`, `mp4`, `ssi`, mail, stream, …) are reported on the directive that turns it on; the rest are listed on the first line of the main config with the release that fixes them. New settings `nginx.cve.enable`, `nginx.version` and `nginx.executablePath`.
+- Security rules: `sec-redos` (regexes in `location`, `if`, `rewrite`, `map`, `server_name` that backtrack exponentially), `sec-cors-credentials` (any origin allowed with credentials), `sec-https-downgrade` (HTTPS server redirecting to `http://`), `sec-stale-dns` (host names in `*_pass` resolved only at startup) and `sec-autoindex` (`autoindex on` for a whole server).
+- `unused-upstream` hint, shown faded, for upstreams no `*_pass` of a self-contained config uses.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

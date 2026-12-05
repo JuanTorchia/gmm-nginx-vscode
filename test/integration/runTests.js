@@ -36,6 +36,7 @@ async function main() {
         'git.enabled': false,
         'editor.detectIndentation': false,
         'editor.tabSize': 4,
+        'nginx.cve.enable': false,
       })
     );
     launchArgs.push(`--user-data-dir=${userDataDir}`, '--disable-gpu', '--ozone-platform=x11');

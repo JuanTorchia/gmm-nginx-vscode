@@ -8,6 +8,10 @@ export interface ServerSettings {
   readonly completionEnabled: boolean;
   readonly certViewCodeLens: boolean;
   readonly lint: LintOptions;
+  /** `nginx.version`: the version to check for known vulnerabilities; empty means ask `nginx -v`. */
+  readonly nginxVersion: string;
+  /** `nginx.executablePath`: the nginx binary `nginx -v` runs; empty means `nginx` from PATH. */
+  readonly nginxExecutable: string;
 }
 
 export const DEFAULT_SETTINGS: ServerSettings = {
@@ -15,6 +19,8 @@ export const DEFAULT_SETTINGS: ServerSettings = {
   completionEnabled: true,
   certViewCodeLens: true,
   lint: DEFAULT_LINT_OPTIONS,
+  nginxVersion: '',
+  nginxExecutable: '',
 };
 
 /** Normalizes the raw `nginx` configuration section sent by the client. */
@@ -26,6 +32,7 @@ export function parseServerSettings(config: unknown): ServerSettings {
   const tls = isRecord(config.tls) ? config.tls : {};
   const certificates = isRecord(config.certificates) ? config.certificates : {};
   const security = isRecord(config.security) ? config.security : {};
+  const cve = isRecord(config.cve) ? config.cve : {};
   return {
     validationEnabled: readBoolean(validate.enable, DEFAULT_SETTINGS.validationEnabled),
     completionEnabled: readBoolean(completion.enable, DEFAULT_SETTINGS.completionEnabled),
@@ -39,7 +46,10 @@ export function parseServerSettings(config: unknown): ServerSettings {
       tls: parseTlsOptions(tls),
       security: parseSecurityOptions(security),
       certificates: parseCertificateOptions(certificates),
+      cve: { enabled: readBoolean(cve.enable, DEFAULT_LINT_OPTIONS.cve.enabled) },
     },
+    nginxVersion: typeof config.version === 'string' ? config.version.trim() : '',
+    nginxExecutable: typeof config.executablePath === 'string' ? config.executablePath.trim() : '',
   };
 }
 
