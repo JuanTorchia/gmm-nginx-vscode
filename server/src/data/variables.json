@@ -1,0 +1,1825 @@
+{
+ "source": "https://nginx.org/en/docs/varindex.html",
+ "generator": "scripts/generate-variables.cjs",
+ "variables": [
+  {
+   "name": "acme_certificate",
+   "module": "ngx_http_acme_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_acme_module.html#var_acme_certificate",
+   "description": "SSL certificate that can be passed to the [ssl_certificate](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_certificate)"
+  },
+  {
+   "name": "acme_certificate_key",
+   "module": "ngx_http_acme_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_acme_module.html#var_acme_certificate_key",
+   "description": "SSL certificate private key that can be passed to [ssl_certificate_key](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_certificate_key)"
+  },
+  {
+   "name": "ancient_browser",
+   "module": "ngx_http_browser_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_browser_module.html#var_ancient_browser",
+   "description": "equals the value set by the [ancient_browser_value](https://nginx.org/en/docs/http/ngx_http_browser_module.html#ancient_browser_value) directive, if a browser was identified as ancient;"
+  },
+  {
+   "name": "arg_",
+   "prefix": true,
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_arg_",
+   "description": "argument `name` in the request line"
+  },
+  {
+   "name": "args",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_args",
+   "description": "arguments in the request line"
+  },
+  {
+   "name": "binary_remote_addr",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_binary_remote_addr",
+   "description": "client address in a binary form, value’s length is always 4 bytes for IPv4 addresses or 16 bytes for IPv6 addresses"
+  },
+  {
+   "name": "binary_remote_addr",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_binary_remote_addr",
+   "description": "client address in a binary form, value’s length is always 4 bytes for IPv4 addresses or 16 bytes for IPv6 addresses"
+  },
+  {
+   "name": "body_bytes_sent",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_body_bytes_sent",
+   "description": "number of bytes sent to a client, not counting the response header; this variable is compatible with the “`%B`” parameter of the `mod_log_config` Apache module"
+  },
+  {
+   "name": "bytes_received",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_bytes_received",
+   "description": "number of bytes received from a client (1.11.4)"
+  },
+  {
+   "name": "bytes_sent",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_bytes_sent",
+   "description": "number of bytes sent to a client (1.3.8, 1.2.5)"
+  },
+  {
+   "name": "bytes_sent",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_bytes_sent",
+   "description": "the number of bytes sent to a client"
+  },
+  {
+   "name": "bytes_sent",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_bytes_sent",
+   "description": "number of bytes sent to a client"
+  },
+  {
+   "name": "connection",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_connection",
+   "description": "connection serial number (1.3.8, 1.2.5)"
+  },
+  {
+   "name": "connection",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_connection",
+   "description": "connection serial number"
+  },
+  {
+   "name": "connection",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_connection",
+   "description": "connection serial number"
+  },
+  {
+   "name": "connection_requests",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_connection_requests",
+   "description": "current number of requests made through a connection (1.3.8, 1.2.5)"
+  },
+  {
+   "name": "connection_requests",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_connection_requests",
+   "description": "the current number of requests made through a connection (1.1.18)"
+  },
+  {
+   "name": "connection_time",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_connection_time",
+   "description": "connection time in seconds with a milliseconds resolution (1.19.10)"
+  },
+  {
+   "name": "connections_active",
+   "module": "ngx_http_stub_status_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_stub_status_module.html#var_connections_active",
+   "description": "same as the `Active connections` value;"
+  },
+  {
+   "name": "connections_reading",
+   "module": "ngx_http_stub_status_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_stub_status_module.html#var_connections_reading",
+   "description": "same as the `Reading` value;"
+  },
+  {
+   "name": "connections_waiting",
+   "module": "ngx_http_stub_status_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_stub_status_module.html#var_connections_waiting",
+   "description": "same as the `Waiting` value."
+  },
+  {
+   "name": "connections_writing",
+   "module": "ngx_http_stub_status_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_stub_status_module.html#var_connections_writing",
+   "description": "same as the `Writing` value;"
+  },
+  {
+   "name": "content_length",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_content_length",
+   "description": "“Content-Length” request header field"
+  },
+  {
+   "name": "content_type",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_content_type",
+   "description": "“Content-Type” request header field"
+  },
+  {
+   "name": "cookie_",
+   "prefix": true,
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_cookie_",
+   "description": "the `name` cookie"
+  },
+  {
+   "name": "date_gmt",
+   "module": "ngx_http_ssi_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssi_module.html#var_date_gmt",
+   "description": "current time in GMT. The format is set by the `config` command with the `timefmt` parameter."
+  },
+  {
+   "name": "date_local",
+   "module": "ngx_http_ssi_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssi_module.html#var_date_local",
+   "description": "current time in the local time zone. The format is set by the `config` command with the `timefmt` parameter."
+  },
+  {
+   "name": "document_root",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_document_root",
+   "description": "[root](https://nginx.org/en/docs/http/ngx_http_core_module.html#root) or [alias](https://nginx.org/en/docs/http/ngx_http_core_module.html#alias) directive’s value for the current request"
+  },
+  {
+   "name": "document_uri",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_document_uri",
+   "description": "same as `$uri`"
+  },
+  {
+   "name": "fastcgi_path_info",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#var_fastcgi_path_info",
+   "description": "the value of the second capture set by the [fastcgi_split_path_info](https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#fastcgi_split_path_info) directive. This variable can be used to set the `PATH_INFO` parameter."
+  },
+  {
+   "name": "fastcgi_script_name",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#var_fastcgi_script_name",
+   "description": "request URI or, if a URI ends with a slash, request URI with an index file name configured by the [fastcgi_index](https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#fastcgi_index) directive appended to it. This variable can be used to set the `SCRIPT_FILENAME` and `PATH_TRANSLATED` parameters that determine the script name in PHP. For example, for the “`/info/`” request with the following directives\n\n```nginx\nfastcgi_index index.php;\nfastcgi_param SCRIPT_FILENAME /home/www/scripts/php$fastcgi_script_name;\n```\n\nthe `SCRIPT_FILENAME` parameter will be equal to “`/home/www/scripts/php/info/index.php`”.\n\nWhen using the [fastcgi_split_path_info](https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#fastcgi_split_path_info) directive, the `$fastcgi_script_name` variable equals the value of the first capture set by the directive."
+  },
+  {
+   "name": "geoip_area_code",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_area_code",
+   "description": "telephone area code (US only).\n\nThis variable may contain outdated information since the corresponding database field is deprecated."
+  },
+  {
+   "name": "geoip_area_code",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_area_code",
+   "description": "telephone area code (US only).\n\nThis variable may contain outdated information since the corresponding database field is deprecated."
+  },
+  {
+   "name": "geoip_city",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_city",
+   "description": "city name, for example, “`Moscow`”, “`Washington`”."
+  },
+  {
+   "name": "geoip_city",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_city",
+   "description": "city name, for example, “`Moscow`”, “`Washington`”."
+  },
+  {
+   "name": "geoip_city_continent_code",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_city_continent_code",
+   "description": "two-letter continent code, for example, “`EU`”, “`NA`”."
+  },
+  {
+   "name": "geoip_city_continent_code",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_city_continent_code",
+   "description": "two-letter continent code, for example, “`EU`”, “`NA`”."
+  },
+  {
+   "name": "geoip_city_country_code",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_city_country_code",
+   "description": "two-letter country code, for example, “`RU`”, “`US`”."
+  },
+  {
+   "name": "geoip_city_country_code",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_city_country_code",
+   "description": "two-letter country code, for example, “`RU`”, “`US`”."
+  },
+  {
+   "name": "geoip_city_country_code3",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_city_country_code3",
+   "description": "three-letter country code, for example, “`RUS`”, “`USA`”."
+  },
+  {
+   "name": "geoip_city_country_code3",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_city_country_code3",
+   "description": "three-letter country code, for example, “`RUS`”, “`USA`”."
+  },
+  {
+   "name": "geoip_city_country_name",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_city_country_name",
+   "description": "country name, for example, “`Russian Federation`”, “`United States`”."
+  },
+  {
+   "name": "geoip_city_country_name",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_city_country_name",
+   "description": "country name, for example, “`Russian Federation`”, “`United States`”."
+  },
+  {
+   "name": "geoip_country_code",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_country_code",
+   "description": "two-letter country code, for example, “`RU`”, “`US`”."
+  },
+  {
+   "name": "geoip_country_code",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_country_code",
+   "description": "two-letter country code, for example, “`RU`”, “`US`”."
+  },
+  {
+   "name": "geoip_country_code3",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_country_code3",
+   "description": "three-letter country code, for example, “`RUS`”, “`USA`”."
+  },
+  {
+   "name": "geoip_country_code3",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_country_code3",
+   "description": "three-letter country code, for example, “`RUS`”, “`USA`”."
+  },
+  {
+   "name": "geoip_country_name",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_country_name",
+   "description": "country name, for example, “`Russian Federation`”, “`United States`”."
+  },
+  {
+   "name": "geoip_country_name",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_country_name",
+   "description": "country name, for example, “`Russian Federation`”, “`United States`”."
+  },
+  {
+   "name": "geoip_dma_code",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_dma_code",
+   "description": "DMA region code in US (also known as “metro code”), according to the [geotargeting](https://developers.google.com/adwords/api/docs/appendix/cities-DMAregions) in Google AdWords API.\n\nThis variable may contain outdated information since the corresponding database field is deprecated."
+  },
+  {
+   "name": "geoip_dma_code",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_dma_code",
+   "description": "DMA region code in US (also known as “metro code”), according to the [geotargeting](https://developers.google.com/adwords/api/docs/appendix/cities-DMAregions) in Google AdWords API.\n\nThis variable may contain outdated information since the corresponding database field is deprecated."
+  },
+  {
+   "name": "geoip_latitude",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_latitude",
+   "description": "latitude."
+  },
+  {
+   "name": "geoip_latitude",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_latitude",
+   "description": "latitude."
+  },
+  {
+   "name": "geoip_longitude",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_longitude",
+   "description": "longitude."
+  },
+  {
+   "name": "geoip_longitude",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_longitude",
+   "description": "longitude."
+  },
+  {
+   "name": "geoip_org",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_org",
+   "description": "organization name, for example, “The University of Melbourne”."
+  },
+  {
+   "name": "geoip_org",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_org",
+   "description": "organization name, for example, “The University of Melbourne”."
+  },
+  {
+   "name": "geoip_postal_code",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_postal_code",
+   "description": "postal code."
+  },
+  {
+   "name": "geoip_postal_code",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_postal_code",
+   "description": "postal code."
+  },
+  {
+   "name": "geoip_region",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_region",
+   "description": "country region code (region, territory, state, province, federal land and the like)."
+  },
+  {
+   "name": "geoip_region",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_region",
+   "description": "country region code (region, territory, state, province, federal land and the like)."
+  },
+  {
+   "name": "geoip_region_name",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_geoip_module.html#var_geoip_region_name",
+   "description": "country region name (region, territory, state, province, federal land and the like), for example, “`Moscow City`”, “`District of Columbia`”."
+  },
+  {
+   "name": "geoip_region_name",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_geoip_module.html#var_geoip_region_name",
+   "description": "country region name (region, territory, state, province, federal land and the like), for example, “`Moscow City`”, “`District of Columbia`”."
+  },
+  {
+   "name": "gzip_ratio",
+   "module": "ngx_http_gzip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_gzip_module.html#var_gzip_ratio",
+   "description": "achieved compression ratio, computed as the ratio between the original and compressed response sizes."
+  },
+  {
+   "name": "host",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_host",
+   "description": "in this order of precedence: host name from the request line, or host name from the “Host” request header field, or the server name matching a request"
+  },
+  {
+   "name": "hostname",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_hostname",
+   "description": "host name"
+  },
+  {
+   "name": "hostname",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_hostname",
+   "description": "host name"
+  },
+  {
+   "name": "http_",
+   "prefix": true,
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_http_",
+   "description": "arbitrary request header field; the last part of a variable name is the field name converted to lower case with dashes replaced by underscores"
+  },
+  {
+   "name": "http2",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_v2_module.html#var_http2",
+   "description": "negotiated protocol identifier: “`h2`” for HTTP/2 over TLS, “`h2c`” for HTTP/2 over cleartext TCP, or an empty string otherwise."
+  },
+  {
+   "name": "http3",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_v3_module.html#var_http3",
+   "description": "negotiated protocol identifier: “`h3`” for HTTP/3 connections, “`hq`” for hq connections, or an empty string otherwise."
+  },
+  {
+   "name": "https",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_https",
+   "description": "“`on`” if connection operates in SSL mode, or an empty string otherwise"
+  },
+  {
+   "name": "invalid_referer",
+   "module": "ngx_http_referer_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_referer_module.html#var_invalid_referer",
+   "description": "Empty string, if the “Referer” request header field value is considered [valid](https://nginx.org/en/docs/http/ngx_http_referer_module.html#valid_referers), otherwise “`1`”."
+  },
+  {
+   "name": "is_args",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_is_args",
+   "description": "“`?`” if a request line has arguments, or an empty string otherwise"
+  },
+  {
+   "name": "is_request_port",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_is_request_port",
+   "description": "“`:`” if [$request_port](https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_port) is non-empty, or an empty string otherwise (1.29.3)"
+  },
+  {
+   "name": "jwt_claim_",
+   "prefix": true,
+   "module": "ngx_http_auth_jwt_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_auth_jwt_module.html#var_jwt_claim_",
+   "description": "returns the value of a specified [JWT claim](https://datatracker.ietf.org/doc/html/rfc7519#section-4)\n\nFor nested claims and claims including a dot (“.”), the value of the variable cannot be evaluated; the [auth_jwt_claim_set](https://nginx.org/en/docs/http/ngx_http_auth_jwt_module.html#auth_jwt_claim_set) directive should be used instead.\n\nVariable values for tokens encrypted with JWE are available only after decryption which occurs during the [Access](https://nginx.org/en/docs/dev/development_guide.html#http_phases) phase."
+  },
+  {
+   "name": "jwt_header_",
+   "prefix": true,
+   "module": "ngx_http_auth_jwt_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_auth_jwt_module.html#var_jwt_header_",
+   "description": "returns the value of a specified [JOSE header](https://datatracker.ietf.org/doc/html/rfc7515#section-4)"
+  },
+  {
+   "name": "jwt_payload",
+   "module": "ngx_http_auth_jwt_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_auth_jwt_module.html#var_jwt_payload",
+   "description": "returns the decrypted top-level payload of `nested` or `encrypted` tokens (1.21.2). For nested tokens returns the enclosed JWS token. For encrypted tokens returns JSON with claims."
+  },
+  {
+   "name": "limit_conn_status",
+   "module": "ngx_http_limit_conn_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_limit_conn_module.html#var_limit_conn_status",
+   "description": "keeps the result of limiting the number of connections (1.17.6): `PASSED`, `REJECTED`, or `REJECTED_DRY_RUN`"
+  },
+  {
+   "name": "limit_conn_status",
+   "module": "ngx_stream_limit_conn_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_limit_conn_module.html#var_limit_conn_status",
+   "description": "keeps the result of limiting the number of connections (1.17.6): `PASSED`, `REJECTED`, or `REJECTED_DRY_RUN`"
+  },
+  {
+   "name": "limit_rate",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_limit_rate",
+   "description": "setting this variable enables response rate limiting; see [limit_rate](https://nginx.org/en/docs/http/ngx_http_core_module.html#limit_rate)"
+  },
+  {
+   "name": "limit_req_status",
+   "module": "ngx_http_limit_req_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_limit_req_module.html#var_limit_req_status",
+   "description": "keeps the result of limiting the request processing rate (1.17.6): `PASSED`, `DELAYED`, `REJECTED`, `DELAYED_DRY_RUN`, or `REJECTED_DRY_RUN`"
+  },
+  {
+   "name": "memcached_key",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_memcached_module.html#var_memcached_key",
+   "description": "Defines a key for obtaining response from a memcached server."
+  },
+  {
+   "name": "modern_browser",
+   "module": "ngx_http_browser_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_browser_module.html#var_modern_browser",
+   "description": "equals the value set by the [modern_browser_value](https://nginx.org/en/docs/http/ngx_http_browser_module.html#modern_browser_value) directive, if a browser was identified as modern;"
+  },
+  {
+   "name": "mqtt_preread_clientid",
+   "module": "ngx_stream_mqtt_preread_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_mqtt_preread_module.html#var_mqtt_preread_clientid",
+   "description": "the `clientid` value from the CONNECT message"
+  },
+  {
+   "name": "mqtt_preread_username",
+   "module": "ngx_stream_mqtt_preread_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_mqtt_preread_module.html#var_mqtt_preread_username",
+   "description": "the `username` value from the CONNECT message"
+  },
+  {
+   "name": "msec",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_msec",
+   "description": "current time in seconds with the milliseconds resolution (1.3.9, 1.2.6)"
+  },
+  {
+   "name": "msec",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_msec",
+   "description": "time in seconds with a milliseconds resolution at the time of the log write"
+  },
+  {
+   "name": "msec",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_msec",
+   "description": "current time in seconds with the milliseconds resolution"
+  },
+  {
+   "name": "msie",
+   "module": "ngx_http_browser_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_browser_module.html#var_msie",
+   "description": "equals “1” if a browser was identified as MSIE of any version."
+  },
+  {
+   "name": "nginx_version",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_nginx_version",
+   "description": "nginx version"
+  },
+  {
+   "name": "nginx_version",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_nginx_version",
+   "description": "nginx version"
+  },
+  {
+   "name": "oidc_access_token",
+   "module": "ngx_http_oidc_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_oidc_module.html#var_oidc_access_token",
+   "description": "access token"
+  },
+  {
+   "name": "oidc_claim_",
+   "prefix": true,
+   "module": "ngx_http_oidc_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_oidc_module.html#var_oidc_claim_",
+   "description": "top-level ID token or UserInfo claim\n\nNested claims can be fetched with the [auth_jwt](https://nginx.org/en/docs/http/ngx_http_auth_jwt_module.html) module:\n\n```nginx\nhttp {\n    auth_jwt_claim_set $postal_code address postal_code;\n\nserver { location / { auth_oidc my_idp; auth_jwt  off token=$oidc_id_token;\n\nproxy_set_header x-postal_code $postal_code; proxy_pass       http://backend; } } } ```"
+  },
+  {
+   "name": "oidc_id_token",
+   "module": "ngx_http_oidc_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_oidc_module.html#var_oidc_id_token",
+   "description": "ID token"
+  },
+  {
+   "name": "oidc_userinfo",
+   "module": "ngx_http_oidc_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_oidc_module.html#var_oidc_userinfo",
+   "description": "UserInfo data in the JSON format (1.29.0)"
+  },
+  {
+   "name": "otel_parent_id",
+   "module": "ngx_otel_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/ngx_otel_module.html#var_otel_parent_id",
+   "description": "the identifier of the parent span, for example, `dc94d281b0f884ea`"
+  },
+  {
+   "name": "otel_parent_sampled",
+   "module": "ngx_otel_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/ngx_otel_module.html#var_otel_parent_sampled",
+   "description": "the “`sampled`” flag of the parent span, can be “`1`” or “`0`”"
+  },
+  {
+   "name": "otel_span_id",
+   "module": "ngx_otel_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/ngx_otel_module.html#var_otel_span_id",
+   "description": "the identifier of the current span, for example, `4c0b8531ec38ca59`"
+  },
+  {
+   "name": "otel_trace_id",
+   "module": "ngx_otel_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/ngx_otel_module.html#var_otel_trace_id",
+   "description": "the identifier of the trace the current span belongs to, for example, `56552bc4daa3bf39c08362527e1dd6c4`"
+  },
+  {
+   "name": "pid",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_pid",
+   "description": "PID of the worker process"
+  },
+  {
+   "name": "pid",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_pid",
+   "description": "PID of the worker process"
+  },
+  {
+   "name": "pipe",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_pipe",
+   "description": "“`p`” if request was pipelined, “`.`” otherwise (1.3.12, 1.2.7)"
+  },
+  {
+   "name": "pipe",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_pipe",
+   "description": "“`p`” if request was pipelined, “`.`” otherwise"
+  },
+  {
+   "name": "protocol",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_protocol",
+   "description": "protocol used to communicate with the client: `TCP` or `UDP` (1.11.4)"
+  },
+  {
+   "name": "proxy_add_x_forwarded_for",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#var_proxy_add_x_forwarded_for",
+   "description": "the “X-Forwarded-For” client request header field with the `$remote_addr` variable appended to it, separated by a comma. If the “X-Forwarded-For” field is not present in the client request header, the `$proxy_add_x_forwarded_for` variable is equal to the `$remote_addr` variable."
+  },
+  {
+   "name": "proxy_host",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#var_proxy_host",
+   "description": "name and port of a proxied server as specified in the [proxy_pass](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) directive;"
+  },
+  {
+   "name": "proxy_port",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#var_proxy_port",
+   "description": "port of a proxied server as specified in the [proxy_pass](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) directive, or the protocol’s default port;"
+  },
+  {
+   "name": "proxy_protocol_addr",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_proxy_protocol_addr",
+   "description": "client address from the PROXY protocol header (1.5.12)\n\nThe PROXY protocol must be previously enabled by setting the `proxy_protocol` parameter in the [listen](https://nginx.org/en/docs/http/ngx_http_core_module.html#listen) directive."
+  },
+  {
+   "name": "proxy_protocol_addr",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_proxy_protocol_addr",
+   "description": "client address from the PROXY protocol header (1.11.4)\n\nThe PROXY protocol must be previously enabled by setting the `proxy_protocol` parameter in the [listen](https://nginx.org/en/docs/stream/ngx_stream_core_module.html#listen) directive."
+  },
+  {
+   "name": "proxy_protocol_port",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_proxy_protocol_port",
+   "description": "client port from the PROXY protocol header (1.11.0)\n\nThe PROXY protocol must be previously enabled by setting the `proxy_protocol` parameter in the [listen](https://nginx.org/en/docs/http/ngx_http_core_module.html#listen) directive."
+  },
+  {
+   "name": "proxy_protocol_port",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_proxy_protocol_port",
+   "description": "client port from the PROXY protocol header (1.11.4)\n\nThe PROXY protocol must be previously enabled by setting the `proxy_protocol` parameter in the [listen](https://nginx.org/en/docs/stream/ngx_stream_core_module.html#listen) directive."
+  },
+  {
+   "name": "proxy_protocol_server_addr",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_proxy_protocol_server_addr",
+   "description": "server address from the PROXY protocol header (1.17.6)\n\nThe PROXY protocol must be previously enabled by setting the `proxy_protocol` parameter in the [listen](https://nginx.org/en/docs/http/ngx_http_core_module.html#listen) directive."
+  },
+  {
+   "name": "proxy_protocol_server_addr",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_proxy_protocol_server_addr",
+   "description": "server address from the PROXY protocol header (1.17.6)\n\nThe PROXY protocol must be previously enabled by setting the `proxy_protocol` parameter in the [listen](https://nginx.org/en/docs/stream/ngx_stream_core_module.html#listen) directive."
+  },
+  {
+   "name": "proxy_protocol_server_port",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_proxy_protocol_server_port",
+   "description": "server port from the PROXY protocol header (1.17.6)\n\nThe PROXY protocol must be previously enabled by setting the `proxy_protocol` parameter in the [listen](https://nginx.org/en/docs/http/ngx_http_core_module.html#listen) directive."
+  },
+  {
+   "name": "proxy_protocol_server_port",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_proxy_protocol_server_port",
+   "description": "server port from the PROXY protocol header (1.17.6)\n\nThe PROXY protocol must be previously enabled by setting the `proxy_protocol` parameter in the [listen](https://nginx.org/en/docs/stream/ngx_stream_core_module.html#listen) directive."
+  },
+  {
+   "name": "proxy_protocol_tlv_",
+   "prefix": true,
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_proxy_protocol_tlv_",
+   "description": "TLV from the PROXY Protocol header (1.23.2). The `name` can be a TLV type name or its numeric value. In the latter case, the value is hexadecimal and should be prefixed with `0x`:\n\n```nginx\n$proxy_protocol_tlv_alpn\n$proxy_protocol_tlv_0x01\n```\n\nSSL TLVs can also be accessed by TLV type name or its numeric value, both prefixed by `ssl_`:\n\n```nginx\n$proxy_protocol_tlv_ssl_version\n$proxy_protocol_tlv_ssl_0x21\n```\n\nThe following TLV type names are supported:\n\n- `alpn` (`0x01`) - upper layer protocol used over the connection\n\n- `authority` (`0x02`) - host name value passed by the client\n\n- `unique_id` (`0x05`) - unique connection id\n\n- `netns` (`0x30`) - name of the namespace\n\n- `ssl` (`0x20`) - binary SSL TLV structure\n\nThe following SSL TLV type names are supported:\n\n- `ssl_version` (`0x21`) - SSL version used in client connection\n\n- `ssl_cn` (`0x22`) - SSL certificate Common Name\n\n- `ssl_cipher` (`0x23`) - name of the used cipher\n\n- `ssl_sig_alg` (`0x24`) - algorithm used to sign the certificate\n\n- `ssl_key_alg` (`0x25`) - public-key algorithm\n\nAlso, the following special SSL TLV type name is supported:\n\n- `ssl_verify` - client SSL certificate verification result, `0` if the client presented a certificate and it was successfully verified, non-zero otherwise."
+  },
+  {
+   "name": "proxy_protocol_tlv_",
+   "prefix": true,
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_proxy_protocol_tlv_",
+   "description": "TLV from the PROXY Protocol header (1.23.2). The `name` can be a TLV type name or its numeric value. In the latter case, the value is hexadecimal and should be prefixed with `0x`:\n\n```nginx\n$proxy_protocol_tlv_alpn\n$proxy_protocol_tlv_0x01\n```\n\nSSL TLVs can also be accessed by TLV type name or its numeric value, both prefixed by `ssl_`:\n\n```nginx\n$proxy_protocol_tlv_ssl_version\n$proxy_protocol_tlv_ssl_0x21\n```\n\nThe following TLV type names are supported:\n\n- `alpn` (`0x01`) - upper layer protocol used over the connection\n\n- `authority` (`0x02`) - host name value passed by the client\n\n- `unique_id` (`0x05`) - unique connection id\n\n- `netns` (`0x30`) - name of the namespace\n\n- `ssl` (`0x20`) - binary SSL TLV structure\n\nThe following SSL TLV type names are supported:\n\n- `ssl_version` (`0x21`) - SSL version used in client connection\n\n- `ssl_cn` (`0x22`) - SSL certificate Common Name\n\n- `ssl_cipher` (`0x23`) - name of the used cipher\n\n- `ssl_sig_alg` (`0x24`) - algorithm used to sign the certificate\n\n- `ssl_key_alg` (`0x25`) - public-key algorithm\n\nAlso, the following special SSL TLV type name is supported:\n\n- `ssl_verify` - client SSL certificate verification result, zero if the client presented a certificate and it was successfully verified, and non-zero otherwise"
+  },
+  {
+   "name": "proxy_protocol_tlv_aws_vpce_id",
+   "module": "ngx_http_proxy_protocol_vendor_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_proxy_protocol_vendor_module.html#var_proxy_protocol_tlv_aws_vpce_id",
+   "description": "TLV value from the PROXY Protocol header representing the [ID of AWS VPC endpoint](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html#proxy-protocol)"
+  },
+  {
+   "name": "proxy_protocol_tlv_aws_vpce_id",
+   "module": "ngx_stream_proxy_protocol_vendor_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_proxy_protocol_vendor_module.html#var_proxy_protocol_tlv_aws_vpce_id",
+   "description": "TLV value from the PROXY Protocol header representing the [ID of AWS VPC endpoint](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html#proxy-protocol)"
+  },
+  {
+   "name": "proxy_protocol_tlv_azure_pel_id",
+   "module": "ngx_http_proxy_protocol_vendor_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_proxy_protocol_vendor_module.html#var_proxy_protocol_tlv_azure_pel_id",
+   "description": "TLV value from the PROXY Protocol header representing the [LinkID of Azure private endpoint](https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview#getting-connection-information-using-tcp-proxy-v2)"
+  },
+  {
+   "name": "proxy_protocol_tlv_azure_pel_id",
+   "module": "ngx_stream_proxy_protocol_vendor_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_proxy_protocol_vendor_module.html#var_proxy_protocol_tlv_azure_pel_id",
+   "description": "TLV value from the PROXY Protocol header representing the [LinkID of Azure private endpoint](https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview#getting-connection-information-using-tcp-proxy-v2)"
+  },
+  {
+   "name": "proxy_protocol_tlv_gcp_conn_id",
+   "module": "ngx_http_proxy_protocol_vendor_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_proxy_protocol_vendor_module.html#var_proxy_protocol_tlv_gcp_conn_id",
+   "description": "TLV value from the PROXY Protocol header representing [Google Cloud PSC connection ID](https://cloud.google.com/vpc/docs/configure-private-service-connect-producer#proxy-protocol)"
+  },
+  {
+   "name": "proxy_protocol_tlv_gcp_conn_id",
+   "module": "ngx_stream_proxy_protocol_vendor_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_proxy_protocol_vendor_module.html#var_proxy_protocol_tlv_gcp_conn_id",
+   "description": "TLV value from the PROXY Protocol header representing [Google Cloud PSC connection ID](https://cloud.google.com/vpc/docs/configure-private-service-connect-producer#proxy-protocol)"
+  },
+  {
+   "name": "query_string",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_query_string",
+   "description": "same as `$args`"
+  },
+  {
+   "name": "realip_remote_addr",
+   "module": "ngx_http_realip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_realip_module.html#var_realip_remote_addr",
+   "description": "keeps the original client address (1.9.7)"
+  },
+  {
+   "name": "realip_remote_addr",
+   "module": "ngx_stream_realip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_realip_module.html#var_realip_remote_addr",
+   "description": "keeps the original client address"
+  },
+  {
+   "name": "realip_remote_port",
+   "module": "ngx_http_realip_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_realip_module.html#var_realip_remote_port",
+   "description": "keeps the original client port (1.11.0)"
+  },
+  {
+   "name": "realip_remote_port",
+   "module": "ngx_stream_realip_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_realip_module.html#var_realip_remote_port",
+   "description": "keeps the original client port"
+  },
+  {
+   "name": "realpath_root",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_realpath_root",
+   "description": "an absolute pathname corresponding to the [root](https://nginx.org/en/docs/http/ngx_http_core_module.html#root) or [alias](https://nginx.org/en/docs/http/ngx_http_core_module.html#alias) directive’s value for the current request, with all symbolic links resolved to real paths"
+  },
+  {
+   "name": "remote_addr",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_remote_addr",
+   "description": "client address"
+  },
+  {
+   "name": "remote_addr",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_remote_addr",
+   "description": "client address"
+  },
+  {
+   "name": "remote_port",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_remote_port",
+   "description": "client port"
+  },
+  {
+   "name": "remote_port",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_remote_port",
+   "description": "client port"
+  },
+  {
+   "name": "remote_user",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_remote_user",
+   "description": "user name supplied with the Basic authentication"
+  },
+  {
+   "name": "request",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request",
+   "description": "full original request line"
+  },
+  {
+   "name": "request_body",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_body",
+   "description": "request body\n\nThe variable’s value is made available in locations processed by the [proxy_pass](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass), [fastcgi_pass](https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#fastcgi_pass), [uwsgi_pass](https://nginx.org/en/docs/http/ngx_http_uwsgi_module.html#uwsgi_pass), and [scgi_pass](https://nginx.org/en/docs/http/ngx_http_scgi_module.html#scgi_pass) directives when the request body was read to a [memory buffer](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_body_buffer_size)."
+  },
+  {
+   "name": "request_body_file",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_body_file",
+   "description": "name of a temporary file with the request body\n\nAt the end of processing, the file needs to be removed. To always write the request body to a file, [client_body_in_file_only](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_body_in_file_only) needs to be enabled. When the name of a temporary file is passed in a proxied request or in a request to a FastCGI/uwsgi/SCGI server, passing the request body should be disabled by the [ proxy_pass_request_body off](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass_request_body), [ fastcgi_pass_request_body off](https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#fastcgi_pass_request_body), [ uwsgi_pass_request_body off](https://nginx.org/en/docs/http/ngx_http_uwsgi_module.html#uwsgi_pass_request_body), or [ scgi_pass_request_body off](https://nginx.org/en/docs/http/ngx_http_scgi_module.html#scgi_pass_request_body) directives, respectively."
+  },
+  {
+   "name": "request_completion",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_completion",
+   "description": "“`OK`” if a request has completed, or an empty string otherwise"
+  },
+  {
+   "name": "request_filename",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_filename",
+   "description": "file path for the current request, based on the [root](https://nginx.org/en/docs/http/ngx_http_core_module.html#root) or [alias](https://nginx.org/en/docs/http/ngx_http_core_module.html#alias) directives, and the request URI"
+  },
+  {
+   "name": "request_id",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_id",
+   "description": "unique request identifier generated from 16 random bytes, in hexadecimal (1.11.0)"
+  },
+  {
+   "name": "request_length",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_length",
+   "description": "request length (including request line, header, and request body) (1.3.12, 1.2.7)"
+  },
+  {
+   "name": "request_length",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_request_length",
+   "description": "request length (including request line, header, and request body)"
+  },
+  {
+   "name": "request_method",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_method",
+   "description": "request method, usually “`GET`” or “`POST`”"
+  },
+  {
+   "name": "request_port",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_port",
+   "description": "in this order of precedence: port number from the [URI](https://datatracker.ietf.org/doc/html/rfc9110#section-4.2.1) authority component, or port number from the “Host” request header field (1.29.3)"
+  },
+  {
+   "name": "request_time",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_time",
+   "description": "request processing time in seconds with a milliseconds resolution (1.3.9, 1.2.6); time elapsed since the first bytes were read from the client"
+  },
+  {
+   "name": "request_time",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_request_time",
+   "description": "request processing time in seconds with a milliseconds resolution; time elapsed between the first bytes were read from the client and the log write after the last bytes were sent to the client"
+  },
+  {
+   "name": "request_uri",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_uri",
+   "description": "full original request URI (with arguments)"
+  },
+  {
+   "name": "scheme",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_scheme",
+   "description": "request scheme, “`http`” or “`https`”"
+  },
+  {
+   "name": "secure_link",
+   "module": "ngx_http_secure_link_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_secure_link_module.html#var_secure_link",
+   "description": "The status of a link check. The specific value depends on the selected operation mode."
+  },
+  {
+   "name": "secure_link_expires",
+   "module": "ngx_http_secure_link_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_secure_link_module.html#var_secure_link_expires",
+   "description": "The lifetime of a link passed in a request; intended to be used only in the [secure_link_md5](https://nginx.org/en/docs/http/ngx_http_secure_link_module.html#secure_link_md5) directive."
+  },
+  {
+   "name": "sent_http_",
+   "prefix": true,
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_sent_http_",
+   "description": "arbitrary response header field; the last part of a variable name is the field name converted to lower case with dashes replaced by underscores"
+  },
+  {
+   "name": "sent_trailer_",
+   "prefix": true,
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_sent_trailer_",
+   "description": "arbitrary field sent at the end of the response (1.13.2); the last part of a variable name is the field name converted to lower case with dashes replaced by underscores"
+  },
+  {
+   "name": "server_addr",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_server_addr",
+   "description": "an address of the server which accepted a request\n\nComputing a value of this variable usually requires one system call. To avoid a system call, the [listen](https://nginx.org/en/docs/http/ngx_http_core_module.html#listen) directives must specify addresses and use the `bind` parameter."
+  },
+  {
+   "name": "server_addr",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_server_addr",
+   "description": "an address of the server which accepted a connection\n\nComputing a value of this variable usually requires one system call. To avoid a system call, the [listen](https://nginx.org/en/docs/stream/ngx_stream_core_module.html#listen) directives must specify addresses and use the `bind` parameter."
+  },
+  {
+   "name": "server_name",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_server_name",
+   "description": "name of the server which accepted a request"
+  },
+  {
+   "name": "server_port",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_server_port",
+   "description": "port of the server which accepted a request"
+  },
+  {
+   "name": "server_port",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_server_port",
+   "description": "port of the server which accepted a connection"
+  },
+  {
+   "name": "server_protocol",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_server_protocol",
+   "description": "request protocol, usually “`HTTP/1.0`”, “`HTTP/1.1`”, “[HTTP/2.0](https://nginx.org/en/docs/http/ngx_http_v2_module.html)”, or “[HTTP/3.0](https://nginx.org/en/docs/http/ngx_http_v3_module.html)”"
+  },
+  {
+   "name": "session_log_binary_id",
+   "module": "ngx_http_session_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_session_log_module.html#var_session_log_binary_id",
+   "description": "current session ID in binary form (16 bytes)."
+  },
+  {
+   "name": "session_log_id",
+   "module": "ngx_http_session_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_session_log_module.html#var_session_log_id",
+   "description": "current session ID;"
+  },
+  {
+   "name": "session_time",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_session_time",
+   "description": "session duration in seconds with a milliseconds resolution (1.11.4);"
+  },
+  {
+   "name": "slice_range",
+   "module": "ngx_http_slice_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_slice_module.html#var_slice_range",
+   "description": "the current slice range in [HTTP byte range](https://datatracker.ietf.org/doc/html/rfc7233#section-2.1) format, for example, `bytes=0-1048575`."
+  },
+  {
+   "name": "ssl_alpn_protocol",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_alpn_protocol",
+   "description": "returns the protocol selected by ALPN during the SSL handshake, or an empty string otherwise (1.21.4);"
+  },
+  {
+   "name": "ssl_alpn_protocol",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_alpn_protocol",
+   "description": "returns the protocol selected by ALPN during the SSL handshake, or an empty string otherwise (1.21.4);"
+  },
+  {
+   "name": "ssl_cipher",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_cipher",
+   "description": "returns the name of the cipher used for an established SSL connection;"
+  },
+  {
+   "name": "ssl_cipher",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_cipher",
+   "description": "returns the name of the cipher used for an established SSL connection;"
+  },
+  {
+   "name": "ssl_ciphers",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_ciphers",
+   "description": "returns the list of ciphers supported by the client (1.11.7). Known ciphers are listed by names, unknown are shown in hexadecimal, for example:\n\n```nginx\nAES128-SHA:AES256-SHA:0x00ff\n```\n\nThe variable is fully supported only when using OpenSSL version 1.0.2 or higher. With older versions, the variable is available only for new sessions and lists only known ciphers."
+  },
+  {
+   "name": "ssl_ciphers",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_ciphers",
+   "description": "returns the list of ciphers supported by the client (1.11.7). Known ciphers are listed by names, unknown are shown in hexadecimal, for example:\n\n```nginx\nAES128-SHA:AES256-SHA:0x00ff\n```\n\nThe variable is fully supported only when using OpenSSL version 1.0.2 or higher. With older versions, the variable is available only for new sessions and lists only known ciphers."
+  },
+  {
+   "name": "ssl_client_cert",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_cert",
+   "description": "returns the client certificate in the PEM format for an established SSL connection, with each line except the first prepended with the tab character; this is intended for the use in the [proxy_set_header](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header) directive;\n\nThe variable is deprecated, the `$ssl_client_escaped_cert` variable should be used instead."
+  },
+  {
+   "name": "ssl_client_cert",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_cert",
+   "description": "returns the client certificate in the PEM format for an established SSL connection, with each line except the first prepended with the tab character (1.11.8);"
+  },
+  {
+   "name": "ssl_client_escaped_cert",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_escaped_cert",
+   "description": "returns the client certificate in the PEM format (urlencoded) for an established SSL connection (1.13.5);"
+  },
+  {
+   "name": "ssl_client_fingerprint",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_fingerprint",
+   "description": "returns the SHA1 fingerprint of the client certificate for an established SSL connection (1.7.1);"
+  },
+  {
+   "name": "ssl_client_fingerprint",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_fingerprint",
+   "description": "returns the SHA1 fingerprint of the client certificate for an established SSL connection (1.11.8);"
+  },
+  {
+   "name": "ssl_client_i_dn",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_i_dn",
+   "description": "returns the “issuer DN” string of the client certificate for an established SSL connection according to [RFC 2253](https://datatracker.ietf.org/doc/html/rfc2253) (1.11.6);"
+  },
+  {
+   "name": "ssl_client_i_dn",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_i_dn",
+   "description": "returns the “issuer DN” string of the client certificate for an established SSL connection according to [RFC 2253](https://datatracker.ietf.org/doc/html/rfc2253) (1.11.8);"
+  },
+  {
+   "name": "ssl_client_i_dn_legacy",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_i_dn_legacy",
+   "description": "returns the “issuer DN” string of the client certificate for an established SSL connection;\n\nPrior to version 1.11.6, the variable name was `$ssl_client_i_dn`."
+  },
+  {
+   "name": "ssl_client_raw_cert",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_raw_cert",
+   "description": "returns the client certificate in the PEM format for an established SSL connection;"
+  },
+  {
+   "name": "ssl_client_raw_cert",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_raw_cert",
+   "description": "returns the client certificate in the PEM format for an established SSL connection (1.11.8);"
+  },
+  {
+   "name": "ssl_client_s_dn",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_s_dn",
+   "description": "returns the “subject DN” string of the client certificate for an established SSL connection according to [RFC 2253](https://datatracker.ietf.org/doc/html/rfc2253) (1.11.6);"
+  },
+  {
+   "name": "ssl_client_s_dn",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_s_dn",
+   "description": "returns the “subject DN” string of the client certificate for an established SSL connection according to [RFC 2253](https://datatracker.ietf.org/doc/html/rfc2253) (1.11.8);"
+  },
+  {
+   "name": "ssl_client_s_dn_legacy",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_s_dn_legacy",
+   "description": "returns the “subject DN” string of the client certificate for an established SSL connection;\n\nPrior to version 1.11.6, the variable name was `$ssl_client_s_dn`."
+  },
+  {
+   "name": "ssl_client_serial",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_serial",
+   "description": "returns the serial number of the client certificate for an established SSL connection;"
+  },
+  {
+   "name": "ssl_client_serial",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_serial",
+   "description": "returns the serial number of the client certificate for an established SSL connection (1.11.8);"
+  },
+  {
+   "name": "ssl_client_sigalg",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_sigalg",
+   "description": "returns the [signature algorithm](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-16) for the client certificate for an established SSL connection (1.29.3).\n\nThe variable is supported only when using OpenSSL version 3.5 or higher. With older versions, the variable value will be an empty string.\n\nThe variable is available only for new sessions."
+  },
+  {
+   "name": "ssl_client_sigalg",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_sigalg",
+   "description": "returns the [signature algorithm](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-16) for the client certificate for an established SSL connection (1.29.3).\n\nThe variable is supported only when using OpenSSL version 3.5 or higher. With older versions, the variable value will be an empty string.\n\nThe variable is available only for new sessions."
+  },
+  {
+   "name": "ssl_client_v_end",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_v_end",
+   "description": "returns the end date of the client certificate (1.11.7);"
+  },
+  {
+   "name": "ssl_client_v_end",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_v_end",
+   "description": "returns the end date of the client certificate (1.11.8);"
+  },
+  {
+   "name": "ssl_client_v_remain",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_v_remain",
+   "description": "returns the number of days until the client certificate expires (1.11.7);"
+  },
+  {
+   "name": "ssl_client_v_remain",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_v_remain",
+   "description": "returns the number of days until the client certificate expires (1.11.8);"
+  },
+  {
+   "name": "ssl_client_v_start",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_v_start",
+   "description": "returns the start date of the client certificate (1.11.7);"
+  },
+  {
+   "name": "ssl_client_v_start",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_v_start",
+   "description": "returns the start date of the client certificate (1.11.8);"
+  },
+  {
+   "name": "ssl_client_verify",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_client_verify",
+   "description": "returns the result of client certificate verification: “`SUCCESS`”, “`FAILED:``reason`”, and “`NONE`” if a certificate was not present;\n\nPrior to version 1.11.7, the “`FAILED`” result did not contain the `reason` string."
+  },
+  {
+   "name": "ssl_client_verify",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_client_verify",
+   "description": "returns the result of client certificate verification (1.11.8): “`SUCCESS`”, “`FAILED:``reason`”, and “`NONE`” if a certificate was not present;"
+  },
+  {
+   "name": "ssl_curve",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_curve",
+   "description": "returns the negotiated curve used for SSL handshake key exchange process (1.21.5). Known curves are listed by names, unknown are shown in hexadecimal, for example:\n\n```nginx\nprime256v1\n```\n\nThe variable is supported only when using OpenSSL version 3.0 or higher. With older versions, the variable value will be an empty string."
+  },
+  {
+   "name": "ssl_curve",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_curve",
+   "description": "returns the negotiated curve used for SSL handshake key exchange process (1.21.5). Known curves are listed by names, unknown are shown in hexadecimal, for example:\n\n```nginx\nprime256v1\n```\n\nThe variable is supported only when using OpenSSL version 3.0 or higher. With older versions, the variable value will be an empty string."
+  },
+  {
+   "name": "ssl_curves",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_curves",
+   "description": "returns the list of curves supported by the client (1.11.7). Known curves are listed by names, unknown are shown in hexadecimal, for example:\n\n```nginx\n0x001d:prime256v1:secp521r1:secp384r1\n```\n\nThe variable is supported only when using OpenSSL version 1.0.2 or higher. With older versions, the variable value will be an empty string.\n\nThe variable is available only for new sessions."
+  },
+  {
+   "name": "ssl_curves",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_curves",
+   "description": "returns the list of curves supported by the client (1.11.7). Known curves are listed by names, unknown are shown in hexadecimal, for example:\n\n```nginx\n0x001d:prime256v1:secp521r1:secp384r1\n```\n\nThe variable is supported only when using OpenSSL version 1.0.2 or higher. With older versions, the variable value will be an empty string.\n\nThe variable is available only for new sessions."
+  },
+  {
+   "name": "ssl_early_data",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_early_data",
+   "description": "returns “`1`” if TLS 1.3 [early data](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_early_data) is used and the handshake is not complete, otherwise “” (1.15.3)."
+  },
+  {
+   "name": "ssl_ech_outer_server_name",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_ech_outer_server_name",
+   "description": "returns the public server name requested through [SNI](http://en.wikipedia.org/wiki/Server_Name_Indication) if TLS 1.3 [ECH](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_ech_file) was accepted, otherwise “” (1.29.4);"
+  },
+  {
+   "name": "ssl_ech_outer_server_name",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_ech_outer_server_name",
+   "description": "returns the public server name requested through [SNI](http://en.wikipedia.org/wiki/Server_Name_Indication) if TLS 1.3 [ECH](https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#ssl_ech_file) was accepted, otherwise “” (1.29.4);"
+  },
+  {
+   "name": "ssl_ech_status",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_ech_status",
+   "description": "returns the result of TLS 1.3 [ECH](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_ech_file) processing: “`FAILED`”, “`BACKEND`”, “`GREASE`”, “`SUCCESS`”, or “`NOT_TRIED`” (1.29.4);\n\nThe variable is supported only when using OpenSSL version 4.0 or higher. With older versions, the variable value will be an empty string."
+  },
+  {
+   "name": "ssl_ech_status",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_ech_status",
+   "description": "returns the result of TLS 1.3 [ECH](https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#ssl_ech_file) processing: “`FAILED`”, “`BACKEND`”, “`GREASE`”, “`SUCCESS`”, or “`NOT_TRIED`” (1.29.4);\n\nThe variable is supported only when using OpenSSL version 4.0 or higher. With older versions, the variable value will be an empty string."
+  },
+  {
+   "name": "ssl_preread_alpn_protocols",
+   "module": "ngx_stream_ssl_preread_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_preread_module.html#var_ssl_preread_alpn_protocols",
+   "description": "list of protocols advertised by the client through ALPN (1.13.10). The values are separated by commas."
+  },
+  {
+   "name": "ssl_preread_protocol",
+   "module": "ngx_stream_ssl_preread_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_preread_module.html#var_ssl_preread_protocol",
+   "description": "the highest SSL protocol version supported by the client (1.15.2)"
+  },
+  {
+   "name": "ssl_preread_server_name",
+   "module": "ngx_stream_ssl_preread_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_preread_module.html#var_ssl_preread_server_name",
+   "description": "server name requested through SNI"
+  },
+  {
+   "name": "ssl_protocol",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_protocol",
+   "description": "returns the protocol of an established SSL connection;"
+  },
+  {
+   "name": "ssl_protocol",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_protocol",
+   "description": "returns the protocol of an established SSL connection;"
+  },
+  {
+   "name": "ssl_server_name",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_server_name",
+   "description": "returns the server name requested through [SNI](http://en.wikipedia.org/wiki/Server_Name_Indication) (1.7.0);"
+  },
+  {
+   "name": "ssl_server_name",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_server_name",
+   "description": "returns the server name requested through [SNI](http://en.wikipedia.org/wiki/Server_Name_Indication);"
+  },
+  {
+   "name": "ssl_session_id",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_session_id",
+   "description": "returns the session identifier of an established SSL connection;"
+  },
+  {
+   "name": "ssl_session_id",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_session_id",
+   "description": "returns the session identifier of an established SSL connection;"
+  },
+  {
+   "name": "ssl_session_reused",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_session_reused",
+   "description": "returns “`r`” if an SSL session was reused, or “`.`” otherwise (1.5.11)."
+  },
+  {
+   "name": "ssl_session_reused",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_session_reused",
+   "description": "returns “`r`” if an SSL session was reused, or “`.`” otherwise."
+  },
+  {
+   "name": "ssl_sigalg",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_sigalg",
+   "description": "returns the [signature algorithm](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-16) for the server certificate for an established SSL connection (1.29.3).\n\nThe variable is supported only when using OpenSSL version 3.5 or higher. With older versions, the variable value will be an empty string.\n\nThe variable is available only for new sessions."
+  },
+  {
+   "name": "ssl_sigalg",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_sigalg",
+   "description": "returns the [signature algorithm](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-16) for the server certificate for an established SSL connection (1.29.3).\n\nThe variable is supported only when using OpenSSL version 3.5 or higher. With older versions, the variable value will be an empty string.\n\nThe variable is available only for new sessions."
+  },
+  {
+   "name": "ssl_sigalgs",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_sigalgs",
+   "description": "returns the list of [signature algorithms](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-16) supported by the client (1.31.2). Known values are listed by names, unknown are shown in hexadecimal, for example:\n\n```nginx\n0xfe00:rsa_pkcs1_sha256:rsa_pss_rsae_sha256:ecdsa_secp256r1_sha256\n```\n\nThe variable is fully supported only when using OpenSSL version 4.0 or higher. For OpenSSL versions 1.0.2+, the values are always shown in hexadecimal. With older versions, the variable value will be an empty string.\n\nThe variable is available only for new sessions."
+  },
+  {
+   "name": "ssl_sigalgs",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_ssl_module.html#var_ssl_sigalgs",
+   "description": "returns the list of [signature algorithms](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-16) supported by the client (1.31.2). Known values are listed by names, unknown are shown in hexadecimal, for example:\n\n```nginx\n0xfe00:rsa_pkcs1_sha256:rsa_pss_rsae_sha256:ecdsa_secp256r1_sha256\n```\n\nThe variable is fully supported only when using OpenSSL version 4.0 or higher. For OpenSSL versions 1.0.2+, the values are always shown in hexadecimal. With older versions, the variable value will be an empty string.\n\nThe variable is available only for new sessions."
+  },
+  {
+   "name": "status",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_status",
+   "description": "response status (1.3.2, 1.2.2)"
+  },
+  {
+   "name": "status",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_status",
+   "description": "response status"
+  },
+  {
+   "name": "status",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_status",
+   "description": "session status (1.11.4), can be one of the following:\n\n`200`\n\nsession completed successfully"
+  },
+  {
+   "name": "tcpinfo_rcv_space",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_tcpinfo_",
+   "description": "information about the client TCP connection; available on systems that support the `TCP_INFO` socket option"
+  },
+  {
+   "name": "tcpinfo_rtt",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_tcpinfo_",
+   "description": "information about the client TCP connection; available on systems that support the `TCP_INFO` socket option"
+  },
+  {
+   "name": "tcpinfo_rttvar",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_tcpinfo_",
+   "description": "information about the client TCP connection; available on systems that support the `TCP_INFO` socket option"
+  },
+  {
+   "name": "tcpinfo_snd_cwnd",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_tcpinfo_",
+   "description": "information about the client TCP connection; available on systems that support the `TCP_INFO` socket option"
+  },
+  {
+   "name": "time_iso8601",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_time_iso8601",
+   "description": "local time in the ISO 8601 standard format (1.3.12, 1.2.7)"
+  },
+  {
+   "name": "time_iso8601",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_time_iso8601",
+   "description": "local time in the ISO 8601 standard format"
+  },
+  {
+   "name": "time_iso8601",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_time_iso8601",
+   "description": "local time in the ISO 8601 standard format"
+  },
+  {
+   "name": "time_iso8601_ms",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_time_iso8601_ms",
+   "description": "local time in the ISO 8601 standard format with a millisecond resolution (1.29.8)\n\nThis variable is available as part of our [commercial subscription](https://www.f5.com/products/nginx)."
+  },
+  {
+   "name": "time_iso8601_ms",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_time_iso8601_ms",
+   "description": "local time in the ISO 8601 standard format with a millisecond resolution (1.29.8)\n\nThis variable is available as part of our [commercial subscription](https://www.f5.com/products/nginx)."
+  },
+  {
+   "name": "time_local",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_time_local",
+   "description": "local time in the Common Log Format (1.3.12, 1.2.7)"
+  },
+  {
+   "name": "time_local",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html#var_time_local",
+   "description": "local time in the Common Log Format"
+  },
+  {
+   "name": "time_local",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_core_module.html#var_time_local",
+   "description": "local time in the Common Log Format"
+  },
+  {
+   "name": "uid_got",
+   "module": "ngx_http_userid_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_userid_module.html#var_uid_got",
+   "description": "The cookie name and received client identifier."
+  },
+  {
+   "name": "uid_reset",
+   "module": "ngx_http_userid_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_userid_module.html#var_uid_reset",
+   "description": "If the variable is set to a non-empty string that is not “`0`”, the client identifiers are reset. The special value “`log`” additionally leads to the output of messages about the reset identifiers to the [error_log](https://nginx.org/en/docs/ngx_core_module.html#error_log)."
+  },
+  {
+   "name": "uid_set",
+   "module": "ngx_http_userid_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_userid_module.html#var_uid_set",
+   "description": "The cookie name and sent client identifier."
+  },
+  {
+   "name": "upstream_addr",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr",
+   "description": "keeps the IP address and port, or the path to the UNIX-domain socket of the upstream server. If several servers were contacted during request processing, their addresses are separated by commas, e.g. “`192.168.1.1:80, 192.168.1.2:80, unix:/tmp/sock`”. If an internal redirect from one server group to another happens, initiated by “X-Accel-Redirect” or [error_page](https://nginx.org/en/docs/http/ngx_http_core_module.html#error_page), then the server addresses from different groups are separated by colons, e.g. “`192.168.1.1:80, 192.168.1.2:80, unix:/tmp/sock : 192.168.10.1:80, 192.168.10.2:80`”. If a server cannot be selected, the variable keeps the name of the server group."
+  },
+  {
+   "name": "upstream_addr",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_addr",
+   "description": "keeps the IP address and port, or the path to the UNIX-domain socket of the upstream server (1.11.4). If several servers were contacted during proxying, their addresses are separated by commas, e.g. “`192.168.1.1:12345, 192.168.1.2:12345, unix:/tmp/sock`”. If a server cannot be selected, the variable keeps the name of the server group."
+  },
+  {
+   "name": "upstream_bytes_received",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_bytes_received",
+   "description": "number of bytes received from an upstream server (1.11.4). Values from several connections are separated by commas and colons like addresses in the [$upstream_addr](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_bytes_received",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_bytes_received",
+   "description": "number of bytes received from an upstream server (1.11.4). Values from several connections are separated by commas like addresses in the [$upstream_addr](https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_bytes_sent",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_bytes_sent",
+   "description": "number of bytes sent to an upstream server (1.15.8). Values from several connections are separated by commas and colons like addresses in the [$upstream_addr](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_bytes_sent",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_bytes_sent",
+   "description": "number of bytes sent to an upstream server (1.11.4). Values from several connections are separated by commas like addresses in the [$upstream_addr](https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_cache_status",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_cache_status",
+   "description": "keeps the status of accessing a response cache (0.8.3). The status can be either “`MISS`”, “`BYPASS`”, “`EXPIRED`”, “`STALE`”, “`UPDATING`”, “`REVALIDATED`”, or “`HIT`”."
+  },
+  {
+   "name": "upstream_connect_time",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_connect_time",
+   "description": "keeps time spent on establishing a connection with the upstream server (1.9.1); the time is kept in seconds with millisecond resolution. In case of SSL, includes time spent on handshake. Times of several connections are separated by commas and colons like addresses in the [$upstream_addr](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_connect_time",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_connect_time",
+   "description": "time to connect to the upstream server (1.11.4); the time is kept in seconds with millisecond resolution. Times of several connections are separated by commas like addresses in the [$upstream_addr](https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_cookie_",
+   "prefix": true,
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_cookie_",
+   "description": "cookie with the specified `name` sent by the upstream server in the “Set-Cookie” response header field (1.7.1). Only the cookies from the response of the last server are saved."
+  },
+  {
+   "name": "upstream_first_byte_time",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_first_byte_time",
+   "description": "time to receive the first byte of data (1.11.4); the time is kept in seconds with millisecond resolution. Times of several connections are separated by commas like addresses in the [$upstream_addr](https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_header_time",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_header_time",
+   "description": "keeps time spent on receiving the response header from the upstream server (1.7.10); the time is kept in seconds with millisecond resolution. Times of several responses are separated by commas and colons like addresses in the [$upstream_addr](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_http_",
+   "prefix": true,
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_http_",
+   "description": "keep server response header fields. For example, the “Server” response header field is available through the `$upstream_http_server` variable. The rules of converting header field names to variable names are the same as for the variables that start with the “[$http_](https://nginx.org/en/docs/http/ngx_http_core_module.html#var_http_)” prefix. Only the header fields from the response of the last server are saved."
+  },
+  {
+   "name": "upstream_last_addr",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_last_addr",
+   "description": "keeps the IP address or the path to the UNIX-domain socket of the last selected upstream server (1.29.3).\n\nThis variable is available as part of our [commercial subscription](https://www.f5.com/products/nginx)."
+  },
+  {
+   "name": "upstream_last_addr",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_last_addr",
+   "description": "keeps the IP address or the path to the UNIX-domain socket of the last selected upstream server (1.29.3).\n\nThis variable is available as part of our [commercial subscription](https://www.f5.com/products/nginx)."
+  },
+  {
+   "name": "upstream_last_server_name",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_last_server_name",
+   "description": "keeps the name of last selected upstream server (1.25.3); allows passing it [through SNI](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_ssl_server_name):\n\n```nginx\nproxy_ssl_server_name on;\nproxy_ssl_name        $upstream_last_server_name;\n```\n\nThis variable is available as part of our [commercial subscription](https://www.f5.com/products/nginx)."
+  },
+  {
+   "name": "upstream_queue_time",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_queue_time",
+   "description": "keeps time the request spent in the upstream [queue](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#queue) (1.13.9); the time is kept in seconds with millisecond resolution. Times of several responses are separated by commas and colons like addresses in the [$upstream_addr](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_response_length",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_response_length",
+   "description": "keeps the length of the response obtained from the upstream server (0.7.27); the length is kept in bytes. Lengths of several responses are separated by commas and colons like addresses in the [$upstream_addr](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_response_time",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_response_time",
+   "description": "keeps time spent on receiving the response from the upstream server; the time is kept in seconds with millisecond resolution. Times of several responses are separated by commas and colons like addresses in the [$upstream_addr](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_session_time",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_session_time",
+   "description": "session duration in seconds with millisecond resolution (1.11.4). Times of several connections are separated by commas like addresses in the [$upstream_addr](https://nginx.org/en/docs/stream/ngx_stream_upstream_module.html#var_upstream_addr) variable."
+  },
+  {
+   "name": "upstream_status",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_status",
+   "description": "keeps status code of the response obtained from the upstream server. Status codes of several responses are separated by commas and colons like addresses in the [$upstream_addr](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_addr) variable. If a server cannot be selected, the variable keeps the 502 (Bad Gateway) status code."
+  },
+  {
+   "name": "upstream_trailer_",
+   "prefix": true,
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_trailer_",
+   "description": "keeps fields from the end of the response obtained from the upstream server (1.13.10)."
+  },
+  {
+   "name": "uri",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html#var_uri",
+   "description": "current URI in request, [normalized](https://nginx.org/en/docs/http/ngx_http_core_module.html#location)\n\nThe value of `$uri` may change during request processing, e.g. when doing internal redirects, or when using index files."
+  }
+ ]
+}

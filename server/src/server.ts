@@ -4,6 +4,8 @@ import {
   CodeLens,
   CompletionItem,
   createConnection,
+  DocumentHighlight,
+  DocumentHighlightKind,
   DidChangeConfigurationNotification,
   DocumentLink,
   DocumentSymbol,
@@ -16,6 +18,7 @@ import {
   TextDocuments,
   TextDocumentSyncKind,
   TextEdit,
+  WorkspaceEdit,
 } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCatalog } from './catalog/catalog';
@@ -35,6 +38,8 @@ import { createPathResolver, uriToPath } from './navigation/pathResolver';
 import { resolveNginxVersion } from './nginxVersion';
 import { DEFAULT_SETTINGS, parseServerSettings, ServerSettings } from './settings';
 import { provideSymbols } from './symbols/symbolsProvider';
+import { symbolAt, symbolOccurrences } from './navigation/symbols';
+import { prepareRename, provideReferences, provideRename, provideVariableDefinition, SymbolSearch } from './navigation/workspaceSymbols';
 
 const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments<TextDocument>(TextDocument);
@@ -56,11 +61,14 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
   return {
     capabilities: {
       textDocumentSync: TextDocumentSyncKind.Incremental,
-      completionProvider: { resolveProvider: false, triggerCharacters: [' '] },
+      completionProvider: { resolveProvider: false, triggerCharacters: [' ', '$', '@'] },
       hoverProvider: true,
       documentFormattingProvider: true,
       documentSymbolProvider: true,
       definitionProvider: true,
+      referencesProvider: true,
+      renameProvider: { prepareProvider: true },
+      documentHighlightProvider: true,
       documentLinkProvider: { resolveProvider: false },
       foldingRangeProvider: true,
       codeLensProvider: { resolveProvider: false },
@@ -117,13 +125,41 @@ connection.onFoldingRanges((params): FoldingRange[] => {
   return ast ? provideFoldingRanges(ast) : [];
 });
 
+const symbolSearch = (): SymbolSearch => ({ openDocuments: astCache, workspaceRoots });
+
 connection.onDefinition((params): Location[] => {
   const ast = astCache.get(params.textDocument.uri);
   if (!ast) return [];
+  const variable = provideVariableDefinition(ast, params.position, symbolSearch());
+  if (variable.length > 0) return variable;
   return provideDefinition(ast, params.position, {
     paths: createPathResolver(params.textDocument.uri, workspaceRoots),
     workspaceRoots,
   });
+});
+
+connection.onReferences((params): Location[] => {
+  const ast = astCache.get(params.textDocument.uri);
+  return ast ? provideReferences(ast, params.position, params.context.includeDeclaration, symbolSearch()) : [];
+});
+
+connection.onPrepareRename((params) => {
+  const ast = astCache.get(params.textDocument.uri);
+  return (ast && prepareRename(ast, params.position, symbolSearch())) ?? null;
+});
+
+connection.onRenameRequest((params): WorkspaceEdit | null => {
+  const ast = astCache.get(params.textDocument.uri);
+  return (ast && provideRename(ast, params.position, params.newName, symbolSearch())) ?? null;
+});
+
+connection.onDocumentHighlight((params): DocumentHighlight[] => {
+  const ast = astCache.get(params.textDocument.uri);
+  const symbol = ast && symbolAt(ast, params.position);
+  if (!ast || !symbol) return [];
+  return symbolOccurrences(ast)
+    .filter((o) => o.kind === symbol.kind && o.name === symbol.name)
+    .map((o) => ({ range: o.range, kind: o.definition ? DocumentHighlightKind.Write : DocumentHighlightKind.Read }));
 });
 
 connection.onDocumentLinks((params): DocumentLink[] => {

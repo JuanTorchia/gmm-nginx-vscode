@@ -195,4 +195,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseModulePage, htmlToMarkdown };
+module.exports = { parseModulePage, htmlToMarkdown, fetchPage, familyFor, DOCS_BASE };

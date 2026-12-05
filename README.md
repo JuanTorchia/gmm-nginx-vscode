@@ -93,6 +93,9 @@ See [docs/security-lint.md](docs/security-lint.md) for what each rule checks and
 
 ### Hover docs from nginx.org
 
+Hover a variable to see its nginx.org documentation (all 258 embedded variables, including prefixes such as `$arg_*`, `$http_*` and `$cookie_*`), or where the file sets it. Typing `$` completes variables and `@` completes named locations.
+
+
 ![Hover documentation](docs/images/hover.png)
 
 Syntax, default, allowed contexts, module, the version it appeared in, an **NGINX Plus only** badge where it applies, and the start of the official description with a link to the full page. Ambiguous names (`server`, `listen`, `proxy_pass`) show the variant for the block you are in.
@@ -110,6 +113,7 @@ Only the directives valid in the current block (`http`, `server`, `location`, `u
 - **Go to definition** on `proxy_pass http://backend` (and the other `*_pass` directives) jumps to `upstream backend { }`, in the same file or anywhere in the workspace.
 - **Follow `include`**: Ctrl/Cmd+click opens the file; go to definition on a glob (`include conf.d/*.conf;`) lists every match. Relative paths resolve against the nginx prefix (the folder holding `nginx.conf`), and absolute production paths such as `/etc/nginx/sites-enabled/*` are also looked up inside your workspace.
 - `error_page … @fallback` and `try_files … @app` jump to the named location.
+- **Find all references** and **rename** for upstreams (across workspace files), named locations and variables you define with `set`, `map`, `geo`, `split_clients`, `js_set` or `perl_set`; go to definition on `$var` jumps to where it is set. Built-in variables cannot be renamed.
 - **Outline** and breadcrumbs for every block, with `server_name` and `listen` shown next to each `server`.
 - **Folding** for blocks and comment runs.
 

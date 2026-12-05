@@ -10,8 +10,12 @@ import { ContextResolver, DirectiveContext, variantsForContext } from '../catalo
 import { renderVariant } from '../hover/hoverProvider';
 import { Directive, NginxDocument } from '../parser/ast';
 import { walkDirectives } from '../parser/parser';
+import { VARIABLES } from '../catalog/variables';
+import { symbolOccurrences } from '../navigation/symbols';
 
 const DIRECTIVE_START = /(?:^|[;{}])\s*([A-Za-z0-9_]*)$/;
+const VARIABLE_START = /\$\{?([A-Za-z0-9_]*)$/;
+const NAMED_LOCATION_START = /(?:^|\s)@([A-Za-z0-9_-]*)$/;
 const PASS_DIRECTIVES = new Set(['proxy_pass', 'fastcgi_pass', 'uwsgi_pass', 'scgi_pass', 'grpc_pass', 'memcached_pass']);
 
 /**
@@ -28,6 +32,8 @@ export function provideCompletions(
   const context = resolver.contextInside(enclosingBlock(document.directives, position));
   if (context.opaque) return [];
 
+  if (VARIABLE_START.test(linePrefix)) return variableItems(document, context);
+  if (NAMED_LOCATION_START.test(linePrefix)) return namedLocationItems(document);
   if (DIRECTIVE_START.test(linePrefix)) return directiveItems(catalog, context);
   const name = directiveBeingWritten(linePrefix);
   return name ? valueItems(document, catalog, context, name) : [];
@@ -94,6 +100,35 @@ function valueItems(
     }
   }
   return items;
+}
+
+/** Variables of the module family in use and the ones the file defines; prefixes such as `$arg_` end in a placeholder. */
+function variableItems(document: NginxDocument, context: DirectiveContext): CompletionItem[] {
+  const items = new Map<string, CompletionItem>();
+  for (const occurrence of symbolOccurrences(document)) {
+    if (occurrence.kind === 'variable' && occurrence.definition && !items.has(occurrence.name)) {
+      items.set(occurrence.name, { label: occurrence.name, kind: CompletionItemKind.Variable, detail: 'defined in this file', sortText: `0${occurrence.name}` });
+    }
+  }
+  for (const variable of VARIABLES) {
+    if (items.has(variable.name) || (context.family !== 'main' && variable.family !== 'main' && variable.family !== context.family)) continue;
+    items.set(variable.name, {
+      label: variable.prefix ? `${variable.name}name` : variable.name,
+      kind: CompletionItemKind.Variable,
+      detail: variable.module,
+      documentation: { kind: MarkupKind.Markdown, value: variable.description },
+      insertText: variable.prefix ? `${variable.name}\${1:name}` : variable.name,
+      insertTextFormat: variable.prefix ? InsertTextFormat.Snippet : InsertTextFormat.PlainText,
+      sortText: `1${variable.name}`,
+    });
+  }
+  return [...items.values()];
+}
+
+function namedLocationItems(document: NginxDocument): CompletionItem[] {
+  return symbolOccurrences(document)
+    .filter((o) => o.kind === 'location' && o.definition)
+    .map((o) => ({ label: o.name, kind: CompletionItemKind.Reference, detail: `location @${o.name}` }));
 }
 
 function upstreamNames(document: NginxDocument): string[] {
