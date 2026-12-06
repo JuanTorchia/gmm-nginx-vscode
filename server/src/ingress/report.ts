@@ -134,7 +134,7 @@ function createHttpRouteDrafts(text: string): string[] {
   const result: string[] = [];
   for (const document of parseAllDocuments(text)) {
     const ingress = document.toJS() as unknown;
-    if (!isRecord(ingress) || ingress.kind !== 'Ingress' || typeof ingress.apiVersion !== 'string' || !ingress.apiVersion.includes('networking.k8s.io/')) continue;
+    if (!isRecord(ingress) || ingress.kind !== 'Ingress' || typeof ingress.apiVersion !== 'string' || !/^(?:networking\.k8s\.io|extensions)\/v(?:1|1beta1)$/.test(ingress.apiVersion)) continue;
     const metadata = recordValue(ingress.metadata);
     const spec = recordValue(ingress.spec);
     const rules = arrayValue(spec.rules).map(recordValue);

@@ -68,8 +68,8 @@ export interface GatewayDocument {
 const catalog = schemaJson as SchemaCatalog;
 
 export function isGatewayYaml(text: string): boolean {
-  return /apiVersion\s*:\s*["']?gateway\.networking\.k8s\.io\/(?:v1|v1beta1)\b/i.test(text)
-    && /kind\s*:\s*["']?(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)\b/i.test(text);
+  return /^[ \t]*apiVersion[ \t]*:[ \t]*["']?gateway\.networking\.k8s\.io\/(?:v1|v1beta1)["']?[ \t]*$/m.test(text)
+    && /^[ \t]*kind[ \t]*:[ \t]*["']?(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)["']?[ \t]*$/m.test(text);
 }
 
 export function scanGatewayDocument(document: TextDocument): GatewayDocument {
