@@ -4,6 +4,8 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
 ### Added
 
 - **NGINX: Convert server block to Caddyfile** and **NGINX: Convert server block to Traefik dynamic config (YAML)** commands. They convert the server under the cursor (or every server in the file), open the result beside the source and preserve unsupported directives as `TODO` comments with their original lines.
@@ -95,7 +97,8 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.3.0...v0.4.0
