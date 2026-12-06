@@ -1,9 +1,18 @@
 import * as path from 'path';
-import { commands, env, ExtensionContext, Uri, window, workspace } from 'vscode';
+import { commands, env, ExtensionContext, Uri, ViewColumn, window, workspace } from 'vscode';
 import { LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from 'vscode-languageclient/node';
 import { filterCertViewLenses, isCertViewInstalled, OPEN_IN_CERTVIEW_COMMAND, openInCertView } from './certView';
 import { restartLanguageServer, startLanguageServer } from './languageServerLifecycle';
 import { createStartOnce, startWhenNginxAppears } from './lazyLanguageServer';
+
+interface ConversionResult {
+  readonly content: string;
+  readonly language: 'caddyfile' | 'yaml';
+  readonly title: string;
+}
+
+const LSP_CONVERT_TO_CADDY = 'nginx.convertServerToCaddy';
+const LSP_CONVERT_TO_TRAEFIK = 'nginx.convertServerToTraefik';
 
 let client: LanguageClient | undefined;
 
@@ -32,9 +41,34 @@ export function activate(context: ExtensionContext): void {
       const report = await lsClient.sendRequest<string>('nginx/ingressMigrationReport');
       const document = await workspace.openTextDocument({ language: 'markdown', content: report });
       await window.showTextDocument(document, { preview: false });
-    })
+    }),
+    commands.registerCommand('nginx.convertToCaddy', () => executeConversion(LSP_CONVERT_TO_CADDY, server, lsClient)),
+    commands.registerCommand('nginx.convertToTraefik', () => executeConversion(LSP_CONVERT_TO_TRAEFIK, server, lsClient))
   );
   startWhenNginxAppears(context, () => void server.start());
+}
+
+async function executeConversion(
+  command: typeof LSP_CONVERT_TO_CADDY | typeof LSP_CONVERT_TO_TRAEFIK,
+  server: { start(): Promise<boolean> },
+  lsClient: LanguageClient
+): Promise<void> {
+  const editor = window.activeTextEditor;
+  if (!editor || editor.document.languageId !== 'nginx') {
+    await window.showErrorMessage('Open an nginx configuration before converting it.');
+    return;
+  }
+  if (!(await server.start())) return;
+  try {
+    const result = await lsClient.sendRequest<ConversionResult>('workspace/executeCommand', {
+      command,
+      arguments: [{ uri: editor.document.uri.toString(), position: editor.selection.active }],
+    });
+    const document = await workspace.openTextDocument({ language: result.language, content: result.content });
+    await window.showTextDocument(document, { viewColumn: ViewColumn.Beside, preview: false });
+  } catch (error) {
+    await window.showErrorMessage(error instanceof Error ? error.message : String(error));
+  }
 }
 
 export function deactivate(): Thenable<void> | undefined {

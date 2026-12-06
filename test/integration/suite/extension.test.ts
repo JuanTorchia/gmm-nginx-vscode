@@ -178,6 +178,25 @@ suite('nginx extension', () => {
     assert.strictEqual(target && path.basename(target.fsPath), 'upstreams.conf');
   });
 
+  test('opens Caddy and Traefik conversions beside the nginx source', async () => {
+    const source = await open('debian/sites-available/app.example.com');
+    const sourceEditor = vscode.window.activeTextEditor!;
+    sourceEditor.selection = new vscode.Selection(new vscode.Position(49, 4), new vscode.Position(49, 4));
+
+    await vscode.commands.executeCommand('nginx.convertToCaddy');
+    const caddy = vscode.window.activeTextEditor?.document;
+    assert.ok(caddy?.getText().includes('reverse_proxy 127.0.0.1:3000'));
+    assert.ok(caddy?.getText().includes('# TODO'));
+
+    await vscode.window.showTextDocument(source);
+    vscode.window.activeTextEditor!.selection = sourceEditor.selection;
+    await vscode.commands.executeCommand('nginx.convertToTraefik');
+    const traefik = vscode.window.activeTextEditor?.document;
+    assert.strictEqual(traefik?.languageId, 'yaml');
+    assert.ok(traefik?.getText().includes('http:\n  routers:'));
+    assert.ok(traefik?.getText().includes('loadBalancer:'));
+  });
+
   test('hides the CertView lens while CertView is not installed', async () => {
     const doc = await open('certs/site.conf');
     const links = await waitFor(

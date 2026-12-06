@@ -54,6 +54,9 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
+      - name: Validate converted proxy configs
+        run: npm run converter:validate
+
       - name: Build bundles
         run: npm run build
 

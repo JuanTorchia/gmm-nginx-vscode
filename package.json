@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx linting plus ingress-nginx migration and Kubernetes Gateway API intelligence for YAML and Helm.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -284,6 +284,14 @@
       {
         "command": "nginx.openIngressMigrationGuide",
         "title": "NGINX: Open ingress-nginx Migration Guide"
+      },
+      {
+        "command": "nginx.convertToCaddy",
+        "title": "NGINX: Convert server block to Caddyfile"
+      },
+      {
+        "command": "nginx.convertToTraefik",
+        "title": "NGINX: Convert server block to Traefik dynamic config (YAML)"
       }
     ],
     "menus": {
@@ -295,6 +303,18 @@
         {
           "command": "nginx.openIngressMigrationGuide",
           "when": "false"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "nginx.convertToCaddy",
+          "when": "editorLangId == nginx",
+          "group": "migration@10"
+        },
+        {
+          "command": "nginx.convertToTraefik",
+          "when": "editorLangId == nginx",
+          "group": "migration@11"
         }
       ]
     }
@@ -329,7 +349,8 @@
     "ingress:check": "node scripts/generate-ingress-annotations.cjs --check",
     "gateway:generate": "node scripts/generate-gateway-api-catalog.cjs",
     "gateway:check": "node scripts/generate-gateway-api-catalog.cjs --check",
-    "gateway:examples": "npm run compile && node scripts/check-gateway-api-examples.cjs"
+    "gateway:examples": "npm run compile && node scripts/check-gateway-api-examples.cjs",
+    "converter:validate": "npm run compile && node scripts/validate-proxy-conversions.cjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
