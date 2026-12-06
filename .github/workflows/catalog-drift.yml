@@ -41,3 +41,7 @@ jobs:
       - name: Verify the pinned ingress-nginx annotation catalog
         if: ${{ !cancelled() }}
         run: npm run ingress:check
+
+      - name: Verify the pinned Gateway API CRD catalog
+        if: ${{ !cancelled() }}
+        run: npm run gateway:check

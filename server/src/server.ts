@@ -38,6 +38,8 @@ import { provideCertificateHover } from './hover/certificateHover';
 import { provideHover } from './hover/hoverProvider';
 import { provideIngressCodeActions, provideIngressCompletions, provideIngressHover } from './ingress/providers';
 import { createIngressMigrationReport } from './ingress/report';
+import { provideGatewayCompletions, provideGatewayHover } from './gateway';
+import { loadGatewayWorkspace } from './gateway/workspace';
 import { provideDefinition } from './navigation/definitionProvider';
 import { provideDocumentLinks } from './navigation/documentLinkProvider';
 import { createPathResolver, uriToPath } from './navigation/pathResolver';
@@ -93,6 +95,7 @@ connection.onInitialized(() => {
   if (hasConfigurationCapability) {
     void connection.client.register(DidChangeConfigurationNotification.type, undefined);
   }
+  for (const gateway of loadGatewayWorkspace(workspaceRoots)) documentState.gatewayCache.set(gateway.uri, gateway);
   void refreshSettings().then(() => documents.all().forEach((doc) => pipeline.revalidate(doc)));
 });
 
@@ -100,8 +103,8 @@ connection.onDidChangeConfiguration(() => {
   void refreshSettings().then(() => documents.all().forEach((doc) => pipeline.revalidate(doc)));
 });
 
-documents.onDidOpen((event) => pipeline.refresh(event.document));
-documents.onDidChangeContent((event) => pipeline.refresh(event.document));
+documents.onDidOpen((event) => refreshDocument(event.document));
+documents.onDidChangeContent((event) => refreshDocument(event.document));
 documents.onDidClose((event) => {
   documentState.release(event.document.uri);
   void connection.sendDiagnostics({ uri: event.document.uri, diagnostics: [] });
@@ -112,6 +115,8 @@ connection.onExit(() => documentState.releaseAll());
 
 connection.onCompletion((params): CompletionItem[] => {
   const doc = documents.get(params.textDocument.uri);
+  const gateway = documentState.gatewayCache.get(params.textDocument.uri);
+  if (doc && gateway) return settings.completionEnabled ? provideGatewayCompletions(gateway, doc, params.position) : [];
   const ingress = documentState.ingressCache.get(params.textDocument.uri);
   if (doc && ingress) {
     const lineStart = doc.offsetAt({ line: params.position.line, character: 0 });
@@ -127,6 +132,9 @@ connection.onCompletion((params): CompletionItem[] => {
 });
 
 connection.onHover((params): Hover | null => {
+  const doc = documents.get(params.textDocument.uri);
+  const gateway = documentState.gatewayCache.get(params.textDocument.uri);
+  if (doc && gateway) return provideGatewayHover(gateway, doc, params.position);
   const ingress = documentState.ingressCache.get(params.textDocument.uri);
   if (ingress) return provideIngressHover(ingress, params.position);
   const ast = astCache.get(params.textDocument.uri);
@@ -233,7 +241,7 @@ connection.onSignatureHelp((params): SignatureHelp | null => {
 
 connection.onDocumentFormatting((params): TextEdit[] => {
   const doc = documents.get(params.textDocument.uri);
-  if (doc && documentState.ingressCache.has(params.textDocument.uri)) return [];
+  if (doc && (documentState.ingressCache.has(params.textDocument.uri) || documentState.gatewayCache.has(params.textDocument.uri))) return [];
   return doc ? formatEdits(doc.getText(), { ...params.options, alignValues: settings.alignValues }) : [];
 });
 
@@ -247,6 +255,13 @@ async function refreshSettings(): Promise<void> {
     settings = { ...parsed, lint: { ...parsed.lint, cve: { ...parsed.lint.cve, version } } };
   } catch {
     connection.console.error('Failed to read nginx settings, using defaults.');
+  }
+}
+
+function refreshDocument(document: TextDocument): void {
+  pipeline.refresh(document);
+  for (const open of documents.all()) {
+    if (open.uri !== document.uri && documentState.gatewayCache.has(open.uri)) pipeline.revalidate(open);
   }
 }
 

@@ -22,10 +22,10 @@ const allowedEntries = [
   'server/out/server.js',
 ];
 
-// Ceilings set from the clean package (10 files, ~1.5 MiB unpacked). Raising
+// Ceilings include the generated official Gateway API CRD schema bundled in the server. Raising
 // either one must be a deliberate change in the same PR that grows the package.
 const maxFileCount = 10;
-const maxTotalBytes = 2 * 1024 * 1024;
+const maxTotalBytes = 3 * 1024 * 1024;
 
 // Keep this list intentionally conservative. If a file matches one of these
 // patterns, publishing should stop until `.vscodeignore` excludes it.

@@ -1,11 +1,13 @@
 import { NginxDocument } from './parser/ast';
 import { OversizedDocumentTracker } from './documentSizePolicy';
 import { IngressYamlDocument } from './ingress/scanner';
+import { GatewayDocument } from './gateway';
 
 /** Per-document server state: cached ASTs, pending validation timers and size tracking. */
 export class DocumentState {
   readonly astCache = new Map<string, NginxDocument>();
   readonly ingressCache = new Map<string, IngressYamlDocument>();
+  readonly gatewayCache = new Map<string, GatewayDocument>();
   readonly oversizedDocuments = new OversizedDocumentTracker();
   private readonly validationTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -48,6 +50,7 @@ export class DocumentState {
     this.clearPendingValidation(uri);
     this.astCache.delete(uri);
     this.ingressCache.delete(uri);
+    this.gatewayCache.delete(uri);
     this.oversizedDocuments.delete(uri);
   }
 
@@ -61,6 +64,7 @@ export class DocumentState {
     this.validationTimers.clear();
     this.astCache.clear();
     this.ingressCache.clear();
+    this.gatewayCache.clear();
     this.oversizedDocuments.clear();
   }
 

@@ -59,6 +59,12 @@ describe('startWhenNginxAppears', () => {
     change({ languageId: 'yaml', getText: () => 'kind: Ingress\nspec:\n  ingressClassName: nginx\n' });
     expect(start).toHaveBeenCalledTimes(1);
   });
+
+  it('starts for a Gateway API YAML document', () => {
+    const { start, open } = setup([]);
+    open({ languageId: 'yaml', getText: () => 'apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\n' });
+    expect(start).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('createStartOnce', () => {

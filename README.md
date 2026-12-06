@@ -22,6 +22,12 @@ It was tuned against more than 450 real-world configs (Debian/Ubuntu defaults, t
 
 ## Features
 
+### Kubernetes Gateway API
+
+YAML and Helm manifests using `gateway.networking.k8s.io/v1` or `v1beta1` get completion and hover from the official Gateway API v1.7.0 CRDs for `GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `TLSRoute`, `ReferenceGrant` and `BackendTLSPolicy`.
+
+Workspace-aware diagnostics resolve Gateways, listeners and Services; check listener/route hostname intersection, Service ports, cross-namespace `ReferenceGrant`s, filters, terminating TLS certificates and duplicate route matches. Missing Services are warnings because they may be supplied by another deployment source. The catalog is reproducible with `npm run gateway:generate`, and the official example suite is checked with `npm run gateway:examples -- /path/to/gateway-api`.
+
 ### ingress-nginx annotation lint and migration report
 
 ingress-nginx was [retired in March 2026](https://kubernetes.io/blog/2025/11/11/ingress-Nginx-retirement/) and no longer receives bug fixes or security updates. In ordinary YAML and Helm files, this extension recognizes only Kubernetes `Ingress` resources that use `nginx.ingress.kubernetes.io/*` annotations or the `nginx` ingress class; it leaves every other YAML resource to your normal YAML tooling.
@@ -30,7 +36,7 @@ ingress-nginx was [retired in March 2026](https://kubernetes.io/blog/2025/11/11/
 - Diagnostics for unknown or misspelled annotations, invalid values, deprecated aliases and the retirement notice.
 - Warnings for `configuration-snippet`, `server-snippet`, `auth-snippet` and `stream-snippet`: arbitrary snippets have no portable equivalent and were involved in [CVE-2021-25742](https://github.com/kubernetes/ingress-nginx/issues/7837).
 - A light-bulb action opens the [annotation-by-annotation migration mapping](docs/ingress-nginx-migration.md) for Gateway API, Traefik and F5 NGINX Ingress. Approximate conversions are explicitly marked **verify**.
-- **NGINX: ingress-nginx Migration Report** scans YAML in the workspace and opens a Markdown inventory with annotation counts, portability, risky snippets, a suggested starting target per Ingress and an optional [Ingress2Gateway 1.0](https://kubernetes.io/blog/2026/03/20/ingress2gateway-1-0-release/) command.
+- **NGINX: ingress-nginx Migration Report** scans YAML in the workspace and opens a Markdown inventory with annotation counts, portability, risky snippets, generated and semantically validated `HTTPRoute` drafts, a suggested starting target per Ingress and an optional [Ingress2Gateway 1.0](https://kubernetes.io/blog/2026/03/20/ingress2gateway-1-0-release/) command.
 
 The report and diagnostics never run `kubectl`, contact a cluster or rewrite manifests. Ingress2Gateway output is a reviewed starting point, not a one-click migration.
 
