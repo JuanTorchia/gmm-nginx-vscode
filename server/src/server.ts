@@ -40,6 +40,7 @@ import { provideIngressCodeActions, provideIngressCompletions, provideIngressHov
 import { createIngressMigrationReport } from './ingress/report';
 import { provideGatewayCompletions, provideGatewayHover } from './gateway';
 import { loadGatewayWorkspace } from './gateway/workspace';
+import { CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK, ConversionRequest, convertNginx } from './conversion/converter';
 import { provideDefinition } from './navigation/definitionProvider';
 import { provideDocumentLinks } from './navigation/documentLinkProvider';
 import { createPathResolver, uriToPath } from './navigation/pathResolver';
@@ -87,6 +88,7 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
       },
       inlayHintProvider: true,
       signatureHelpProvider: { triggerCharacters: [' '] },
+      executeCommandProvider: { commands: [CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] },
     },
   };
 });
@@ -246,6 +248,16 @@ connection.onDocumentFormatting((params): TextEdit[] => {
 });
 
 connection.onRequest('nginx/ingressMigrationReport', (): string => createIngressMigrationReport(workspaceRoots, documents.all()));
+
+connection.onExecuteCommand((params) => {
+  if (params.command !== CONVERT_TO_CADDY && params.command !== CONVERT_TO_TRAEFIK) return null;
+  const request = params.arguments?.[0] as ConversionRequest | undefined;
+  if (!request || typeof request.uri !== 'string') throw new Error('The conversion command needs an nginx document URI.');
+  const document = documents.get(request.uri);
+  const ast = astCache.get(request.uri);
+  if (!document || !ast) throw new Error('Open the nginx configuration before converting it.');
+  return convertNginx(document.getText(), ast, params.command, request.position);
+});
 
 async function refreshSettings(): Promise<void> {
   if (!hasConfigurationCapability) return;

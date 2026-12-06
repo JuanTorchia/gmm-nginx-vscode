@@ -1,0 +1,698 @@
+import { Position } from 'vscode-languageserver-types';
+import { Directive, NginxDocument } from '../parser/ast';
+import { directiveAt, walkDirectives } from '../parser/parser';
+
+export const CONVERT_TO_CADDY = 'nginx.convertToCaddy';
+export const CONVERT_TO_TRAEFIK = 'nginx.convertToTraefik';
+
+export interface ConversionRequest {
+  readonly uri: string;
+  readonly position?: Position;
+}
+
+export interface ConversionResult {
+  readonly content: string;
+  readonly language: 'caddyfile' | 'yaml';
+  readonly title: string;
+  readonly serverCount: number;
+}
+
+interface ConversionContext {
+  readonly text: string;
+  readonly document: NginxDocument;
+  readonly mapped: Set<Directive>;
+  readonly todos: string[];
+  readonly upstreams: ReadonlyMap<string, Directive>;
+  readonly rateZones: ReadonlyMap<string, RateZone>;
+}
+
+interface RateZone {
+  readonly directive: Directive;
+  readonly average: number;
+  readonly period: string;
+}
+
+interface Backend {
+  readonly targets: string[];
+  readonly caddyOptions: string[];
+  readonly health?: { path?: string; interval?: string; timeout?: string };
+}
+
+type YamlValue = string | number | boolean | null | YamlValue[] | { readonly [key: string]: YamlValue };
+
+/** Convert the server under the cursor, or every server in the file when the cursor is outside one. */
+export function convertNginx(
+  text: string,
+  document: NginxDocument,
+  command: typeof CONVERT_TO_CADDY | typeof CONVERT_TO_TRAEFIK,
+  position?: Position
+): ConversionResult {
+  const servers = selectedServers(document, position);
+  if (servers.length === 0) throw new Error('No nginx server block was found in this file.');
+  const context: ConversionContext = {
+    text,
+    document,
+    mapped: new Set(),
+    todos: [],
+    upstreams: collectNamedBlocks(document, 'upstream'),
+    rateZones: collectRateZones(document),
+  };
+  if (command === CONVERT_TO_CADDY) {
+    const content = servers.map((server, index) => caddyServer(server, context, index)).join('\n\n');
+    return { content: `${content}\n`, language: 'caddyfile', title: 'Converted Caddyfile', serverCount: servers.length };
+  }
+  const content = traefikServers(servers, context);
+  return { content, language: 'yaml', title: 'Converted Traefik dynamic config', serverCount: servers.length };
+}
+
+function selectedServers(document: NginxDocument, position?: Position): Directive[] {
+  const all = [...walkDirectives(document.directives)].filter((directive) => directive.name === 'server' && directive.block);
+  if (!position) return all;
+  let current = directiveAt(document.directives, position.line, position.character);
+  while (current && current.name !== 'server') current = current.parent;
+  return current?.block ? [current] : all;
+}
+
+function collectNamedBlocks(document: NginxDocument, name: string): ReadonlyMap<string, Directive> {
+  const result = new Map<string, Directive>();
+  for (const directive of walkDirectives(document.directives)) {
+    if (directive.name === name && directive.block && directive.args[0]) result.set(directive.args[0].value, directive);
+  }
+  return result;
+}
+
+function collectRateZones(document: NginxDocument): ReadonlyMap<string, RateZone> {
+  const result = new Map<string, RateZone>();
+  for (const directive of walkDirectives(document.directives)) {
+    if (directive.name !== 'limit_req_zone') continue;
+    const zone = directive.args.map((arg) => arg.value).find((arg) => arg.startsWith('zone='))?.slice(5).split(':')[0];
+    const rawRate = directive.args.map((arg) => arg.value).find((arg) => arg.startsWith('rate='))?.slice(5);
+    const match = rawRate && /^(\d+)r\/(s|m)$/.exec(rawRate);
+    if (zone && match) result.set(zone, { directive, average: Number(match[1]), period: match[2] === 'm' ? '1m' : '1s' });
+  }
+  return result;
+}
+
+function caddyServer(server: Directive, context: ConversionContext, index: number): string {
+  context.mapped.add(server);
+  const todoStart = context.todos.length;
+  const children = server.block!.children;
+  const allNames = directiveValues(children, 'server_name').filter((name) => name !== '_');
+  const names = allNames.filter((name) => !name.includes('$'));
+  if (names.length !== allNames.length) {
+    const directive = children.find((child) => child.name === 'server_name');
+    if (directive) todo(context, directive, 'environment-dependent server name not resolved');
+  }
+  markAll(children, 'server_name', context);
+  const listens = children.filter((directive) => directive.name === 'listen');
+  listens.forEach((directive) => {
+    context.mapped.add(directive);
+    const unsupported = directive.args.map((arg) => arg.value).filter((arg, argIndex) => argIndex > 0 && !['ssl', 'http2'].includes(arg));
+    if (unsupported.length > 0) todo(context, directive, `listen options not represented: ${unsupported.join(', ')}`);
+    if (!listenPort(directive.args[0]?.value)) todo(context, directive, 'listen address or variable not resolved');
+  });
+  const listen = listenInfo(listens);
+  const tls = tlsInfo(children, context);
+  const addresses = caddyAddresses(names, listen, tls.enabled);
+  const matchers: string[] = [];
+  const body: string[] = [];
+
+  emitCaddyScope(children.filter((directive) => directive.name !== 'location'), context, body, '  ', matchers, `s${index + 1}`);
+  let locationIndex = 0;
+  for (const location of children.filter((directive) => directive.name === 'location' && directive.block)) {
+    locationIndex += 1;
+    context.mapped.add(location);
+    if (location.args[0]?.value.startsWith('@')) {
+      todo(context, location, 'named locations have no direct Caddy route equivalent');
+      continue;
+    }
+    const matcher = caddyLocationMatcher(location, `s${index + 1}l${locationIndex}`, context);
+    if (matcher.definition) matchers.push(`  ${matcher.definition}`);
+    body.push(`  handle ${matcher.reference} {`);
+    emitCaddyScope(location.block!.children, context, body, '    ', matchers, `s${index + 1}l${locationIndex}`);
+    body.push('  }');
+  }
+  if (tls.cert && tls.key) {
+    body.unshift(`  tls ${quoteCaddy(tls.cert)} ${quoteCaddy(tls.key)}`);
+  } else if (tls.cert || tls.key) {
+    const directive = children.find((child) => child.name === (tls.cert ? 'ssl_certificate' : 'ssl_certificate_key'))!;
+    todo(context, directive, 'Caddy needs both certificate and key paths');
+  }
+
+  addUnmappedTodos(server, context);
+  const localTodos = context.todos.slice(todoStart);
+  if (localTodos.length > 0) {
+    body.push('', '  # TODO: review nginx directives without an exact Caddy core equivalent.');
+    body.push(...localTodos.map((line) => `  # TODO ${line}`));
+  }
+  const inside = [...matchers, ...body].filter((line, lineIndex, lines) => !(line === '' && lines[lineIndex - 1] === ''));
+  return `${addresses.join(', ')} {\n${inside.join('\n')}\n}`;
+}
+
+function emitCaddyScope(
+  directives: readonly Directive[],
+  context: ConversionContext,
+  output: string[],
+  indent: string,
+  matchers: string[],
+  id: string
+): void {
+  for (const directive of directives) {
+    switch (directive.name) {
+      case 'add_header': {
+        if (directive.args.length >= 2) {
+          context.mapped.add(directive);
+          output.push(`${indent}header ${quoteCaddy(directive.args[0].value)} ${quoteCaddy(directive.args.slice(1).filter((arg) => arg.value !== 'always').map((arg) => arg.value).join(' '))}`);
+        }
+        break;
+      }
+      case 'gzip':
+        if (directive.args[0]?.value === 'on') {
+          context.mapped.add(directive);
+          output.push(`${indent}encode gzip`);
+        }
+        break;
+      case 'client_max_body_size': {
+        const size = directive.args[0] && caddySize(directive.args[0].value);
+        if (size) {
+          context.mapped.add(directive);
+          output.push(`${indent}request_body {`, `${indent}  max_size ${size}`, `${indent}}`);
+        }
+        break;
+      }
+      case 'return':
+        emitCaddyReturn(directive, context, output, indent);
+        break;
+      case 'rewrite':
+        emitCaddyRewrite(directive, context, output, indent, matchers, id);
+        break;
+      case 'proxy_pass':
+        emitCaddyProxy(directive, directives, context, output, indent);
+        break;
+    }
+  }
+}
+
+function emitCaddyReturn(directive: Directive, context: ConversionContext, output: string[], indent: string): void {
+  const [statusToken, ...rest] = directive.args;
+  if (!statusToken) return;
+  const status = Number(statusToken.value);
+  if ([301, 302, 303, 307, 308].includes(status) && rest[0]) {
+    context.mapped.add(directive);
+    const target = caddyVariables(rest.map((arg) => arg.value).join(' '));
+    const mode = [301, 308].includes(status) ? 'permanent' : 'temporary';
+    output.push(`${indent}redir ${quoteCaddy(target)} ${mode}`);
+  } else if (Number.isInteger(status) && status >= 100 && status <= 599) {
+    context.mapped.add(directive);
+    const body = rest.length > 0 ? ` ${quoteCaddy(rest.map((arg) => arg.value).join(' '))}` : '';
+    output.push(`${indent}respond${body} ${status}`);
+  }
+}
+
+function emitCaddyRewrite(
+  directive: Directive,
+  context: ConversionContext,
+  output: string[],
+  indent: string,
+  matchers: string[],
+  id: string
+): void {
+  if (directive.args.length < 2) return;
+  const [pattern, replacement, flag] = directive.args.map((arg) => arg.value);
+  if (flag && !['last', 'break'].includes(flag)) return;
+  const name = `${id}rewrite${matchers.length + 1}`;
+  context.mapped.add(directive);
+  matchers.push(`  @${name} path_regexp ${name} ${quoteCaddy(pattern)}`);
+  output.push(`${indent}rewrite @${name} ${quoteCaddy(caddyRegexReplacement(replacement, name))}`);
+}
+
+function emitCaddyProxy(
+  directive: Directive,
+  scope: readonly Directive[],
+  context: ConversionContext,
+  output: string[],
+  indent: string
+): void {
+  const raw = directive.args[0]?.value;
+  const parsed = raw && parseProxyUrl(raw);
+  if (!parsed || parsed.host.includes('$')) return;
+  context.mapped.add(directive);
+  const backend = resolveBackend(parsed, context, 'caddy');
+  const headerLines: string[] = [];
+  for (const header of scope.filter((candidate) => candidate.name === 'proxy_set_header')) {
+    if (header.args.length < 2) continue;
+    const value = caddyHeaderValue(header.args.slice(1).map((arg) => arg.value).join(' '));
+    if (!value) continue;
+    context.mapped.add(header);
+    headerLines.push(`${indent}  header_up ${quoteCaddy(header.args[0].value)} ${quoteCaddy(value)}`);
+  }
+  if (parsed.path && parsed.path !== '/') todo(context, directive, `verify proxy_pass URI replacement (${parsed.path})`);
+  const options = [...backend.caddyOptions, ...headerLines.map((line) => line.trim())];
+  if (options.length === 0) {
+    output.push(`${indent}reverse_proxy ${backend.targets.join(' ')}`);
+  } else {
+    output.push(`${indent}reverse_proxy ${backend.targets.join(' ')} {`);
+    output.push(...options.map((line) => `${indent}  ${line}`));
+    output.push(`${indent}}`);
+  }
+}
+
+function caddyLocationMatcher(location: Directive, id: string, context: ConversionContext): { definition?: string; reference: string } {
+  const args = location.args.map((arg) => arg.value);
+  if (args[0] === '=') return { reference: quoteCaddy(args[1] ?? '/') };
+  if (args[0] === '~' || args[0] === '~*') {
+    const regex = `${args[0] === '~*' ? '(?i)' : ''}${args[1] ?? '.*'}`;
+    return { definition: `@${id} path_regexp ${id} ${quoteCaddy(regex)}`, reference: `@${id}` };
+  }
+  if (args[0]?.startsWith('@')) {
+    todo(context, location, 'named locations have no direct Caddy route equivalent');
+    return { reference: '/*' };
+  }
+  const prefix = args[0] === '^~' ? args[1] : args[0];
+  if (args[0] === '^~') todo(context, location, 'Caddy does not need nginx ^~ precedence');
+  if (!prefix || prefix === '/') return { reference: '/*' };
+  return { reference: quoteCaddy(prefix.endsWith('/') ? `${prefix}*` : `${prefix}*`) };
+}
+
+function caddyAddresses(names: string[], listen: ReturnType<typeof listenInfo>, tls: boolean): string[] {
+  const port = listen.port;
+  if (names.length === 0) return [`:${port}`];
+  if (tls || port === 443) return names.map((name) => port === 443 ? name : `https://${name}:${port}`);
+  return names.map((name) => port === 80 ? `http://${name}` : `http://${name}:${port}`);
+}
+
+function tlsInfo(children: readonly Directive[], context: ConversionContext): { enabled: boolean; cert?: string; key?: string } {
+  const cert = children.find((directive) => directive.name === 'ssl_certificate');
+  const key = children.find((directive) => directive.name === 'ssl_certificate_key');
+  if (cert) context.mapped.add(cert);
+  if (key) context.mapped.add(key);
+  const enabled = Boolean(cert || key || children.some((directive) => directive.name === 'listen' && directive.args.some((arg) => arg.value === 'ssl')));
+  return { enabled, cert: cert?.args[0]?.value, key: key?.args[0]?.value };
+}
+
+function traefikServers(servers: readonly Directive[], context: ConversionContext): string {
+  const routers: Record<string, YamlValue> = {};
+  const services: Record<string, YamlValue> = {};
+  const middlewares: Record<string, YamlValue> = {};
+  const certificates: YamlValue[] = [];
+  servers.forEach((server, serverIndex) => {
+    context.mapped.add(server);
+    const children = server.block!.children;
+    const allNames = directiveValues(children, 'server_name').filter((name) => name !== '_');
+    const names = allNames.filter((name) => !name.includes('$'));
+    if (names.length !== allNames.length) {
+      const directive = children.find((child) => child.name === 'server_name');
+      if (directive) todo(context, directive, 'environment-dependent server name not resolved');
+    }
+    markAll(children, 'server_name', context);
+    const listens = children.filter((directive) => directive.name === 'listen');
+    listens.forEach((directive) => {
+      context.mapped.add(directive);
+      const unsupported = directive.args.map((arg) => arg.value).filter((arg, argIndex) => argIndex > 0 && !['ssl', 'http2'].includes(arg));
+      if (unsupported.length > 0) todo(context, directive, `listen options not represented: ${unsupported.join(', ')}`);
+      if (!listenPort(directive.args[0]?.value)) todo(context, directive, 'listen address or variable not resolved');
+    });
+    const listen = listenInfo(listens);
+    const tls = tlsInfo(children, context);
+    if (tls.cert && tls.key) certificates.push({ certFile: tls.cert, keyFile: tls.key });
+    else if (tls.cert || tls.key) {
+      const directive = children.find((child) => child.name === (tls.cert ? 'ssl_certificate' : 'ssl_certificate_key'))!;
+      todo(context, directive, 'Traefik needs both certificate and key paths');
+    }
+    const serverBase = `nginx-${serverIndex + 1}`;
+    const locations = children.filter((directive) => {
+      if (directive.name !== 'location' || !directive.block) return false;
+      if (!directive.args[0]?.value.startsWith('@')) return true;
+      context.mapped.add(directive);
+      todo(context, directive, 'named locations have no direct Traefik router equivalent');
+      return false;
+    });
+    const scopes = locations.length > 0 ? locations : [server];
+    scopes.forEach((scope, routeIndex) => {
+      if (scope !== server) context.mapped.add(scope);
+      const routeName = `${serverBase}-${routeIndex + 1}`;
+      const scopeChildren = scope.block!.children;
+      const location = scope === server ? undefined : traefikLocation(scope, context);
+      const ruleParts = [...traefikHostRules(names, context, children), ...(location ? [location.rule] : [])].filter(Boolean);
+      const middleware = traefikMiddleware([...children.filter((child) => child.name !== 'location'), ...scopeChildren], context);
+      if (Object.keys(middleware).length > 0) middlewares[routeName] = middleware;
+      const proxy = scopeChildren.find((directive) => directive.name === 'proxy_pass') ?? (scope === server ? children.find((directive) => directive.name === 'proxy_pass') : undefined);
+      let serviceName: string = 'noop@internal';
+      if (proxy?.args[0]) {
+        const parsed = parseProxyUrl(proxy.args[0].value);
+        if (parsed && !parsed.host.includes('$')) {
+          context.mapped.add(proxy);
+          serviceName = routeName;
+          const backend = resolveBackend(parsed, context, 'traefik');
+          const loadBalancer: Record<string, YamlValue> = { servers: backend.targets.map((url) => ({ url })) };
+          if (backend.health?.path) {
+            loadBalancer.healthCheck = {
+              path: backend.health.path,
+              ...(backend.health.interval ? { interval: backend.health.interval } : {}),
+              ...(backend.health.timeout ? { timeout: backend.health.timeout } : {}),
+            };
+          }
+          services[serviceName] = { loadBalancer };
+          if (parsed.path && parsed.path !== '/') todo(context, proxy, `verify proxy_pass URI replacement (${parsed.path})`);
+        }
+      }
+      const router: Record<string, YamlValue> = {
+        rule: ruleParts.length > 0 ? ruleParts.join(' && ') : 'PathPrefix(`/`)',
+        entryPoints: [listen.entryPoint],
+        service: serviceName,
+      };
+      if (Object.keys(middleware).length > 0) router.middlewares = [routeName];
+      if (tls.enabled) router.tls = {};
+      if (location) router.priority = location.priority;
+      routers[routeName] = router;
+    });
+    addUnmappedTodos(server, context);
+  });
+  const root: Record<string, YamlValue> = { http: { routers } };
+  const http = root.http as Record<string, YamlValue>;
+  if (Object.keys(services).length > 0) http.services = services;
+  if (Object.keys(middlewares).length > 0) http.middlewares = middlewares;
+  if (certificates.length > 0) root.tls = { certificates };
+  const todoLines = context.todos.length === 0
+    ? ''
+    : `\n# TODO: review nginx directives without an exact Traefik dynamic-config equivalent.\n${context.todos.map((line) => `# TODO ${line}`).join('\n')}\n`;
+  return `${toYaml(root)}${todoLines}`;
+}
+
+function traefikHostRules(names: string[], context: ConversionContext, directives: readonly Directive[]): string[] {
+  const exact = names.filter((name) => !name.startsWith('~') && !name.includes('*'));
+  const wildcard = names.filter((name) => name.startsWith('*.'));
+  const unsupported = names.filter((name) => !exact.includes(name) && !wildcard.includes(name));
+  if (unsupported.length > 0) {
+    const directive = directives.find((child) => child.name === 'server_name');
+    if (directive) todo(context, directive, `server_name patterns need manual HostRegexp conversion: ${unsupported.join(', ')}`);
+  }
+  const rules = exact.map((name) => `Host(\`${name}\`)`);
+  rules.push(...wildcard.map((name) => `HostRegexp(\`^[a-z0-9-]+\\.${escapeRegex(name.slice(2))}$\`)`));
+  return rules.length > 0 ? [`(${rules.join(' || ')})`] : [];
+}
+
+function traefikLocation(location: Directive, context: ConversionContext): { rule: string; priority: number } {
+  const args = location.args.map((arg) => arg.value);
+  if (args[0] === '=') return { rule: `Path(\`${args[1] ?? '/'}\`)`, priority: 30_000 + (args[1]?.length ?? 1) };
+  if (args[0] === '~' || args[0] === '~*') {
+    return { rule: `PathRegexp(\`${args[0] === '~*' ? '(?i)' : ''}${args[1] ?? '.*'}\`)`, priority: Math.max(1, 20_000 - location.range.start.line) };
+  }
+  if (args[0]?.startsWith('@')) {
+    todo(context, location, 'named locations have no direct Traefik router equivalent');
+    return { rule: 'PathPrefix(`/`)', priority: 1 };
+  }
+  const prefix = args[0] === '^~' ? args[1] : args[0];
+  if (args[0] === '^~') todo(context, location, 'Traefik priority replaces nginx ^~ precedence; verify route priority');
+  return { rule: `PathPrefix(\`${prefix ?? '/'}\`)`, priority: (args[0] === '^~' ? 25_000 : 10_000) + (prefix?.length ?? 1) };
+}
+
+function traefikMiddleware(directives: readonly Directive[], context: ConversionContext): Record<string, YamlValue> {
+  const middleware: Record<string, YamlValue> = {};
+  const responseHeaders: Record<string, YamlValue> = {};
+  const requestHeaders: Record<string, YamlValue> = {};
+  for (const directive of directives) {
+    if (directive.name === 'add_header' && directive.args.length >= 2 && !directive.args.slice(1).some((arg) => arg.value.includes('$'))) {
+      context.mapped.add(directive);
+      responseHeaders[directive.args[0].value] = directive.args.slice(1).filter((arg) => arg.value !== 'always').map((arg) => arg.value).join(' ');
+    }
+    if (directive.name === 'proxy_set_header' && directive.args.length >= 2 && !directive.args.slice(1).some((arg) => arg.value.includes('$'))) {
+      context.mapped.add(directive);
+      requestHeaders[directive.args[0].value] = directive.args.slice(1).map((arg) => arg.value).join(' ');
+    }
+    if (directive.name === 'gzip' && directive.args[0]?.value === 'on') {
+      context.mapped.add(directive);
+      middleware.compress = {};
+    }
+    if (directive.name === 'client_max_body_size' && directive.args[0]) {
+      const bytes = sizeBytes(directive.args[0].value);
+      if (bytes !== undefined) {
+        context.mapped.add(directive);
+        middleware.buffering = { maxRequestBodyBytes: bytes };
+      }
+    }
+    if (directive.name === 'auth_basic_user_file' && directive.args[0]) {
+      context.mapped.add(directive);
+      middleware.basicAuth = { usersFile: directive.args[0].value };
+      const realm = directives.find((candidate) => candidate.name === 'auth_basic' && candidate.args[0]?.value !== 'off');
+      if (realm?.args[0]) {
+        context.mapped.add(realm);
+        (middleware.basicAuth as Record<string, YamlValue>).realm = realm.args[0].value;
+      }
+    }
+    if (directive.name === 'limit_req') {
+      const zoneName = directive.args.map((arg) => arg.value).find((arg) => arg.startsWith('zone='))?.slice(5);
+      const zone = zoneName && context.rateZones.get(zoneName);
+      if (zone) {
+        context.mapped.add(directive);
+        context.mapped.add(zone.directive);
+        const burst = directive.args.map((arg) => arg.value).find((arg) => arg.startsWith('burst='))?.slice(6);
+        middleware.rateLimit = { average: zone.average, period: zone.period, ...(burst ? { burst: Number(burst) } : {}) };
+        if (directive.args.some((argument) => argument.value === 'nodelay')) todo(context, directive, 'Traefik rateLimit has no nodelay switch');
+      }
+    }
+    if (directive.name === 'return') emitTraefikReturn(directive, context, middleware);
+    if (directive.name === 'rewrite' && directive.args.length >= 2) {
+      const [regex, replacement, flag] = directive.args.map((arg) => arg.value);
+      if (!flag || ['last', 'break'].includes(flag)) {
+        context.mapped.add(directive);
+        middleware.replacePathRegex = { regex, replacement: replacement.replace(/\$(\d+)/g, '$${$1}') };
+      }
+    }
+  }
+  if (Object.keys(responseHeaders).length > 0 || Object.keys(requestHeaders).length > 0) {
+    middleware.headers = {
+      ...(Object.keys(responseHeaders).length > 0 ? { customResponseHeaders: responseHeaders } : {}),
+      ...(Object.keys(requestHeaders).length > 0 ? { customRequestHeaders: requestHeaders } : {}),
+    };
+  }
+  return middleware;
+}
+
+function emitTraefikReturn(directive: Directive, context: ConversionContext, middleware: Record<string, YamlValue>): void {
+  const [status, target] = directive.args.map((arg) => arg.value);
+  if (!['301', '302', '303', '307', '308'].includes(status) || !target) return;
+  if (/^https:\/\/\$host\$request_uri$/.test(target)) {
+    context.mapped.add(directive);
+    middleware.redirectScheme = { scheme: 'https', permanent: ['301', '308'].includes(status) };
+  } else if (!target.includes('$')) {
+    context.mapped.add(directive);
+    middleware.redirectRegex = { regex: '^https?://.*', replacement: target, permanent: ['301', '308'].includes(status) };
+  }
+}
+
+function resolveBackend(parsed: ReturnType<typeof parseProxyUrl> & {}, context: ConversionContext, target: 'caddy' | 'traefik'): Backend {
+  const upstream = context.upstreams.get(parsed.host);
+  if (!upstream?.block) {
+    const rendered = target === 'caddy' && parsed.scheme === 'http' ? parsed.host : `${parsed.scheme}://${parsed.host}`;
+    return { targets: [rendered], caddyOptions: [] };
+  }
+  context.mapped.add(upstream);
+  const targets: string[] = [];
+  const caddyOptions: string[] = [];
+  let health: Backend['health'];
+  let failDuration: string | undefined;
+  let maxFails: string | undefined;
+  for (const directive of upstream.block.children) {
+    if (directive.name === 'server' && directive.args[0]) {
+      const options = directive.args.slice(1).map((arg) => arg.value);
+      if (directive.args[0].value.includes('$')) {
+        todo(context, directive, 'environment-dependent upstream server not resolved');
+        continue;
+      }
+      if (options.includes('down')) {
+        todo(context, directive, 'disabled upstream server omitted');
+        continue;
+      }
+      if (options.includes('backup')) {
+        todo(context, directive, 'backup upstream server omitted because the target would send it normal traffic');
+        continue;
+      }
+      context.mapped.add(directive);
+      const address = directive.args[0].value;
+      targets.push(target === 'caddy' && parsed.scheme === 'http' ? address : `${parsed.scheme}://${address}`);
+      const fail = options.find((option) => option.startsWith('fail_timeout='))?.slice(13);
+      const failures = options.find((option) => option.startsWith('max_fails='))?.slice(10);
+      failDuration ??= fail;
+      maxFails ??= failures;
+      const unsupported = options.filter((option) => target === 'traefik' || option.startsWith('weight=') || (!option.startsWith('fail_timeout=') && !option.startsWith('max_fails=')));
+      if (unsupported.length > 0) todo(context, directive, `upstream server options need review: ${unsupported.join(', ')}`);
+    } else if (directive.name === 'least_conn' && target === 'caddy') {
+      context.mapped.add(directive);
+      caddyOptions.push('lb_policy least_conn');
+    } else if (directive.name === 'ip_hash' && target === 'caddy') {
+      context.mapped.add(directive);
+      caddyOptions.push('lb_policy ip_hash');
+    } else if (directive.name === 'health_check') {
+      const parameters: Record<string, string> = {};
+      for (const argument of directive.args) {
+        const separator = argument.value.indexOf('=');
+        if (separator > 0) parameters[argument.value.slice(0, separator)] = argument.value.slice(separator + 1);
+      }
+      if (parameters.uri || parameters.interval || parameters.timeout) {
+        context.mapped.add(directive);
+        health = { path: parameters.uri, interval: parameters.interval, timeout: parameters.timeout };
+        if (target === 'caddy') {
+          if (parameters.uri) caddyOptions.push(`health_uri ${quoteCaddy(parameters.uri)}`);
+          if (parameters.interval) caddyOptions.push(`health_interval ${parameters.interval}`);
+          if (parameters.timeout) caddyOptions.push(`health_timeout ${parameters.timeout}`);
+        }
+      }
+    }
+  }
+  if (target === 'caddy') {
+    if (failDuration) caddyOptions.push(`fail_duration ${failDuration}`);
+    if (maxFails) caddyOptions.push(`max_fails ${maxFails}`);
+  }
+  if (targets.length === 0) targets.push(target === 'caddy' ? parsed.host : `${parsed.scheme}://${parsed.host}`);
+  for (const directive of upstream.block.children) {
+    if (!context.mapped.has(directive)) todo(context, directive, 'upstream directive not mapped');
+  }
+  return { targets, caddyOptions, health };
+}
+
+function addUnmappedTodos(server: Directive, context: ConversionContext): void {
+  for (const directive of walkDirectives(server.block!.children)) {
+    if (!context.mapped.has(directive)) todo(context, directive, 'not mapped');
+  }
+}
+
+function todo(context: ConversionContext, directive: Directive, reason: string): void {
+  const original = sourceLine(context.text, directive);
+  const rendered = `${reason}: ${original}`;
+  if (!context.todos.includes(rendered)) context.todos.push(rendered);
+}
+
+function sourceLine(text: string, directive: Directive): string {
+  return text.split(/\r?\n/)[directive.range.start.line]?.trim() ?? `${directive.name} ${directive.args.map((arg) => arg.text).join(' ')}`.trim();
+}
+
+function markAll(directives: readonly Directive[], name: string, context: ConversionContext): void {
+  directives.filter((directive) => directive.name === name).forEach((directive) => context.mapped.add(directive));
+}
+
+function directiveValues(directives: readonly Directive[], name: string): string[] {
+  return directives.filter((directive) => directive.name === name).flatMap((directive) => directive.args.map((arg) => arg.value));
+}
+
+function listenInfo(listens: readonly Directive[]): { port: number; entryPoint: string } {
+  const tls = listens.some((listen) => listen.args.some((argument) => argument.value === 'ssl'));
+  const preferred = tls ? listens.filter((listen) => listen.args.some((argument) => argument.value === 'ssl')) : listens;
+  const port = [...preferred, ...listens].map((listen) => listenPort(listen.args[0]?.value)).find((candidate) => candidate !== undefined) ?? (tls ? 443 : 80);
+  return { port, entryPoint: port === 80 ? 'web' : port === 443 ? 'websecure' : `nginx-${port}` };
+}
+
+function listenPort(value: string | undefined): number | undefined {
+  if (!value) return undefined;
+  if (value === 'http') return 80;
+  if (value === 'https') return 443;
+  const match = /(?::|^)(\d+)$/.exec(value);
+  return match ? Number(match[1]) : undefined;
+}
+
+function parseProxyUrl(value: string): { scheme: string; host: string; path?: string } | undefined {
+  const separator = value.indexOf('://');
+  if (separator < 1) return undefined;
+  const scheme = value.slice(0, separator);
+  if (!/^[a-z][a-z0-9+.-]*$/i.test(scheme)) return undefined;
+  const remainder = value.slice(separator + 3);
+  const slash = remainder.indexOf('/');
+  const host = slash < 0 ? remainder : remainder.slice(0, slash);
+  if (!host) return undefined;
+  return { scheme, host, ...(slash < 0 ? {} : { path: remainder.slice(slash) }) };
+}
+
+function caddyHeaderValue(value: string): string | undefined {
+  const replacements: Record<string, string> = {
+    '$host': '{host}',
+    '$remote_addr': '{remote_host}',
+    '$scheme': '{scheme}',
+    '$request_uri': '{uri}',
+    '$http_upgrade': '{http.request.header.Upgrade}',
+    '$proxy_add_x_forwarded_for': '{http.request.header.X-Forwarded-For}',
+  };
+  if (replacements[value]) return replacements[value];
+  if (!value.includes('$')) return value;
+  return undefined;
+}
+
+function caddyVariables(value: string): string {
+  return value
+    .replaceAll('$host', '{host}')
+    .replaceAll('$request_uri', '{uri}')
+    .replaceAll('$scheme', '{scheme}')
+    .replaceAll('$remote_addr', '{remote_host}');
+}
+
+function caddyRegexReplacement(value: string, matcher: string): string {
+  return caddyVariables(value).replace(/\$(\d+)/g, `{re.${matcher}.$1}`);
+}
+
+function quoteCaddy(value: string): string {
+  return /^[A-Za-z0-9_./:@*{}?=,+-]+$/.test(value) ? value : JSON.stringify(value);
+}
+
+function caddySize(value: string): string | undefined {
+  const match = /^(\d+)([kmg])?$/i.exec(value);
+  if (!match) return undefined;
+  return `${match[1]}${match[2] ? `${match[2].toUpperCase()}B` : ''}`;
+}
+
+function sizeBytes(value: string): number | undefined {
+  const match = /^(\d+)([kmg])?$/i.exec(value);
+  if (!match) return undefined;
+  const multiplier = match[2] ? ({ k: 1024, m: 1024 ** 2, g: 1024 ** 3 } as const)[match[2].toLowerCase() as 'k' | 'm' | 'g'] : 1;
+  return Number(match[1]) * multiplier;
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function toYaml(value: YamlValue): string {
+  const lines: string[] = [];
+  writeYaml(value, lines, 0);
+  return `${lines.join('\n')}\n`;
+}
+
+function writeYaml(value: YamlValue, output: string[], depth: number): void {
+  const indent = '  '.repeat(depth);
+  if (Array.isArray(value)) {
+    if (value.length === 0) output.push(`${indent}[]`);
+    for (const item of value) {
+      if (isScalar(item)) output.push(`${indent}- ${yamlScalar(item)}`);
+      else {
+        output.push(`${indent}-`);
+        writeYaml(item, output, depth + 1);
+      }
+    }
+    return;
+  }
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value);
+    if (entries.length === 0) {
+      output.push(`${indent}{}`);
+      return;
+    }
+    for (const [key, child] of entries) {
+      if (isScalar(child)) output.push(`${indent}${yamlKey(key)}: ${yamlScalar(child)}`);
+      else if ((Array.isArray(child) || typeof child === 'object') && Object.keys(child).length === 0) output.push(`${indent}${yamlKey(key)}: ${Array.isArray(child) ? '[]' : '{}'}`);
+      else {
+        output.push(`${indent}${yamlKey(key)}:`);
+        writeYaml(child, output, depth + 1);
+      }
+    }
+  }
+}
+
+function isScalar(value: YamlValue): value is string | number | boolean | null {
+  return value === null || ['string', 'number', 'boolean'].includes(typeof value);
+}
+
+function yamlScalar(value: string | number | boolean | null): string {
+  return typeof value === 'string' ? JSON.stringify(value) : String(value);
+}
+
+function yamlKey(value: string): string {
+  return /^[A-Za-z_][A-Za-z0-9_-]*$/.test(value) ? value : JSON.stringify(value);
+}

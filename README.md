@@ -130,6 +130,21 @@ From the light bulb or *Refactor…*:
 - **Extract to include**: move the selected directives to `snippets/<block>-<line>.conf` under the nginx prefix and replace them with `include`.
 - **Inline include**: replace `include file;` (one file, not a mask) with its content.
 
+### Convert a server block to Caddy or Traefik
+
+Run **NGINX: Convert server block to Caddyfile** or **NGINX: Convert server block to Traefik dynamic config (YAML)** from the Command Palette or the editor context menu. The command converts the `server {}` under the cursor; when the cursor is outside a server, it converts every server in the current file. The result is an unsaved document opened beside the nginx source, so the original is never overwritten.
+
+The converter uses this extension's fault-tolerant nginx parser and the directive models maintained by [Caddy Config](https://github.com/JuanTorchia/gmm-caddy-vscode) and [Traefik Config](https://github.com/JuanTorchia/gmm-traefik-vscode). It maps:
+
+- `listen`, `server_name`, certificate/key paths and locations with prefix, exact or regular-expression matches;
+- `proxy_pass` and same-file `upstream` blocks, including multiple servers, Caddy load-balancing policies and active health-check fields that have an equivalent;
+- response/request headers, HTTP redirects and status responses, and simple `rewrite … last|break` rules;
+- gzip, request-body limits, Traefik basic-auth user files and Traefik request-rate limits.
+
+This is a migration starting point, not a claim that the proxy models are identical. Traefik dynamic YAML refers to generated `web`, `websecure` or `nginx-<port>` entry points; define their addresses in Traefik's static configuration. Caddy core has no equivalent for nginx rate zones or an `auth_basic_user_file`, and Traefik cannot express arbitrary nginx `return` responses. Includes are not expanded, variables and `map` results are not evaluated, upstreams in other files are not discovered, passive health and backup-server semantics differ, and static-file/FastCGI/gRPC/cache/access-control features are outside this subset.
+
+Every directive the selected server or a referenced same-file upstream cannot map is emitted as a `TODO` comment with the original source line. Review those comments before deployment. `npm run converter:validate` regenerates the real-config corpus, runs every Caddyfile through Caddy 2.11.9 `caddy adapt` (using a local binary or the pinned Docker image), and checks every Traefik YAML document with the Traefik 3.8 dynamic-config catalog and reference rules.
+
 ### Context-aware completion
 
 ![Completion](docs/images/completion.png)
@@ -234,6 +249,7 @@ npm test                  # unit + integration (integration needs a display, e.g
 npm run catalog:generate  # refresh the directive catalog from nginx.org
 npm run tls:generate      # refresh the Mozilla TLS profiles (pinned guideline)
 npm run ingress:generate  # refresh the final ingress-nginx catalog and mapping
+npm run converter:validate # convert the real-config corpus and validate both targets
 ```
 
 See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/ingress-nginx-migration.md](docs/ingress-nginx-migration.md), [docs/tls-lint.md](docs/tls-lint.md), [docs/security-lint.md](docs/security-lint.md) and [docs/certificates.md](docs/certificates.md).

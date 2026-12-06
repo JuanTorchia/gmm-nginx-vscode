@@ -4,6 +4,16 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- **NGINX: Convert server block to Caddyfile** and **NGINX: Convert server block to Traefik dynamic config (YAML)** commands. They convert the server under the cursor (or every server in the file), open the result beside the source and preserve unsupported directives as `TODO` comments with their original lines.
+- Documented conversion subset for listeners, host/TLS settings, location matchers, reverse proxies and same-file upstreams, headers, redirects/responses, simple rewrites, gzip, body limits, basic auth and rate limits where the target has an equivalent.
+- Corpus validation against Caddy 2.11.9 `caddy adapt` and the Traefik 3.8 dynamic-config catalog/reference rules.
+
+### Security
+
+- Use `yaml` 2.9.1 for bounded Traefik output validation; versions affected by GHSA-48c2-rrv3-qjmp are not used.
+
 ## [0.6.0] - 2026-12-06
 
 ### Added
