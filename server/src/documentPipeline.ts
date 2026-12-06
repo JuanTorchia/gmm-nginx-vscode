@@ -5,6 +5,7 @@ import { MAX_VALIDATION_LINE_COUNT, shouldSkipValidationForLineCount } from './d
 import { DocumentState } from './documentState';
 import { scanIngressYaml } from './ingress/scanner';
 import { validateIngressYaml } from './ingress/providers';
+import { isGatewayYaml, scanGatewayDocument, validateGatewayDocument } from './gateway';
 import { createPathResolver } from './navigation/pathResolver';
 import { parseNginx } from './parser/parser';
 import { ServerSettings } from './settings';
@@ -35,9 +36,16 @@ export class DocumentPipeline {
     if (this.handleOversizedDocument(doc)) return;
     if (isYamlLanguage(doc.languageId)) {
       this.documentState.astCache.delete(doc.uri);
-      this.documentState.ingressCache.set(doc.uri, scanIngressYaml(doc.getText(), doc.uri));
+      if (isGatewayYaml(doc.getText())) {
+        this.documentState.ingressCache.delete(doc.uri);
+        this.documentState.gatewayCache.set(doc.uri, scanGatewayDocument(doc));
+      } else {
+        this.documentState.gatewayCache.delete(doc.uri);
+        this.documentState.ingressCache.set(doc.uri, scanIngressYaml(doc.getText(), doc.uri));
+      }
     } else {
       this.documentState.ingressCache.delete(doc.uri);
+      this.documentState.gatewayCache.delete(doc.uri);
       this.documentState.astCache.set(doc.uri, parseNginx(doc.getText(), doc.uri));
     }
     this.scheduleValidation(doc);
@@ -55,6 +63,11 @@ export class DocumentPipeline {
 
   private validateDocument(doc: TextDocument): void {
     const { settings, workspaceRoots } = this.getContext();
+    const gateway = this.documentState.gatewayCache.get(doc.uri);
+    if (gateway) {
+      void this.connection.sendDiagnostics({ uri: doc.uri, diagnostics: settings.validationEnabled ? validateGatewayDocument(gateway, this.documentState.gatewayCache.values()) : [] });
+      return;
+    }
     const ingress = this.documentState.ingressCache.get(doc.uri);
     if (ingress) {
       void this.connection.sendDiagnostics({ uri: doc.uri, diagnostics: settings.validationEnabled ? validateIngressYaml(ingress) : [] });
@@ -77,6 +90,7 @@ export class DocumentPipeline {
     }
     this.documentState.astCache.delete(doc.uri);
     this.documentState.ingressCache.delete(doc.uri);
+    this.documentState.gatewayCache.delete(doc.uri);
     this.documentState.clearPendingValidation(doc.uri);
     this.clearDiagnostics(doc.uri);
     if (oversizedDocuments.markSkipped(doc.uri)) {

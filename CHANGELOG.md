@@ -4,6 +4,20 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
+### Added
+
+- Gateway API v1/v1beta1 detection in YAML and Helm for `GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `TLSRoute`, `ReferenceGrant` and `BackendTLSPolicy`.
+- Schema-aware completion and hover generated reproducibly from the official Gateway API v1.7.0 CRDs.
+- Workspace diagnostics for missing Gateways/listeners, hostname intersection, Service/port references, cross-namespace `ReferenceGrant`s, invalid filters, terminating TLS listeners without certificates and duplicate route matches.
+- Generated `HTTPRoute` drafts and semantic validation in the ingress-nginx migration report.
+- Regression check covering the official Gateway API example manifests without semantic false positives.
+
+### Security
+
+- Workspace indexing remains bounded to 4,000 YAML files of at most 2 MiB and skips dependency, VCS and build directories without following symlinks.
+
 ## [0.5.0] - 2026-12-05
 
 ### Added
@@ -71,7 +85,8 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.2.0...v0.3.0

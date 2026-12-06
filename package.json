@@ -1,8 +1,8 @@
 {
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
-  "description": "nginx configuration support with real linting, plus ingress-nginx annotation lint and migration reports for Kubernetes YAML.",
-  "version": "0.5.0",
+  "description": "nginx linting plus ingress-nginx migration and Kubernetes Gateway API intelligence for YAML and Helm.",
+  "version": "0.6.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -326,7 +326,10 @@
     "variables:generate": "node scripts/generate-variables.cjs",
     "variables:check": "node scripts/generate-variables.cjs --check",
     "ingress:generate": "node scripts/generate-ingress-annotations.cjs",
-    "ingress:check": "node scripts/generate-ingress-annotations.cjs --check"
+    "ingress:check": "node scripts/generate-ingress-annotations.cjs --check",
+    "gateway:generate": "node scripts/generate-gateway-api-catalog.cjs",
+    "gateway:check": "node scripts/generate-gateway-api-catalog.cjs --check",
+    "gateway:examples": "npm run compile && node scripts/check-gateway-api-examples.cjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -360,5 +363,8 @@
     "minimatch": "11.0.10",
     "glob": "$glob",
     "qs": "6.17.1"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
   }
 }

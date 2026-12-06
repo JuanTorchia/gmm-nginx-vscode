@@ -91,6 +91,9 @@ describe('ingress-nginx YAML support', () => {
     expect(report).toContain('Ingress resources: **1**');
     expect(report).toContain('configuration-snippet');
     expect(report).toContain('ingress2gateway print --input-file');
+    expect(report).toContain('Generated HTTPRoute drafts');
+    expect(report).toContain('kind: HTTPRoute');
+    expect(report).toContain('Gateway API semantic validation');
     expect(report).toContain('Post idea for juanchi.dev');
   });
 });

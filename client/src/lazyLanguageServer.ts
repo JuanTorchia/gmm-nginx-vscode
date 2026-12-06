@@ -70,5 +70,7 @@ function isRelevant(doc: DocumentLike): boolean {
   if (doc.languageId !== 'yaml' && doc.languageId !== 'helm') return false;
   const text = doc.getText?.() ?? '';
   return text.includes('nginx.ingress.kubernetes.io/')
+    || (/apiVersion\s*:\s*["']?gateway\.networking\.k8s\.io\/(?:v1|v1beta1)\b/i.test(text)
+      && /kind\s*:\s*["']?(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)\b/i.test(text))
     || (/^\s*kind:\s*Ingress\s*$/m.test(text) && /(?:ingressClassName|kubernetes\.io\/ingress\.class)\s*:\s*["']?nginx\b/im.test(text));
 }

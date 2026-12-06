@@ -96,6 +96,30 @@ suite('nginx extension', () => {
     assert.ok(completions.items.some((item) => item.label === 'nginx.ingress.kubernetes.io/allowlist-source-range'));
   });
 
+  test('validates and completes Gateway API YAML', async () => {
+    const broken = await vscode.workspace.openTextDocument({
+      language: 'yaml',
+      content: 'apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: edge\nspec:\n  gatewayClassName: example\n  listeners:\n    - name: https\n      protocol: HTTPS\n      port: 443\n',
+    });
+    await vscode.window.showTextDocument(broken);
+    const diagnostics = await waitFor(
+      () => vscode.languages.getDiagnostics(broken.uri),
+      (items) => items.some((item) => String(item.code) === 'gateway-tls-certificate-required')
+    );
+    assert.ok(diagnostics.some((item) => String(item.code) === 'gateway-tls-certificate-required'));
+
+    const partial = await vscode.workspace.openTextDocument({
+      language: 'yaml',
+      content: 'apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: route\nspec:\n  ',
+    });
+    await vscode.window.showTextDocument(partial);
+    const completions = await waitFor(
+      () => vscode.commands.executeCommand<vscode.CompletionList>('vscode.executeCompletionItemProvider', partial.uri, new vscode.Position(5, 2)),
+      (list) => list.items.some((item) => item.label === 'rules')
+    );
+    assert.ok(completions.items.some((item) => item.label === 'parentRefs'));
+  });
+
   test('lints TLS settings and fixes the protocols', async () => {
     const doc = await vscode.workspace.openTextDocument({
       language: 'nginx',

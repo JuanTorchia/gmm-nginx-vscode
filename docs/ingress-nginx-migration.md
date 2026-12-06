@@ -4,7 +4,7 @@ Catalog source: [official ingress-nginx controller-v1.15.1 annotation documentat
 
 ingress-nginx was retired in March 2026. Existing installations continue to run, but the project no longer publishes bug fixes or security updates. This mapping is a migration inventory, not a promise of behavioral equivalence.
 
-Use **NGINX: ingress-nginx Migration Report** to scan the workspace. Gateway API mappings marked “approximate, verify” reflect semantic gaps or implementation-dependent support; run Ingress2Gateway as a starting point and review its warnings.
+Use **NGINX: ingress-nginx Migration Report** to scan the workspace. It now emits `HTTPRoute` drafts for parseable Ingress rules and validates their workspace Service references with the same Gateway API analyzer. Gateway API mappings marked “approximate, verify” reflect semantic gaps or implementation-dependent support; run Ingress2Gateway as a starting point and review its warnings.
 
 The four arbitrary-snippet annotations (`configuration-snippet`, `server-snippet`, `auth-snippet`, and `stream-snippet`) deliberately have no portable equivalent. Re-express their intent with typed APIs and test it.
 
