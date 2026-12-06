@@ -2,8 +2,10 @@ import { Position } from 'vscode-languageserver-types';
 import { Directive, NginxDocument } from '../parser/ast';
 import { directiveAt, walkDirectives } from '../parser/parser';
 
-export const CONVERT_TO_CADDY = 'nginx.convertToCaddy';
-export const CONVERT_TO_TRAEFIK = 'nginx.convertToTraefik';
+// These LSP command IDs intentionally differ from the VS Code UI command IDs.
+// vscode-languageclient registers advertised execute commands automatically.
+export const CONVERT_TO_CADDY = 'nginx.convertServerToCaddy';
+export const CONVERT_TO_TRAEFIK = 'nginx.convertServerToTraefik';
 
 export interface ConversionRequest {
   readonly uri: string;

@@ -11,6 +11,9 @@ interface ConversionResult {
   readonly title: string;
 }
 
+const LSP_CONVERT_TO_CADDY = 'nginx.convertServerToCaddy';
+const LSP_CONVERT_TO_TRAEFIK = 'nginx.convertServerToTraefik';
+
 let client: LanguageClient | undefined;
 
 export function activate(context: ExtensionContext): void {
@@ -39,14 +42,14 @@ export function activate(context: ExtensionContext): void {
       const document = await workspace.openTextDocument({ language: 'markdown', content: report });
       await window.showTextDocument(document, { preview: false });
     }),
-    commands.registerCommand('nginx.convertToCaddy', () => executeConversion('nginx.convertToCaddy', server, lsClient)),
-    commands.registerCommand('nginx.convertToTraefik', () => executeConversion('nginx.convertToTraefik', server, lsClient))
+    commands.registerCommand('nginx.convertToCaddy', () => executeConversion(LSP_CONVERT_TO_CADDY, server, lsClient)),
+    commands.registerCommand('nginx.convertToTraefik', () => executeConversion(LSP_CONVERT_TO_TRAEFIK, server, lsClient))
   );
   startWhenNginxAppears(context, () => void server.start());
 }
 
 async function executeConversion(
-  command: 'nginx.convertToCaddy' | 'nginx.convertToTraefik',
+  command: typeof LSP_CONVERT_TO_CADDY | typeof LSP_CONVERT_TO_TRAEFIK,
   server: { start(): Promise<boolean> },
   lsClient: LanguageClient
 ): Promise<void> {
