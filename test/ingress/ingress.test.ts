@@ -20,7 +20,13 @@ describe('ingress-nginx YAML support', () => {
     const catalog = getIngressCatalog();
     expect(catalog.version).toBe('controller-v1.15.1');
     expect(catalog.annotations).toHaveLength(131);
-    expect(catalog.annotations.every((entry) => entry.migration.gatewayApi && entry.migration.traefik && entry.migration.f5)).toBe(true);
+    expect(catalog.annotations.every((entry) => entry.migration.gatewayApi && entry.migration.traefik && entry.migration.f5 && entry.migration.haproxy)).toBe(true);
+    expect(catalog.haproxyMigrationSource).toContain('nginx-20260512.csv');
+    expect(catalog.haproxyMigrationSourceSha256).toHaveLength(64);
+    expect(catalog.annotations.find((entry) => entry.name.endsWith('/proxy-body-size'))?.migration.haproxy.portability).toBe('none');
+    expect(catalog.annotations.find((entry) => entry.name.endsWith('/auth-type'))?.migration.haproxy.portability).toBe('none');
+    expect(catalog.annotations.find((entry) => entry.name.endsWith('/default-backend'))?.migration.haproxy.portability).toBe('none');
+    expect(catalog.annotations.find((entry) => entry.name.endsWith('/rewrite-target'))?.migration.haproxy.equivalent).toContain('haproxy.org/path-rewrite');
   });
 
   it('detects the official multi-document example and ignores a non-Ingress resource', () => {

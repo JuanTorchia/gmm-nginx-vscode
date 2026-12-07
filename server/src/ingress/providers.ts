@@ -104,6 +104,7 @@ export function provideIngressHover(document: IngressYamlDocument, position: Pos
         `- Gateway API (${migration.gatewayApi.portability}): ${migration.gatewayApi.equivalent}`,
         `- Traefik (${migration.traefik.portability}): ${migration.traefik.equivalent}`,
         `- F5 NGINX Ingress (${migration.f5.portability}): ${migration.f5.equivalent}`,
+        `- HAProxy Kubernetes Ingress (${migration.haproxy.portability}): ${migration.haproxy.equivalent}`,
       ].join('\n'),
     },
   };

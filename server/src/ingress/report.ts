@@ -72,13 +72,13 @@ export function createIngressMigrationReport(workspaceRoots: readonly string[], 
     '',
     '## Annotation inventory',
     '',
-    '| Annotation | Uses | Gateway API | Traefik | F5 NGINX Ingress |',
-    '|---|---:|---|---|---|',
+    '| Annotation | Uses | Gateway API | Traefik | F5 NGINX Ingress | HAProxy Kubernetes Ingress |',
+    '|---|---:|---|---|---|---|',
   ];
-  if (counts.size === 0) lines.push('| _None found_ | 0 | — | — | — |');
+  if (counts.size === 0) lines.push('| _None found_ | 0 | — | — | — | — |');
   for (const [name, count] of [...counts].sort(([left], [right]) => left.localeCompare(right))) {
     const definition = findIngressAnnotation(name);
-    lines.push(`| \`${escapeCell(name)}\` | ${count} | ${formatTarget(definition?.migration.gatewayApi)} | ${formatTarget(definition?.migration.traefik)} | ${formatTarget(definition?.migration.f5)} |`);
+    lines.push(`| \`${escapeCell(name)}\` | ${count} | ${formatTarget(definition?.migration.gatewayApi)} | ${formatTarget(definition?.migration.traefik)} | ${formatTarget(definition?.migration.f5)} | ${formatTarget(definition?.migration.haproxy)} |`);
   }
 
   lines.push('', '## Resources', '', '| Resource | File | Annotations | Suggested starting target |', '|---|---|---:|---|');
@@ -187,12 +187,13 @@ function arrayValue(value: unknown): readonly unknown[] {
 }
 
 function suggestTarget(resource: IngressResource): string {
-  const scores = { 'Gateway API': 0, Traefik: 0, 'F5 NGINX Ingress': 0 };
+  const scores = { 'Gateway API': 0, Traefik: 0, 'F5 NGINX Ingress': 0, 'HAProxy Kubernetes Ingress': 0 };
   for (const use of resource.annotations) {
     const migration = findIngressAnnotation(use.name)?.migration;
     scores['Gateway API'] += score(migration?.gatewayApi);
     scores.Traefik += score(migration?.traefik);
     scores['F5 NGINX Ingress'] += score(migration?.f5);
+    scores['HAProxy Kubernetes Ingress'] += score(migration?.haproxy);
   }
   return Object.entries(scores).sort((left, right) => right[1] - left[1])[0][0];
 }
