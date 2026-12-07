@@ -54,6 +54,15 @@ describe('startWhenNginxAppears', () => {
     expect(start).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an ingress annotation host embedded in an unrelated URL', () => {
+    const { start, open } = setup([]);
+    open({
+      languageId: 'yaml',
+      getText: () => 'kind: ConfigMap\ndata:\n  homepage: https://example.com/nginx.ingress.kubernetes.io/rewrite-target\n',
+    });
+    expect(start).not.toHaveBeenCalled();
+  });
+
   it('starts when an initially blank YAML document becomes an nginx Ingress', () => {
     const { start, change } = setup([]);
     change({ languageId: 'yaml', getText: () => 'kind: Ingress\nspec:\n  ingressClassName: nginx\n' });

@@ -1,6 +1,7 @@
 import { Disposable, ExtensionContext, workspace } from 'vscode';
 
 const NGINX_LANGUAGE_ID = 'nginx';
+const INGRESS_NGINX_ANNOTATION_HOST = 'nginx.ingress.kubernetes.io';
 
 interface DocumentLike {
   readonly languageId: string;
@@ -69,8 +70,29 @@ function isRelevant(doc: DocumentLike): boolean {
   if (doc.languageId === NGINX_LANGUAGE_ID) return true;
   if (doc.languageId !== 'yaml' && doc.languageId !== 'helm') return false;
   const text = doc.getText?.() ?? '';
-  return text.includes('nginx.ingress.kubernetes.io/')
+  return hasIngressNginxAnnotation(text)
     || (/apiVersion\s*:\s*["']?gateway\.networking\.k8s\.io\/(?:v1|v1beta1)\b/i.test(text)
       && /kind\s*:\s*["']?(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)\b/i.test(text))
     || (/^\s*kind:\s*Ingress\s*$/m.test(text) && /(?:ingressClassName|kubernetes\.io\/ingress\.class)\s*:\s*["']?nginx\b/im.test(text));
+}
+
+function hasIngressNginxAnnotation(text: string): boolean {
+  const mappingKey = /^\s*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^"'\s:]+))\s*:/gm;
+  for (const match of text.matchAll(mappingKey)) {
+    const key = match[1] ?? match[2] ?? match[3];
+    try {
+      const parsed = new URL(`https://${key}`);
+      if (parsed.hostname === INGRESS_NGINX_ANNOTATION_HOST
+        && parsed.username === ''
+        && parsed.password === ''
+        && parsed.pathname.length > 1
+        && parsed.search === ''
+        && parsed.hash === '') {
+        return true;
+      }
+    } catch {
+      // Invalid mapping keys cannot be ingress-nginx annotations.
+    }
+  }
+  return false;
 }
