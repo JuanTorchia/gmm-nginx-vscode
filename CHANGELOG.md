@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-07
+
+### Security
+
+- Parse ingress-nginx annotation keys and compare their hostname exactly so unrelated URLs containing the annotation domain cannot activate YAML support.
+
 ## [0.7.0] - 2026-12-06
 
 ### Added
@@ -97,7 +103,8 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.4.0...v0.5.0
