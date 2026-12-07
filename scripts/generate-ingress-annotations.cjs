@@ -5,6 +5,8 @@ const https = require('https');
 
 const VERSION = 'controller-v1.15.1';
 const SOURCE = `https://raw.githubusercontent.com/kubernetes/ingress-nginx/${VERSION}/docs/user-guide/nginx-configuration/annotations.md`;
+const HAPROXY_SOURCE = 'https://cdn.haproxy.com/assets/nginx-20260512.csv';
+const HAPROXY_SOURCE_SHA256 = 'ce30bffe47f9f20c8447c88a63cfb5f3ba6f585461544c1e82360c765d0adf76';
 const OUTPUT = path.join(__dirname, '..', 'server', 'src', 'data', 'ingress-nginx-annotations.json');
 const DOC_OUTPUT = path.join(__dirname, '..', 'docs', 'ingress-nginx-migration.md');
 
@@ -57,10 +59,15 @@ function sections(markdown) {
   return result;
 }
 
-function migrationFor(name) {
+function migrationFor(name, haproxyMappings) {
   const suffix = name.slice(name.indexOf('/') + 1);
   const none = (target) => ({ portability: 'none', equivalent: `No portable ${target} equivalent; redesign and verify behavior.` });
-  const result = { gatewayApi: none('Gateway API'), traefik: none('Traefik'), f5: none('F5 NGINX Ingress') };
+  const result = {
+    gatewayApi: none('Gateway API'),
+    traefik: none('Traefik'),
+    f5: none('F5 NGINX Ingress'),
+    haproxy: haproxyMigration(name, haproxyMappings),
+  };
   const set = (target, portability, equivalent) => (result[target] = { portability, equivalent });
 
   if (/^(rewrite-target|app-root)$/.test(suffix)) {
@@ -156,7 +163,68 @@ function migrationFor(name) {
   return result;
 }
 
-function parse(markdown) {
+function haproxyMigration(name, mappings) {
+  const suffix = name.slice(name.indexOf('/') + 1);
+  const mapping = mappings.get(name);
+  const userDefined = 'Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it.';
+  if (suffix === 'proxy-body-size') {
+    return {
+      portability: 'none',
+      equivalent: `HAProxy has no equivalent per-Ingress request-body size limit; tune.bufsize is not a body-size limit. ${userDefined}`,
+    };
+  }
+  if (['auth-type', 'auth-secret', 'auth-realm'].includes(suffix)) {
+    return {
+      portability: 'none',
+      equivalent: `No safe mechanical basic-auth conversion: recreate and verify HAProxy auth-secret credentials and realm explicitly. ${userDefined}`,
+    };
+  }
+  if (suffix === 'configuration-snippet') {
+    return {
+      portability: 'none',
+      equivalent: `The migration assistant's backend-config-snippet target was removed in controller 3.4. ${userDefined}`,
+    };
+  }
+  if (!mapping || /^no (?:direct )?equivalent$/i.test(mapping.haproxy)) {
+    const reason = mapping?.comment ? `${mapping.comment}. ` : '';
+    return { portability: 'none', equivalent: `${reason}${userDefined}` };
+  }
+  const docs = mapping.url && mapping.url !== 'N/A' ? ` [HAProxy docs](${mapping.url}).` : '';
+  return {
+    portability: 'approximate',
+    equivalent: `${mapping.haproxy}. ${mapping.comment || 'Verify controller-specific semantics.'}${docs}`,
+  };
+}
+
+function haproxyMapping(csv) {
+  const rows = csv.trim().split(/\r?\n/).slice(1).map(parseCsvRow);
+  return new Map(rows.filter((row) => row.length >= 3).map((row) => [row[0], {
+    haproxy: row[1],
+    comment: row[2],
+    url: row[3],
+  }]));
+}
+
+function parseCsvRow(line) {
+  const fields = [];
+  let field = '';
+  let quoted = false;
+  for (let index = 0; index < line.length; index++) {
+    const character = line[index];
+    if (character === '"' && quoted && line[index + 1] === '"') {
+      field += '"';
+      index++;
+    } else if (character === '"') quoted = !quoted;
+    else if (character === ',' && !quoted) {
+      fields.push(field.trim());
+      field = '';
+    } else field += character;
+  }
+  fields.push(field.trim());
+  return fields;
+}
+
+function parse(markdown, haproxyMappings) {
   const sectionByAnchor = sections(markdown);
   const row = /^\|\[(nginx\.ingress\.kubernetes\.io\/[^\]]+)\]\(#([^)]+)\)\|([^|]+)\|/gm;
   const annotations = [...markdown.matchAll(row)].map((match) => ({
@@ -164,7 +232,7 @@ function parse(markdown) {
     type: match[3].trim(),
     documentation: sectionByAnchor.get(match[2]) || `Official ingress-nginx annotation documented under ${match[2].replace(/-/g, ' ')}.`,
     docsUrl: `https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#${match[2]}`,
-    migration: migrationFor(match[1]),
+    migration: migrationFor(match[1], haproxyMappings),
   }));
   const known = new Set(annotations.map((annotation) => annotation.name));
   const inferredTypes = {
@@ -190,7 +258,7 @@ function parse(markdown) {
       type: inferredTypes[suffix] ?? 'string',
       documentation: sectionByAnchor.get(anchor) || `Official ingress-nginx annotation documented under ${anchor.replace(/-/g, ' ')}.`,
       docsUrl: `https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#${anchor}`,
-      migration: migrationFor(name),
+      migration: migrationFor(name, haproxyMappings),
     });
     known.add(name);
   }
@@ -202,7 +270,7 @@ function parse(markdown) {
       ...documented,
       name: 'nginx.ingress.kubernetes.io/allowlist-source-range',
       documentation: 'Canonical inclusive spelling of the documented whitelist-source-range annotation. Allows a comma-separated list of IP addresses and CIDR networks.',
-      migration: migrationFor('nginx.ingress.kubernetes.io/allowlist-source-range'),
+      migration: migrationFor('nginx.ingress.kubernetes.io/allowlist-source-range', haproxyMappings),
     });
   }
   annotations.sort((left, right) => left.name.localeCompare(right.name));
@@ -211,6 +279,8 @@ function parse(markdown) {
     version: VERSION,
     source: SOURCE,
     sourceSha256: crypto.createHash('sha256').update(markdown).digest('hex'),
+    haproxyMigrationSource: HAPROXY_SOURCE,
+    haproxyMigrationSourceSha256: HAPROXY_SOURCE_SHA256,
     annotations,
   };
 }
@@ -233,7 +303,7 @@ function migrationDoc(catalog) {
     const target = (value) => `${value.portability === 'approximate' ? 'approximate, verify' : value.portability}: ${value.equivalent}`
       .replace(/\\/g, '\\\\')
       .replace(/\|/g, '\\|');
-    return `| \`${annotation.name}\` | ${target(annotation.migration.gatewayApi)} | ${target(annotation.migration.traefik)} | ${target(annotation.migration.f5)} |`;
+    return `| \`${annotation.name}\` | ${target(annotation.migration.gatewayApi)} | ${target(annotation.migration.traefik)} | ${target(annotation.migration.f5)} | ${target(annotation.migration.haproxy)} |`;
   });
   return [
     '# ingress-nginx annotation migration guide',
@@ -244,10 +314,10 @@ function migrationDoc(catalog) {
     '',
     'Use **NGINX: ingress-nginx Migration Report** to scan the workspace. Gateway API mappings marked “approximate, verify” reflect semantic gaps or implementation-dependent support; run Ingress2Gateway as a starting point and review its warnings.',
     '',
-    'The four arbitrary-snippet annotations (`configuration-snippet`, `server-snippet`, `auth-snippet`, and `stream-snippet`) deliberately have no portable equivalent. Re-express their intent with typed APIs and test it.',
+    'The four arbitrary-snippet annotations (`configuration-snippet`, `server-snippet`, `auth-snippet`, and `stream-snippet`) deliberately have no portable equivalent. HAProxy controller 3.4 removed its raw config snippets; prefer a typed HAProxy option or an administrator-defined ValidationRules annotation and test it.',
     '',
-    '| Annotation | Gateway API | Traefik | F5 NGINX Ingress |',
-    '|---|---|---|---|',
+    '| Annotation | Gateway API | Traefik | F5 NGINX Ingress | HAProxy Kubernetes Ingress |',
+    '|---|---|---|---|---|',
     ...rows,
     '',
     '## Safe migration sequence',
@@ -258,13 +328,18 @@ function migrationDoc(catalog) {
     '4. Shift traffic gradually with a tested rollback path.',
     '5. Remove ingress-nginx only after production telemetry is clean.',
     '',
-    'Useful upstream references: [Ingress2Gateway 1.0](https://kubernetes.io/blog/2026/03/20/ingress2gateway-1-0-release/), [Gateway API migration guide](https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress-nginx/), [Traefik Middleware](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/overview/), and [F5 NGINX Ingress annotations](https://docs.nginx.com/nginx-ingress-controller/configuration/ingress-resources/advanced-configuration-with-annotations/).',
+    'Useful upstream references: [HAProxy migration assistant](https://cdn.haproxy.com/ingress-nginx-migration-assistant), [HAProxy Kubernetes Ingress configuration](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/), [Ingress2Gateway 1.0](https://kubernetes.io/blog/2026/03/20/ingress2gateway-1-0-release/), [Gateway API migration guide](https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress-nginx/), [Traefik Middleware](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/overview/), and [F5 NGINX Ingress annotations](https://docs.nginx.com/nginx-ingress-controller/configuration/ingress-resources/advanced-configuration-with-annotations/).',
     '',
   ].join('\n');
 }
 
 async function main() {
-  const catalog = parse(await fetch(SOURCE));
+  const [markdown, haproxyCsv] = await Promise.all([fetch(SOURCE), fetch(HAPROXY_SOURCE)]);
+  const actualHaproxyHash = crypto.createHash('sha256').update(haproxyCsv).digest('hex');
+  if (actualHaproxyHash !== HAPROXY_SOURCE_SHA256) {
+    throw new Error(`HAProxy migration source hash changed: expected ${HAPROXY_SOURCE_SHA256}, got ${actualHaproxyHash}`);
+  }
+  const catalog = parse(markdown, haproxyMapping(haproxyCsv));
   const generated = `${JSON.stringify(catalog, null, 2)}\n`;
   const documentation = migrationDoc(catalog);
   if (process.argv.includes('--check')) {

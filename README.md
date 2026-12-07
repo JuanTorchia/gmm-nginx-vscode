@@ -35,8 +35,10 @@ ingress-nginx was [retired in March 2026](https://kubernetes.io/blog/2025/11/11/
 - Hover and completion for all 130 annotations named in the final official ingress-nginx documentation, plus the controller's canonical `allowlist-source-range` alias, generated reproducibly with `npm run ingress:generate`.
 - Diagnostics for unknown or misspelled annotations, invalid values, deprecated aliases and the retirement notice.
 - Warnings for `configuration-snippet`, `server-snippet`, `auth-snippet` and `stream-snippet`: arbitrary snippets have no portable equivalent and were involved in [CVE-2021-25742](https://github.com/kubernetes/ingress-nginx/issues/7837).
-- A light-bulb action opens the [annotation-by-annotation migration mapping](docs/ingress-nginx-migration.md) for Gateway API, Traefik and F5 NGINX Ingress. Approximate conversions are explicitly marked **verify**.
+- A light-bulb action opens the [annotation-by-annotation migration mapping](docs/ingress-nginx-migration.md) for Gateway API, Traefik, F5 NGINX Ingress and HAProxy Kubernetes Ingress. The HAProxy column is generated from the official, checksum-pinned migration-assistant mapping and current HAProxy docs; approximate conversions are explicitly marked **verify**.
 - **NGINX: ingress-nginx Migration Report** scans YAML in the workspace and opens a Markdown inventory with annotation counts, portability, risky snippets, generated and semantically validated `HTTPRoute` drafts, a suggested starting target per Ingress and an optional [Ingress2Gateway 1.0](https://kubernetes.io/blog/2026/03/20/ingress2gateway-1-0-release/) command.
+
+HAProxy mappings deliberately mark request-body limits, basic-auth migration and per-Ingress default backends as having no safe mechanical equivalent. When a typed built-in option is unavailable, the guide suggests an administrator-defined HAProxy `ValidationRules` annotation for a safe backend/frontend directive instead of a raw config snippet.
 
 The report and diagnostics never run `kubectl`, contact a cluster or rewrite manifests. Ingress2Gateway output is a reviewed starting point, not a one-click migration.
 

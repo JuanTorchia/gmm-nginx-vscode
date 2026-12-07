@@ -16,6 +16,7 @@ export interface IngressAnnotationDefinition {
     readonly gatewayApi: MigrationTarget;
     readonly traefik: MigrationTarget;
     readonly f5: MigrationTarget;
+    readonly haproxy: MigrationTarget;
   };
 }
 
@@ -23,6 +24,8 @@ interface CatalogData {
   readonly version: string;
   readonly source: string;
   readonly sourceSha256: string;
+  readonly haproxyMigrationSource: string;
+  readonly haproxyMigrationSourceSha256: string;
   readonly annotations: readonly IngressAnnotationDefinition[];
 }
 

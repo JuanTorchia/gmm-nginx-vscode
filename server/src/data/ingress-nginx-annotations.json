@@ -2,6 +2,8 @@
   "version": "controller-v1.15.1",
   "source": "https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/docs/user-guide/nginx-configuration/annotations.md",
   "sourceSha256": "accd1f546187c8f0d997a53024549a207050c9a83c2cf9484a15a59e42810e46",
+  "haproxyMigrationSource": "https://cdn.haproxy.com/assets/nginx-20260512.csv",
+  "haproxyMigrationSourceSha256": "ce30bffe47f9f20c8447c88a63cfb5f3ba6f585461544c1e82360c765d0adf76",
   "annotations": [
     {
       "name": "nginx.ingress.kubernetes.io/affinity",
@@ -20,6 +22,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cookie-persistence (Ingress or Service). Both provide session affinity via cookies. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#cookie-persistence)."
         }
       }
     },
@@ -40,6 +46,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy does not have canary-specific affinity settings. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -60,6 +70,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cookie-persistence-no-dynamic (Ingress or Service). HAProxy has cookie-persistence (dynamic) and cookie-persistence-no-dynamic options [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#cookie-persistence-no-dynamic)."
         }
       }
     },
@@ -80,6 +94,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -100,6 +118,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer route action or nginx.org/rewrites; verify path semantics."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/path-rewrite (Ingress). Can redirect / to specific path using path-rewrite [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#path-rewrite)."
         }
       }
     },
@@ -120,6 +142,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -140,6 +166,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -160,6 +190,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -180,6 +214,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -200,6 +238,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -220,6 +262,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -240,6 +286,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -260,6 +310,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -280,6 +334,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -300,6 +358,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "No safe mechanical basic-auth conversion: recreate and verify HAProxy auth-secret credentials and realm explicitly. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -320,6 +382,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -340,6 +406,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -360,6 +430,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "No safe mechanical basic-auth conversion: recreate and verify HAProxy auth-secret credentials and realm explicitly. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -380,6 +454,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy only supports htpasswd-style credentials in secrets. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -400,6 +478,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -420,6 +502,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -440,6 +526,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -460,6 +550,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support custom error pages for TLS errors. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -480,6 +574,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support CN matching for client certificates. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -500,6 +598,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't pass client certificates to upstream. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -520,6 +622,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-ca (Ingress or Service). For client certificate verification. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#server-ca)."
         }
       }
     },
@@ -540,6 +646,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support multiple client cert verification modes. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -560,6 +670,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't have configurable TLS verify depth - entire chain is verified. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -580,6 +694,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "No safe mechanical basic-auth conversion: recreate and verify HAProxy auth-secret credentials and realm explicitly. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -600,6 +718,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -620,6 +742,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-ssl and haproxy.org/server-proto (Ingress or Service). Use server-ssl for HTTPS, server-proto for specific protocols. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#server-ssl)."
         }
       }
     },
@@ -640,6 +766,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer splits and matches; verify precedence."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Canary Deployment. See documentation [HAProxy docs](https://github.com/haproxytech/kubernetes-ingress/blob/master/documentation/canary-deployment.md)."
         }
       }
     },
@@ -660,6 +790,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer splits and matches; verify precedence."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Canary Deployment. See documentation [HAProxy docs](https://github.com/haproxytech/kubernetes-ingress/blob/master/documentation/canary-deployment.md)."
         }
       }
     },
@@ -680,6 +814,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer splits and matches; verify precedence."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Canary Deployment. See documentation [HAProxy docs](https://github.com/haproxytech/kubernetes-ingress/blob/master/documentation/canary-deployment.md)."
         }
       }
     },
@@ -700,6 +838,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer splits and matches; verify precedence."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Canary Deployment. See documentation [HAProxy docs](https://github.com/haproxytech/kubernetes-ingress/blob/master/documentation/canary-deployment.md)."
         }
       }
     },
@@ -720,6 +862,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer splits and matches; verify precedence."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Canary Deployment. See documentation [HAProxy docs](https://github.com/haproxytech/kubernetes-ingress/blob/master/documentation/canary-deployment.md)."
         }
       }
     },
@@ -740,6 +886,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer splits and matches; verify precedence."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Canary Deployment. See documentation [HAProxy docs](https://github.com/haproxytech/kubernetes-ingress/blob/master/documentation/canary-deployment.md)."
         }
       }
     },
@@ -760,6 +910,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer splits and matches; verify precedence."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Canary Deployment. See documentation [HAProxy docs](https://github.com/haproxytech/kubernetes-ingress/blob/master/documentation/canary-deployment.md)."
         }
       }
     },
@@ -780,6 +934,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/client-max-body-size or VirtualServer/Policy equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Global CRD. Configure tune.bufsize [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/global-crd/)."
         }
       }
     },
@@ -800,6 +958,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "The migration assistant's backend-config-snippet target was removed in controller 3.4. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -820,6 +982,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support custom Connection header. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -840,6 +1006,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cors-allow-credentials. Both control credential sharing [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#cors-allow-credentials)."
         }
       }
     },
@@ -860,6 +1030,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cors-allow-headers. Both control allowed headers [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#cors-allow-headers)."
         }
       }
     },
@@ -880,6 +1054,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cors-allow-methods. Both control allowed HTTP methods [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#cors-allow-methods)."
         }
       }
     },
@@ -900,6 +1078,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cors-allow-origin. Both control allowed origins [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#cors-allow-origin)."
         }
       }
     },
@@ -920,6 +1102,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't have cors-expose-headers annotation. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -940,6 +1126,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cors-max-age. Both set preflight cache duration [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#cors-max-age)."
         }
       }
     },
@@ -960,6 +1150,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer requestHeaders/responseHeaders action or Policy."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/request-set-header or haproxy.org/response-set-header. Depending on whether request or response headers [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#request-set-header)."
         }
       }
     },
@@ -980,6 +1174,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use frontend-config-snippet. Use config snippet for custom error pages [HAProxy docs](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/alerts-and-monitoring/error-pages/)."
         }
       }
     },
@@ -1000,6 +1198,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support per-ingress default backends. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1020,6 +1222,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/deny-list or haproxy.org/blacklist (Ingress). Both deny specified IP ranges (blacklist deprecated) [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#deny-list)."
         }
       }
     },
@@ -1040,6 +1246,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support per-ingress access log control. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1060,6 +1270,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer response-header configuration; verify CORS behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cors-enable. Both enable CORS [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#cors-enable)."
         }
       }
     },
@@ -1080,6 +1294,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy with basic auth, JWT/OIDC, or mTLS; verify feature availability."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use HAProxy Enterprise SSO modules. Use HAProxy Enterprise SSO modules for SAML, OIDC, Kerberos and ADFS [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/single-sign-on/)."
         }
       }
     },
@@ -1100,6 +1318,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "WAF Policy/VirtualServer integration; product and licensing requirements vary."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ModSecurity. https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/security/modsecurity/ [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/security/modsecurity/)."
         }
       }
     },
@@ -1120,6 +1342,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Configure OpenTelemetry on the controller/Policy; scope differs."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "See metrics. See documentation for metrics [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/administration/metrics/)."
         }
       }
     },
@@ -1140,6 +1366,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "WAF Policy/VirtualServer integration; product and licensing requirements vary."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ModSecurity. https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/security/modsecurity/ [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/security/modsecurity/)."
         }
       }
     },
@@ -1160,6 +1390,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support per-ingress access log control. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1180,6 +1414,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/ssl-redirect (Ingress). HAProxy ssl-redirect works without TLS configured [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#ssl-redirect)."
         }
       }
     },
@@ -1200,6 +1438,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Backend CRD. Use http-request redirect [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/backend-crd/)."
         }
       }
     },
@@ -1220,6 +1462,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support HTTP/2 push preload. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1240,6 +1486,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/rate-limit-requests with haproxy.org/rate-limit-period (Ingress). Both limit requests per second (HAProxy also needs rate-limit-period)"
         }
       }
     },
@@ -1260,6 +1510,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/pod-maxconn (Ingress or Service). Limits concurrent connections. HAProxy applies per pod, can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#pod-maxconn)."
         }
       }
     },
@@ -1280,6 +1534,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use backend-config-snippet. With bandwidth rate limiting [HAProxy docs](https://customer-docs.haproxy.com/haproxy-configuration-tutorials/performance/traffic-shaping)."
         }
       }
     },
@@ -1300,6 +1558,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/rate-limit-requests with haproxy.org/rate-limit-period (Ingress). Both limit requests per second (HAProxy also needs rate-limit-period)"
         }
       }
     },
@@ -1320,6 +1582,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/rate-limit-requests with haproxy.org/rate-limit-period (Ingress). Set period to 1m for per-minute limiting [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#rate-limit-requests)."
         }
       }
     },
@@ -1340,6 +1606,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/rate-limit-requests (Ingress). Both limit requests per second (HAProxy also needs rate-limit-period) [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#rate-limit-requests)."
         }
       }
     },
@@ -1360,6 +1630,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use backend-config-snippet. With bandwidth rate limiting [HAProxy docs](https://customer-docs.haproxy.com/haproxy-configuration-tutorials/performance/traffic-shaping)."
         }
       }
     },
@@ -1380,6 +1654,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/load-balance (Ingress or Service). Both support multiple load balancing algorithms. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#load-balance)."
         }
       }
     },
@@ -1400,6 +1678,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer route action or Policy; verify mirroring support."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Traffic Mirroring. See documentation [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/traffic-mirroring/)."
         }
       }
     },
@@ -1420,6 +1702,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer route action or Policy; verify mirroring support."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Traffic Mirroring. See documentation [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/traffic-mirroring/)."
         }
       }
     },
@@ -1440,6 +1726,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer route action or Policy; verify mirroring support."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Traffic Mirroring. See documentation [HAProxy docs](https://customer-docs.haproxy.com/haproxy-enterprise/enterprise-modules/traffic-mirroring/)."
         }
       }
     },
@@ -1460,6 +1750,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ModSecurity. https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/security/modsecurity/ [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/security/modsecurity/)."
         }
       }
     },
@@ -1480,6 +1774,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "WAF Policy/VirtualServer integration; product and licensing requirements vary."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ModSecurity. https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/security/modsecurity/ [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/security/modsecurity/)."
         }
       }
     },
@@ -1500,6 +1798,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Configure OpenTelemetry on the controller/Policy; scope differs."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "See metrics. See documentation for metrics [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/administration/metrics/)."
         }
       }
     },
@@ -1520,6 +1822,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/request-redirect with haproxy.org/request-redirect-code (Ingress). Set redirect-code to 301 for permanent [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#request-redirect)."
         }
       }
     },
@@ -1540,6 +1846,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/request-redirect-code (Ingress). Both allow custom permanent redirect codes [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#request-redirect-code)."
         }
       }
     },
@@ -1560,6 +1870,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy respects exact path. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1580,6 +1894,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/client-max-body-size or VirtualServer/Policy equivalent."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy has no equivalent per-Ingress request-body size limit; tune.bufsize is not a body-size limit. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1600,6 +1918,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/proxy-buffer-size; verify supported annotation name and defaults."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Global CRD. tune_options: bufsize [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/enterprise/configuration-reference/global-crd/)."
         }
       }
     },
@@ -1620,6 +1942,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/proxy-buffering; verify supported annotation name and defaults."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't expose buffering configuration via annotations. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1640,6 +1966,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/proxy-buffers-number; verify supported annotation name and defaults."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't expose buffer configuration via annotations. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1660,6 +1990,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't require multiple buffering systems like NGINX does. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1680,6 +2014,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/proxy-connect-timeout; verify units and defaults."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/timeout-server (Ingress or Service). Controls server response timeout. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#timeout-check)."
         }
       }
     },
@@ -1700,6 +2038,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ingress backend snippet. Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -1720,6 +2062,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ingress backend snippet. Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -1740,6 +2086,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-proto (Ingress or Service). Use server-proto h2 for HTTP/2. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#server-proto)."
         }
       }
     },
@@ -1760,6 +2110,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/proxy-max-temp-file-size; verify supported annotation name and defaults."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't use temporary files for proxying. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1780,6 +2134,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Backend CRD. config: redispatch: enabled [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/configuration-reference/backend-crd/#backend-config-redispatch-version-v3-0)."
         }
       }
     },
@@ -1800,6 +2158,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Backend CRD. config: redispatch: enabled [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/configuration-reference/backend-crd/#backend-config-redispatch-version-v3-0)."
         }
       }
     },
@@ -1820,6 +2182,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Backend CRD. config: redispatch: enabled [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/configuration-reference/backend-crd/#backend-config-redispatch-version-v3-0)."
         }
       }
     },
@@ -1840,6 +2206,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/proxy-read-timeout; verify units and defaults."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/timeout-server (Ingress or Service). Controls server response timeout. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#timeout-server)."
         }
       }
     },
@@ -1860,6 +2230,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support proxy redirect rewriting. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1880,6 +2254,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't support proxy redirect rewriting. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -1900,6 +2278,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/proxy-request-buffering; verify supported annotation name and defaults."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Defaults CRD. http-buffer-request: enabled [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/enterprise/configuration-reference/defaults-crd/)."
         }
       }
     },
@@ -1920,6 +2302,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/proxy-send-timeout; verify units and defaults."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/timeout-server (Ingress or Service). Controls server response timeout. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#timeout-server)."
         }
       }
     },
@@ -1940,6 +2326,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-crt and haproxy.org/server-ca and haproxy.org/server-ssl (Ingress or Service). Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/ingress-tutorials/terminate-ssl/)."
         }
       }
     },
@@ -1960,6 +2350,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-crt and haproxy.org/server-ca and haproxy.org/server-ssl (Ingress or Service). Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/ingress-tutorials/terminate-ssl/)."
         }
       }
     },
@@ -1980,6 +2374,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-crt and haproxy.org/server-ca and haproxy.org/server-ssl (Ingress or Service). Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/ingress-tutorials/terminate-ssl/)."
         }
       }
     },
@@ -2000,6 +2398,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-crt and haproxy.org/server-ca (Ingress or Service). HAProxy uses separate annotations for client cert and CA. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#server-crt)."
         }
       }
     },
@@ -2020,6 +2422,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-crt and haproxy.org/server-ca and haproxy.org/server-ssl (Ingress or Service). Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/ingress-tutorials/terminate-ssl/)."
         }
       }
     },
@@ -2040,6 +2446,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-ca (Ingress or Service). Enabling server-ca enables verification. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#server-ca)."
         }
       }
     },
@@ -2060,6 +2470,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "nginx.org/ssl-services, proxy TLS annotations, or VirtualServer upstream.tls."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/server-crt and haproxy.org/server-ca and haproxy.org/server-ssl (Ingress or Service). Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/ingress-tutorials/terminate-ssl/)."
         }
       }
     },
@@ -2080,6 +2494,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer route action or nginx.org/rewrites; verify path semantics."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/path-rewrite (Ingress). HAProxy uses regex-based path rewriting on Ingress [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#path-rewrite)."
         }
       }
     },
@@ -2100,6 +2518,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "This is a nginx specific directive. Use ACLs. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -2120,6 +2542,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Unused. Server Aliases are nginx specific"
         }
       }
     },
@@ -2140,6 +2566,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Achieved via backend-config-snippet typically. Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -2160,6 +2590,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "Not supported in HAProxy. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -2180,6 +2614,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy doesn't have this feature. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -2200,6 +2638,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ingress backend code snippet. Use backend code snippet to set samesite parameters on cookie [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -2220,6 +2662,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ingress backend code snippet. Use backend code snippet to set domain parameters on cookie [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -2240,6 +2686,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ingress backend code snippet. Use backend code snippt to set expires parameters on cookie [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -2260,6 +2710,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -2280,6 +2734,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/cookie-persistence (Ingress or Service). Value of annotation becomes cookie name in HAProxy. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#cookie-persistence)."
         }
       }
     },
@@ -2300,6 +2758,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ingress backend code snippet. Use backend code snippet to set path parameters on cookie [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -2320,6 +2782,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ingress backend code snippet. Use backend code snippet to set samesite parameters on cookie [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -2340,6 +2806,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy or VirtualServer upstream sessionCookie configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use ingress backend code snippet. Use backend code snippt to set secure parameters on cookie [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/ingress/#backend-config-snippet)."
         }
       }
     },
@@ -2360,6 +2830,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Global CRD. Use Global CRD to set ciphers [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/global-crd/)."
         }
       }
     },
@@ -2380,6 +2854,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "TransportServer TLS passthrough."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/ssl-passthrough (Ingress or Service). Both enable SSL/TLS passthrough. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#ssl-passthrough)."
         }
       }
     },
@@ -2400,6 +2878,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use Global CRD. Use Global CRD to set ciphers [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/community/configuration-reference/global-crd/)."
         }
       }
     },
@@ -2420,6 +2902,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/ssl-redirect (Ingress). Both redirect HTTP to HTTPS [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#ssl-redirect)."
         }
       }
     },
@@ -2440,6 +2926,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable equivalent. Do not mechanically carry arbitrary NGINX snippets; redesign and verify manually."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "Use frontend-config-snippet + backend-config-snippet. Verify controller-specific semantics. [HAProxy docs](https://customer-docs.haproxy.com/kubernetes-ingress/enterprise/configuration-reference/ingress/)."
         }
       }
     },
@@ -2460,6 +2950,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/request-redirect (Ingress). HAProxy defaults to 302 for temporal redirects [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#request-redirect)."
         }
       }
     },
@@ -2480,6 +2974,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer redirect action or nginx.org/redirect-to-https."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/request-redirect-code (Ingress). Both allow custom temporal redirect codes [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#request-redirect-code)."
         }
       }
     },
@@ -2500,6 +2998,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/load-balance (Ingress or Service). Use load-balance with uri or hdr options for similar hashing. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#load-balance)."
         }
       }
     },
@@ -2520,6 +3022,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/load-balance (Ingress or Service). Use load-balance with uri or hdr options for similar hashing. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#load-balance)."
         }
       }
     },
@@ -2540,6 +3046,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/load-balance (Ingress or Service). Use load-balance with uri or hdr options for similar hashing. Can be set on Ingress or Service [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/service/#load-balance)."
         }
       }
     },
@@ -2560,6 +3070,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer upstream lb-method/use-cluster-ip/host configuration."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/set-host (Ingress). Sets custom Host header for upstream [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#set-host)."
         }
       }
     },
@@ -2580,6 +3094,10 @@
         "f5": {
           "portability": "none",
           "equivalent": "No portable F5 NGINX Ingress equivalent; redesign and verify behavior."
+        },
+        "haproxy": {
+          "portability": "none",
+          "equivalent": "HAProxy path-rewrite uses regex by default. See documentation. Consider a HAProxy ValidationRules user-defined annotation when a safe backend/frontend directive can express the intent; validate and test it."
         }
       }
     },
@@ -2600,6 +3118,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "Policy rateLimit/accessControl or VirtualServer equivalent."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/allow-list or haproxy.org/whitelist (Ingress). Both allow specified IP ranges (whitelist name kept for compatibility) [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#allow-list)."
         }
       }
     },
@@ -2620,6 +3142,10 @@
         "f5": {
           "portability": "approximate",
           "equivalent": "VirtualServer requestHeaders/responseHeaders action or Policy."
+        },
+        "haproxy": {
+          "portability": "approximate",
+          "equivalent": "haproxy.org/request-set-header (Ingress). Set X-Forwarded-Prefix header manually [HAProxy docs](https://www.haproxy.com/documentation/kubernetes-ingress/community/configuration-reference/ingress/#request-set-header)."
         }
       }
     }

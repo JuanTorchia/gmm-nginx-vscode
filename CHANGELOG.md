@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-07
+
+### Added
+
+- HAProxy Kubernetes Ingress Controller as a fourth target in ingress-nginx hover hints, the annotation mapping and the workspace migration report. Mappings come from the checksum-pinned official HAProxy migration assistant and current documentation. Request-body limits, basic authentication, per-Ingress default backends and removed raw snippets are identified as having no safe mechanical conversion; suitable gaps point to administrator-defined `ValidationRules` annotations.
+
 ## [0.7.1] - 2026-12-07
 
 ### Security
