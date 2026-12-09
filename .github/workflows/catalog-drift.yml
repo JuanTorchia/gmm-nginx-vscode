@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: '24.x'
 
+      - name: Install locked dependencies
+        run: npm ci
+
       - name: Compare catalog with nginx.org
         run: npm run catalog:check
 

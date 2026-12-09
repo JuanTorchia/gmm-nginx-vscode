@@ -51,6 +51,7 @@ async function main() {
       extensionDevelopmentPath,
       extensionTestsPath,
       launchArgs,
+      version: process.env.VSCODE_VERSION || undefined,
       extensionTestsEnv: demo ? { NGINX_DEMO_CAPTURE: '1', NGINX_DEMO_WORKSPACE: workspace } : {},
     });
   } catch (err) {

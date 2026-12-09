@@ -1,6 +1,6 @@
 import { X509Certificate } from 'crypto';
 import * as fs from 'fs';
-import { chainProblem, sanCovers, serverNameHosts, subjectAltNames } from '../../server/src/certificates/analysis';
+import { certificateValidFrom, certificateValidTo, chainProblem, daysLeft, sanCovers, serverNameHosts, subjectAltNames } from '../../server/src/certificates/analysis';
 import { parseCertificates, parsePrivateKey } from '../../server/src/certificates/certificateFile';
 import * as path from 'path';
 import { writeTestPki } from '../helpers/certificates';
@@ -11,6 +11,16 @@ afterAll(() => fs.rmSync(pki, { recursive: true, force: true }));
 const read = (name: string): string => fs.readFileSync(path.join(pki, name), 'utf8');
 
 describe('certificate analysis', () => {
+  it('falls back to legacy X509 date strings used by Node 22', () => {
+    const legacy = {
+      validFrom: '2026-01-01T00:00:00Z',
+      validTo: '2027-01-01T00:00:00Z',
+    } as X509Certificate;
+    expect(certificateValidFrom(legacy).toISOString()).toBe('2026-01-01T00:00:00.000Z');
+    expect(certificateValidTo(legacy).toISOString()).toBe('2027-01-01T00:00:00.000Z');
+    expect(daysLeft(legacy, new Date('2026-12-31T00:00:00Z'))).toBe(1);
+  });
+
   it('parses SANs, including quoted entries', () => {
     const sans = subjectAltNames({ subjectAltName: 'DNS:A.example.test, DNS:"we, ird.test", IP Address:2001:DB8::1, URI:https://x' } as X509Certificate);
     expect(sans).toEqual({ dns: ['a.example.test', 'we, ird.test'], ip: ['2001:DB8::1'] });
