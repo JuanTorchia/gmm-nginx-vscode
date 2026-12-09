@@ -9,7 +9,7 @@ const start = '<!-- settings:start -->';
 const end = '<!-- settings:end -->';
 
 const value = (input) => `\`${JSON.stringify(input)}\``;
-const text = (input) => String(input).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+const text = (input) => String(input).replace(/\\/g, '\\\\').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
 const properties = packageJson.contributes.configuration.properties;
 const rows = Object.entries(properties).map(([name, definition]) =>
   `| \`${name}\` | ${value(definition.default)} | ${text(definition.markdownDescription || definition.description || '')} |`
