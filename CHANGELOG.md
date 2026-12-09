@@ -12,6 +12,10 @@ All notable changes to this extension are documented here. The format follows [K
 - Read legacy X.509 validity strings when the minimum supported VS Code runtime does not expose Node 24's date properties, preventing certificate hovers and diagnostics from failing with `Invalid time value`.
 - Replace moved Mozilla SSL Configuration Generator links with the verified TLSRef Configurator destination.
 
+### Security
+
+- Refresh the bundled nginx.org catalog with six advisories fixed in nginx 1.31.11 and 1.30.9.
+
 ### Tests
 
 - Exercise 139 checksum-pinned nginx configs, ingress manifests and Gateway API examples through the bundled language server in CI, with sub-second startup and 5,001-line diagnostic budgets.
