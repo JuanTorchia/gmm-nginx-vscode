@@ -4,6 +4,18 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-09
+
+### Added
+
+- Seven tested, commented examples for nginx validation, TLS/security lint, certificate checks, proxy conversions, ingress-nginx migration and Gateway API validation.
+- Installation links for VS Code Marketplace, Open VSX, JetBrains IDEs and GMM Hub, plus compatibility and troubleshooting guidance.
+- Generated settings documentation, a contribution guide and a code of conduct.
+
+### Tests
+
+- Open every documented example in the real VS Code integration suite and assert representative diagnostics.
+
 ## [0.8.1] - 2026-12-09
 
 ### Fixed
@@ -125,7 +137,8 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.7.0...v0.7.1

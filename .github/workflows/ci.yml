@@ -43,6 +43,9 @@ jobs:
       - name: Type-check
         run: npm run compile
 
+      - name: Check generated documentation
+        run: npm run docs:check
+
       # Each manifest has its own lockfile, and `npm audit` only ever looks at
       # the one it is pointed at. Auditing the root alone left client/ and
       # server/ unchecked, which is how a high-severity advisory reached

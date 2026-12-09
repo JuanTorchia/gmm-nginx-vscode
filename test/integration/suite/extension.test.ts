@@ -3,12 +3,22 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 
 const FIXTURES = path.resolve(__dirname, '../../../fixtures');
+const EXAMPLES = path.resolve(__dirname, '../../../../examples');
 const EXTENSION_ID = 'gmm.gmm-nginx-vscode';
 
 /** Opens a fixture; files whose name does not say nginx are switched to the nginx language. */
 async function open(relative: string): Promise<vscode.TextDocument> {
   let doc = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(FIXTURES, relative)));
   if (doc.languageId !== 'nginx') doc = await vscode.languages.setTextDocumentLanguage(doc, 'nginx');
+  await vscode.window.showTextDocument(doc);
+  return doc;
+}
+
+async function openExample(relative: string): Promise<vscode.TextDocument> {
+  let doc = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(EXAMPLES, relative)));
+  if (relative.endsWith('.conf') && doc.languageId !== 'nginx') {
+    doc = await vscode.languages.setTextDocumentLanguage(doc, 'nginx');
+  }
   await vscode.window.showTextDocument(doc);
   return doc;
 }
@@ -58,6 +68,42 @@ suite('nginx extension', () => {
     const diagnostics = await waitFor(() => vscode.languages.getDiagnostics(doc.uri), (d) => d.length >= 3);
     const codes = diagnostics.map((d) => String(typeof d.code === 'object' ? d.code.value : d.code)).sort();
     assert.deepStrictEqual(codes, ['proxy-pass-scheme', 'syntax', 'unknown-directive']);
+  });
+
+  test('opens documented examples and reports their expected diagnostics', async () => {
+    const production = await openExample('production-ready.conf');
+    await waitFor(
+      () => vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', production.uri, new vscode.Position(4, 6)),
+      (hovers) => hovers.length > 0
+    );
+    assert.deepStrictEqual(
+      vscode.languages.getDiagnostics(production.uri).filter((item) => item.severity === vscode.DiagnosticSeverity.Error),
+      []
+    );
+
+    const expectations: Array<[string, string]> = [
+      ['diagnostics.conf', 'proxy-pass-scheme'],
+      ['tls-security.conf', 'tls-weak-protocol'],
+      ['ingress-nginx.yaml', 'ingress-nginx-risky-snippet'],
+      ['gateway-api.yaml', 'gateway-tls-certificate-required'],
+    ];
+    for (const [file, code] of expectations) {
+      const document = await openExample(file);
+      const diagnostics = await waitFor(
+        () => vscode.languages.getDiagnostics(document.uri),
+        (items) => items.some((item) => String(typeof item.code === 'object' ? item.code.value : item.code) === code)
+      );
+      assert.ok(diagnostics.some((item) => String(typeof item.code === 'object' ? item.code.value : item.code) === code), file);
+    }
+
+    for (const file of ['certificate-checks.conf', 'proxy-conversion.conf']) {
+      const document = await openExample(file);
+      const symbols = await waitFor(
+        () => vscode.commands.executeCommand<vscode.DocumentSymbol[]>('vscode.executeDocumentSymbolProvider', document.uri),
+        (items) => items.length > 0
+      );
+      assert.ok(symbols.length > 0, file);
+    }
   });
 
   test('lints ingress-nginx annotations in YAML without touching other resources', async () => {
