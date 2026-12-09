@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx linting plus ingress-nginx migration and Kubernetes Gateway API intelligence for YAML and Helm.",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -339,6 +339,8 @@
     "tls:check": "node scripts/generate-tls-profiles.cjs --check",
     "package": "vsce package --no-dependencies",
     "package:check": "node scripts/check-vsix-contents.cjs",
+    "docs:generate": "node scripts/generate-readme-settings.cjs",
+    "docs:check": "node scripts/generate-readme-settings.cjs --check",
     "demo:capture": "npm run build && tsc -p test/integration/tsconfig.json && xvfb-run -a -s \"-screen 0 1600x1000x24\" node ./test/integration/runTests.js --demo",
     "demo:gifs": "node scripts/generate-demo-gifs.cjs",
     "advisories:generate": "node scripts/generate-advisories.cjs",

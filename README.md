@@ -1,6 +1,7 @@
 # NGINX Config — VS Code Extension
 
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/gmm.gmm-nginx-vscode?label=VS%20Code%20Marketplace&logo=visualstudiocode&logoColor=white&color=0078d4)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode)
+[![Open VSX downloads](https://img.shields.io/open-vsx/dt/gmm/gmm-nginx-vscode?label=Open%20VSX%20downloads)](https://open-vsx.org/extension/gmm/gmm-nginx-vscode)
 [![CI](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -11,6 +12,17 @@ Works in VS Code and every Open VSX editor (VSCodium, Cursor, Windsurf, Gitpod, 
 Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part of [GMM Software Solutions](https://gmmhub.net/).
 
 ![Tour: diagnostics, hover docs, completion, formatting, go to upstream and CertView](docs/images/demo.gif)
+
+## Install
+
+| Channel | Install or learn more |
+|---|---|
+| VS Code Marketplace | [Install NGINX Config](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode) |
+| Open VSX | [Install in VSCodium, Cursor, Windsurf, Gitpod or Eclipse Theia](https://open-vsx.org/extension/gmm/gmm-nginx-vscode) |
+| JetBrains IDEs | [Install the sibling NGINX Config plugin](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-) |
+| GMM Hub | [Product page, setup guidance and support](https://gmmhub.net/products/nginx-config-vscode) |
+
+Requires VS Code 1.110.0 or a compatible Open VSX editor. The packaged extension contains its Node.js language server; no separate runtime installation is required.
 
 ---
 
@@ -203,6 +215,20 @@ Certificate and include paths are also clickable links.
 
 TextMate grammar for directives, blocks, `location` modifiers and patterns, variables (`$host`, `${var}`), strings, `key=value` parameters, numbers with units, comments and embedded Lua. Snippets: `server-proxy`, `server-static`, `location-php`, `upstream`, `map-websocket`.
 
+## Try each feature
+
+The seven commented files in [`examples/`](examples/) are opened by the real VS Code integration suite.
+
+| Feature | Example |
+|---|---|
+| Validation, completion, hover, navigation and formatting | [`production-ready.conf`](examples/production-ready.conf) |
+| Directive, syntax and proxy diagnostics | [`diagnostics.conf`](examples/diagnostics.conf) |
+| TLS/security lint and quick fixes | [`tls-security.conf`](examples/tls-security.conf) |
+| Certificate and key inspection | [`certificate-checks.conf`](examples/certificate-checks.conf) |
+| Caddy and Traefik conversion | [`proxy-conversion.conf`](examples/proxy-conversion.conf) |
+| ingress-nginx migration guidance | [`ingress-nginx.yaml`](examples/ingress-nginx.yaml) |
+| Gateway API validation | [`gateway-api.yaml`](examples/gateway-api.yaml) |
+
 ## File detection
 
 The `nginx` language is used for `nginx.conf`, `nginx*.conf`, `*.nginx`, `*.nginxconf`, `fastcgi_params`, `fastcgi.conf`, `scgi_params`, `uwsgi_params`, `proxy_params`, and any file under `sites-available/`, `sites-enabled/`, `conf.d/*.conf` or an `nginx/` folder. Templates of the official Docker image (`*.conf.template`, and `*.template` under an `nginx/` folder) are nginx too: their `${VAR}` placeholders are left alone, and the TLS lint skips values that envsubst only fills in when the container starts. For other names, pick **NGINX** in the language picker or add a `files.associations` entry:
@@ -215,28 +241,44 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 
 ## Settings
 
+<!-- settings:start -->
 | Setting | Default | Description |
-| --- | --- | --- |
-| `nginx.validate.enable` | `true` | Live diagnostics. |
-| `nginx.validate.unknownDirectives` | `true` | Warn about directives outside nginx and its official modules. |
-| `nginx.validate.ignoredDirectives` | `[]` | Directive names never reported as unknown (third-party modules). |
-| `nginx.validate.missingCertificates` | `true` | Report certificate/key files that cannot be found locally (information). |
-| `nginx.tls.lint.enable` | `true` | Check TLS settings against the Mozilla guidelines. |
-| `nginx.tls.profile` | `intermediate` | Mozilla profile: `intermediate` or `modern`. |
-| `nginx.tls.lint.disabledRules` | `[]` | TLS rule IDs that are never reported. |
-| `nginx.security.lint.enable` | `true` | Report common security misconfigurations. |
-| `nginx.security.lint.disabledRules` | `[]` | Security rule IDs that are never reported. |
-| `nginx.cve.enable` | `true` | Report known vulnerabilities of the nginx version in use (`sec-cve`). |
-| `nginx.version` | `""` | nginx version to check, for example `1.26.2`. Empty: ask `nginx -v`. |
-| `nginx.executablePath` | `""` | nginx binary for `nginx -v`. Empty: `nginx` from `PATH`. |
-| `nginx.certificates.diagnostics` | `true` | Report expired/expiring certificates, mismatched keys, names outside the SANs and chain problems. |
-| `nginx.certificates.expiryWarningDays` | `30` | Days before expiry that `cert-expiring` starts. |
-| `nginx.certificates.allowOutsideWorkspace` | `false` | Read certificate and key files outside the workspace. |
-| `nginx.completion.enable` | `true` | Context-aware completion. |
-| `nginx.inlayHints.parameterNames` | `true` | Argument names before the arguments of `rewrite`, `add_header`, `map`, … |
-| `nginx.format.alignValues` | `true` | Line up `map`/`geo`/`types`/`split_clients` values when formatting. |
-| `nginx.certView.codeLens` | `true` | Show **Open in CertView** when CertView is installed. |
-| `nginx.trace.server` | `off` | Language server protocol tracing. |
+|---|---|---|
+| `nginx.validate.enable` | `true` | Enable live validation diagnostics in nginx config files. |
+| `nginx.validate.unknownDirectives` | `true` | Warn about directives that are not part of the official nginx documentation. Directives of common third-party modules (Lua, headers-more, Brotli, Passenger, ModSecurity, GeoIP2, VTS) are never reported. |
+| `nginx.validate.ignoredDirectives` | `[]` | Directive names that are never reported as unknown, for example directives of a module you compiled in. Blocks of ignored directives are not checked either. |
+| `nginx.validate.missingCertificates` | `true` | Report `ssl_certificate`, `ssl_certificate_key` and related files that cannot be found next to the config or in the workspace (production paths such as `/etc/nginx/ssl/site.pem` are also searched as `<workspace>/ssl/site.pem`, …). Information only — turn it off when certificates exist only on the server. |
+| `nginx.tls.lint.enable` | `true` | Check `ssl_*` directives against the [TLSRef Configurator](https://configurator.tlsref.org/) profiles (guideline 6.0): deprecated protocols, weak ciphers, HSTS, OCSP stapling, cipher order, DH parameters and session tickets. |
+| `nginx.tls.profile` | `"intermediate"` | Mozilla profile used by the TLS lint. |
+| `nginx.tls.lint.disabledRules` | `[]` | TLS lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-line <rule>` at its end or `# gmm-lint-disable-next-line <rule>` above it. |
+| `nginx.security.lint.enable` | `true` | Report common nginx security misconfigurations: `alias` path traversal, dropped `add_header` headers, upstreams picked from the client's Host header, `allow` without `deny all`, and more ([rules](https://github.com/JuanTorchia/gmm-nginx-vscode/blob/main/docs/security-lint.md)). |
+| `nginx.security.lint.disabledRules` | `[]` | Security lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-line <rule>` at its end or `# gmm-lint-disable-next-line <rule>` above it. |
+| `nginx.cve.enable` | `true` | Report known vulnerabilities ([nginx security advisories](https://nginx.org/en/security_advisories.html)) of the nginx version in use (`#nginx.version#`, or what `nginx -v` prints). Advisories that need a feature, such as HTTP/2 or `resolver`, are only reported when the config uses it. Rule `sec-cve`. |
+| `nginx.version` | `""` | nginx version the config runs on, for example `1.26.2`. Empty: run `nginx -v` (see `#nginx.executablePath#`); when nginx is not installed here, versions are not checked. |
+| `nginx.executablePath` | `""` | nginx binary used to read the version with `nginx -v`. Empty: `nginx` from `PATH`. Only user settings can set it, so a workspace cannot choose which program runs. |
+| `nginx.certificates.diagnostics` | `true` | Inspect the certificates and keys that `ssl_certificate`, `ssl_certificate_key` and the `proxy_`/`grpc_`/`uwsgi_` variants point to: expired or expiring certificates, a key that does not match, `server_name` entries outside the certificate's SANs, and chains that are out of order or lack the intermediate. Only files inside the workspace are read, and private keys are never shown. |
+| `nginx.certificates.expiryWarningDays` | `30` | Warn when a certificate expires within this many days. |
+| `nginx.certificates.allowOutsideWorkspace` | `false` | Also read certificate and key files outside the workspace folders (for example `/etc/letsencrypt/live/…` on this machine) for hovers and diagnostics. Off by default: such files are skipped silently. |
+| `nginx.completion.enable` | `true` | Enable context-aware completion of nginx directives and values. |
+| `nginx.inlayHints.parameterNames` | `true` | Show argument names before the arguments of directives with two or more parameters, such as `rewrite regex: replacement:` or `add_header name: value:`. VS Code's `editor.inlayHints.enabled` also applies. |
+| `nginx.format.alignValues` | `true` | When formatting, line up the values of `map`, `geo`, `types` and `split_clients` entries in one column. |
+| `nginx.certView.codeLens` | `true` | Show an **Open in CertView** CodeLens above `ssl_certificate` and related directives when the [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension is installed. |
+| `nginx.trace.server` | `"off"` | Controls LSP message tracing. Set to `messages` or `verbose` to debug language server communication. |
+<!-- settings:end -->
+
+This table is generated from `package.json` with `npm run docs:generate`; CI rejects stale settings documentation.
+
+## FAQ and troubleshooting
+
+**Why does a `.conf` file have no NGINX features?** Use one of the supported names/directories in [File detection](#file-detection), select **NGINX** in the language picker, or add a `files.associations` rule.
+
+**Why is a production certificate reported missing?** The extension resolves files inside the workspace by default. Disable `nginx.validate.missingCertificates` when the files exist only on the server; only enable `nginx.certificates.allowOutsideWorkspace` if local access is intentional.
+
+**Why is a directive marked unknown?** Official nginx directives and common third-party modules are built in. Add a custom compiled module's names to `nginx.validate.ignoredDirectives`, and [report a false positive](https://github.com/JuanTorchia/gmm-nginx-vscode/issues/new/choose) with the smallest safe configuration.
+
+**Are conversions production-ready?** They are reviewed migration starting points. Unsupported semantics stay as `TODO` comments; validate the result with the target proxy before deployment.
+
+**Where should questions go?** Use [GitHub Discussions](https://github.com/JuanTorchia/gmm-nginx-vscode/discussions) for setup and configuration help. Use the structured issue forms for reproducible defects and focused improvements.
 
 ## Privacy
 
