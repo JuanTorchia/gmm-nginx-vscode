@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx linting plus ingress-nginx migration and Kubernetes Gateway API intelligence for YAML and Helm.",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -135,7 +135,7 @@
         "nginx.tls.lint.enable": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Check `ssl_*` directives against the [Mozilla Server Side TLS guidelines](https://ssl-config.mozilla.org/) (guideline 6.0): deprecated protocols, weak ciphers, HSTS, OCSP stapling, cipher order, DH parameters and session tickets."
+          "markdownDescription": "Check `ssl_*` directives against the [TLSRef Configurator](https://configurator.tlsref.org/) profiles (guideline 6.0): deprecated protocols, weak ciphers, HSTS, OCSP stapling, cipher order, DH parameters and session tickets."
         },
         "nginx.tls.profile": {
           "type": "string",
@@ -350,7 +350,10 @@
     "gateway:generate": "node scripts/generate-gateway-api-catalog.cjs",
     "gateway:check": "node scripts/generate-gateway-api-catalog.cjs --check",
     "gateway:examples": "npm run compile && node scripts/check-gateway-api-examples.cjs",
-    "converter:validate": "npm run compile && node scripts/validate-proxy-conversions.cjs"
+    "converter:validate": "npm run compile && node scripts/validate-proxy-conversions.cjs",
+    "corpus:fetch": "node scripts/fetch-real-world-corpus.cjs",
+    "corpus:test": "npm run build:server && node scripts/test-real-world-corpus.cjs",
+    "corpus:check": "npm run corpus:fetch && npm run corpus:test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -1,7 +1,7 @@
 # TLS lint (Mozilla profiles)
 
 The TLS lint checks `ssl_*` directives against the
-[Mozilla Server Side TLS guidelines](https://ssl-config.mozilla.org/guidelines/latest.json).
+[TLSRef Server Side TLS guidelines](https://docs.tlsref.org/).
 The same rules ship in [gmm-haproxy-vscode](https://github.com/JuanTorchia/gmm-haproxy-vscode);
 this page is the contract both extensions keep aligned: rule IDs, settings,
 suppression comments and message wording. Change it in both repositories at once.

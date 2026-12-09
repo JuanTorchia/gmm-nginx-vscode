@@ -59,6 +59,12 @@ jobs:
       - name: Unit tests
         run: npm run test:unit -- --coverage
 
+      - name: Exercise the pinned real-world corpus
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run corpus:check
+
       - name: Validate converted proxy configs
         if: matrix.os == 'ubuntu-latest'
         run: npm run converter:validate
@@ -68,6 +74,12 @@ jobs:
 
       - name: Integration tests (Linux)
         if: matrix.os == 'ubuntu-latest'
+        run: xvfb-run -a npm run test:integration
+
+      - name: Integration tests at the minimum VS Code engine
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          VSCODE_VERSION: '1.110.0'
         run: xvfb-run -a npm run test:integration
 
       - name: Package extension (dry-run)

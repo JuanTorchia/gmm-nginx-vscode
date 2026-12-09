@@ -19,12 +19,15 @@ Press F5 in VS Code with the repository open, or package with `npm run package`.
 | `npm run compile` | `tsc -b` type check of client and server |
 | `npm run test:unit` | Jest: parser, catalog, every rule, providers, formatter safety, real-world configs |
 | `npm run test:integration` | VS Code integration tests (`xvfb-run -a` on Linux) |
+| `npm run corpus:check` | Fetch 139 checksum-pinned nginx/YAML files and run the bundled LSP over all of them, including startup and large-file budgets |
 | `npm run package:check` | Inspects the VSIX against an allowlist and size ceiling |
 | `npm run ingress:check` | Rebuilds the pinned final ingress-nginx annotation catalog and mapping and fails on drift |
 
 ## Test fixtures
 
 `test/fixtures` holds real-world configs (Debian defaults, Certbot, PHP-FPM, Docker image, stream, mail, OpenResty, a kitchen sink). Every one of them passes `nginx -t` on nginx 1.31 and must stay free of diagnostics (`test/validator/realConfigs.test.ts`). When you add a rule, add a fixture that exercises the valid side of it too. The TLS lint is off in that test (the Debian defaults still enable TLSv1); `test/fixtures/mozilla` holds generator output that must stay clean with it on.
+
+`test/corpus/sources.json` pins four public repositories and their licenses. `npm run corpus:fetch` downloads 139 selected nginx configs, ingress manifests and Gateway API examples into the ignored `test/corpus/files` directory; `npm run corpus:test` opens every file through the bundled LSP and enforces sub-second startup and 5,001-line diagnostic budgets. Update a revision deliberately and review the resulting diagnostics instead of following a moving branch in CI.
 
 ## Directive catalog
 

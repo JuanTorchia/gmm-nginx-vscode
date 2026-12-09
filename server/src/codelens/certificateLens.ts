@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'url';
 import { CodeLens } from 'vscode-languageserver-types';
-import { daysLeft } from '../certificates/analysis';
+import { certificateValidTo, daysLeft } from '../certificates/analysis';
 import { CertificateLoader } from '../certificates/certificateLoader';
 import { NginxDocument } from '../parser/ast';
 import { walkDirectives } from '../parser/parser';
@@ -62,6 +62,6 @@ function expiryNote(loader: CertificateLoader | undefined, reference: string, no
   const leaf = loader?.certificates(reference)?.certificates[0];
   if (!leaf) return '';
   const days = daysLeft(leaf, now);
-  if (leaf.validToDate.getTime() <= now.getTime()) return ' · expired';
+  if (certificateValidTo(leaf).getTime() <= now.getTime()) return ' · expired';
   return days === 0 ? ' · expires today' : ` · expires in ${days} day${days === 1 ? '' : 's'}`;
 }

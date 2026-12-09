@@ -54,6 +54,11 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
+      - name: Exercise the pinned real-world corpus
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run corpus:check
+
       - name: Validate converted proxy configs
         run: npm run converter:validate
 

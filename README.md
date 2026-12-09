@@ -18,7 +18,7 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 The popular nginx extensions highlight syntax and stop there; most have not been updated in years and none checks directives against the documentation. This one ships a language server with a catalog of **all 841 directives of nginx and its official modules** (generated from nginx.org: syntax, default, context, module), and uses it to validate, complete and document your config.
 
-It was tuned against more than 450 real-world configs (Debian/Ubuntu defaults, the official Docker image, Certbot, h5bp, Mastodon, Discourse, Nextcloud, linuxserver's 400+ reverse-proxy confs, OpenResty) so that **valid configs produce zero diagnostics**.
+It is continuously exercised against 139 pinned real-world nginx configs and Kubernetes manifests from h5bp, linuxserver.io, ingress-nginx and Gateway API, in addition to checked-in Debian, Docker, stream, mail and OpenResty fixtures.
 
 ## Features
 
@@ -60,9 +60,9 @@ Contexts follow the docs exactly, including `http` vs `stream` vs `mail` (`serve
 
 Directives of common third-party modules (Lua/OpenResty, headers-more, Brotli, Passenger, ModSecurity, GeoIP2, VTS, set-misc, …) are never reported, Lua blocks are skipped verbatim, and you can add your own module's directives to `nginx.validate.ignoredDirectives`.
 
-### TLS lint against the Mozilla guidelines
+### TLS lint against the TLSRef guidelines
 
-`ssl_*` directives are checked against the [Mozilla Server Side TLS](https://ssl-config.mozilla.org/) profile you pick in `nginx.tls.profile` (`intermediate`, the default, or `modern`; guideline 6.0). The same rules run in [HAProxy Config](https://github.com/JuanTorchia/gmm-haproxy-vscode).
+`ssl_*` directives are checked against the [TLSRef Configurator](https://configurator.tlsref.org/) profile you pick in `nginx.tls.profile` (`intermediate`, the default, or `modern`; guideline 6.0). The same rules run in [HAProxy Config](https://github.com/JuanTorchia/gmm-haproxy-vscode).
 
 | Rule | Severity | Example |
 | --- | --- | --- |
@@ -168,7 +168,7 @@ Only the directives valid in the current block (`http`, `server`, `location`, `u
 
 ![Formatting](docs/images/formatting.png)
 
-**Format Document** re-indents by block depth and trims trailing whitespace. It never joins, splits, adds or removes lines, never touches the text of comments, multi-line strings or Lua code, and running it twice changes nothing. It is tested for exactly that on every fixture and on 560+ real configs.
+**Format Document** re-indents by block depth and trims trailing whitespace. It never joins, splits, adds or removes lines, never touches the text of comments, multi-line strings or Lua code, and running it twice changes nothing. It is tested for exactly that on every checked-in fixture, while the full language server runs over the pinned corpus in CI.
 
 With `nginx.format.alignValues` (on by default) the values of `map`, `geo`, `types` and `split_clients` entries are lined up in one column; keys longer than 40 characters keep a single space.
 
@@ -252,6 +252,7 @@ npm run catalog:generate  # refresh the directive catalog from nginx.org
 npm run tls:generate      # refresh the Mozilla TLS profiles (pinned guideline)
 npm run ingress:generate  # refresh the final ingress-nginx catalog and mapping
 npm run converter:validate # convert the real-config corpus and validate both targets
+npm run corpus:check       # fetch 139 pinned public fixtures and exercise the LSP
 ```
 
 See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/ingress-nginx-migration.md](docs/ingress-nginx-migration.md), [docs/tls-lint.md](docs/tls-lint.md), [docs/security-lint.md](docs/security-lint.md) and [docs/certificates.md](docs/certificates.md).

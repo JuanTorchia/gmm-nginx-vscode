@@ -1,0 +1,38 @@
+[
+  {
+    "repo": "h5bp/server-configs-nginx",
+    "revision": "73a91b4b2b74271703f49561e82ce1c08d0b1f5b",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/h5bp/server-configs-nginx/blob/73a91b4b2b74271703f49561e82ce1c08d0b1f5b/LICENSE.txt",
+    "kind": "nginx",
+    "pathPattern": "(?:^|/)(?:nginx\\.conf|mime\\.types|fastcgi_params)$|\\.(?:conf|nginx)$",
+    "maxFiles": 40
+  },
+  {
+    "repo": "linuxserver/reverse-proxy-confs",
+    "revision": "76eed75fdf5da41de268a61c6df673cb8ae6f5ba",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://github.com/linuxserver/reverse-proxy-confs/blob/76eed75fdf5da41de268a61c6df673cb8ae6f5ba/LICENSE",
+    "kind": "nginx",
+    "pathPattern": "\\.conf(?:\\.sample)?$",
+    "maxFiles": 50
+  },
+  {
+    "repo": "kubernetes/ingress-nginx",
+    "revision": "dbb11b92ddb77bee9c35e462479129354c84f939",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/kubernetes/ingress-nginx/blob/dbb11b92ddb77bee9c35e462479129354c84f939/LICENSE",
+    "kind": "yaml",
+    "pathPattern": "^docs/examples/.*\\.ya?ml$",
+    "maxFiles": 25
+  },
+  {
+    "repo": "kubernetes-sigs/gateway-api",
+    "revision": "ab984435fdaf5f70aa72c04eb9c64c0f2d1b00c9",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/kubernetes-sigs/gateway-api/blob/ab984435fdaf5f70aa72c04eb9c64c0f2d1b00c9/LICENSE",
+    "kind": "yaml",
+    "pathPattern": "^examples/standard/.*\\.ya?ml$",
+    "maxFiles": 25
+  }
+]

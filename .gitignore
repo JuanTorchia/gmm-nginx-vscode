@@ -7,6 +7,8 @@ out/
 *.vsix
 .vscode-test/
 coverage/
+test/corpus/files/
+test/corpus/manifest.json
 .env
 .env.*
 !.env.example

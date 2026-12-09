@@ -3,9 +3,24 @@ import { X509Certificate } from 'crypto';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Node 24 exposes Date fields; VS Code 1.110's Node 22 runtime only exposes the legacy strings. */
+export function certificateValidFrom(certificate: X509Certificate): Date {
+  return certificateDate(certificate, 'validFromDate', certificate.validFrom);
+}
+
+/** Node 24 exposes Date fields; VS Code 1.110's Node 22 runtime only exposes the legacy strings. */
+export function certificateValidTo(certificate: X509Certificate): Date {
+  return certificateDate(certificate, 'validToDate', certificate.validTo);
+}
+
+function certificateDate(certificate: X509Certificate, property: 'validFromDate' | 'validToDate', legacy: string): Date {
+  const modern = (certificate as X509Certificate & Partial<Record<typeof property, Date>>)[property];
+  return modern instanceof Date && Number.isFinite(modern.getTime()) ? modern : new Date(legacy);
+}
+
 /** Whole days until the certificate expires; negative once it has. */
 export function daysLeft(certificate: X509Certificate, now: Date): number {
-  return Math.floor((certificate.validToDate.getTime() - now.getTime()) / DAY_MS);
+  return Math.floor((certificateValidTo(certificate).getTime() - now.getTime()) / DAY_MS);
 }
 
 /** One line per RDN joined with ", " (`CN=example.test, O=GMM`). */
