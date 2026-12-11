@@ -4,6 +4,13 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-11
+
+### Added
+
+- **NGINX: Test Configuration (nginx -t)** from the Command Palette and the editor and Explorer context menus, as in the JetBrains plugin. It tests the current file when nginx can load it on its own (a top-level `events`, `http` or `stream` block), otherwise the workspace's `nginx.conf`. `nginx.testRunner` chooses a local nginx (`nginx.executablePath`), a Docker image (`nginx.dockerImage`, default `nginx:stable-alpine`) with the config folder mounted read-only and no network, or `docker exec` in a running container (`nginx.dockerContainer`). The output goes to the *NGINX: nginx -t* output channel and the line nginx blames gets an error diagnostic with a *Go to* link.
+- **NGINX: Follow nginx Log…** tails the `error_log`/`access_log` files the workspace's configs write to, any log file, or `docker logs --follow` of `nginx.dockerContainer` in a terminal tab.
+
 ## [0.8.3] - 2026-12-11
 
 ### Added

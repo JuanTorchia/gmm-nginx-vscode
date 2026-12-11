@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx linting plus ingress-nginx migration and Kubernetes Gateway API intelligence for YAML and Helm.",
-  "version": "0.8.3",
+  "version": "0.9.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -220,7 +220,35 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "markdownDescription": "nginx binary used to read the version with `nginx -v`. Empty: `nginx` from `PATH`. Only user settings can set it, so a workspace cannot choose which program runs."
+          "markdownDescription": "nginx binary used by **NGINX: Test Configuration** (`nginx -t`) and to read the version with `nginx -v`. Empty: `nginx` from `PATH`. Only user settings can set it, so a workspace cannot choose which program runs."
+        },
+        "nginx.testRunner": {
+          "type": "string",
+          "enum": [
+            "local",
+            "docker-image",
+            "docker-container"
+          ],
+          "enumDescriptions": [
+            "Local nginx (`nginx.executablePath`).",
+            "Docker image (`nginx.dockerImage`) with the config folder mounted read-only and no network: no nginx install needed.",
+            "`docker exec` in a running container (`nginx.dockerContainer`)."
+          ],
+          "default": "local",
+          "scope": "machine",
+          "markdownDescription": "Where **NGINX: Test Configuration** runs `nginx -t`: `local` uses `#nginx.executablePath#`; `docker-image` runs `#nginx.dockerImage#` with the config folder mounted read-only at `/etc/nginx` and no network, so nginx does not need to be installed; `docker-container` runs `docker exec` in `#nginx.dockerContainer#`. Only user settings can set it."
+        },
+        "nginx.dockerImage": {
+          "type": "string",
+          "default": "nginx:stable-alpine",
+          "scope": "machine",
+          "markdownDescription": "Docker image for `nginx.testRunner` `docker-image`. Only user settings can set it, so a workspace cannot choose which image runs."
+        },
+        "nginx.dockerContainer": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Name or ID of a running container, for `docker exec … nginx -t` (`nginx.testRunner` `docker-container`) and **NGINX: Follow nginx Log…**. Only user settings can set it."
         },
         "nginx.certificates.diagnostics": {
           "type": "boolean",
@@ -294,6 +322,14 @@
       {
         "command": "nginx.convertToTraefik",
         "title": "NGINX: Convert server block to Traefik dynamic config (YAML)"
+      },
+      {
+        "command": "nginx.testConfiguration",
+        "title": "NGINX: Test Configuration (nginx -t)"
+      },
+      {
+        "command": "nginx.followLog",
+        "title": "NGINX: Follow nginx Log…"
       }
     ],
     "menus": {
@@ -317,6 +353,18 @@
           "command": "nginx.convertToTraefik",
           "when": "editorLangId == nginx",
           "group": "migration@11"
+        },
+        {
+          "command": "nginx.testConfiguration",
+          "when": "editorLangId == nginx",
+          "group": "nginx@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "nginx.testConfiguration",
+          "when": "resourceLangId == nginx",
+          "group": "nginx@1"
         }
       ]
     }

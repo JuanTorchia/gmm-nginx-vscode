@@ -265,4 +265,25 @@ suite('nginx extension', () => {
     assert.ok(markdown.includes('DNS:www.example.test'), markdown);
     assert.ok(markdown.includes('command:nginx.openInCertView'), markdown);
   });
+
+  test('maps nginx -t errors to a diagnostic on the blamed line', async function () {
+    if (process.platform === 'win32') this.skip();
+    const nginx = vscode.workspace.getConfiguration('nginx');
+    await nginx.update('executablePath', path.join(FIXTURES, 'nginx-t', 'fake-nginx'), vscode.ConfigurationTarget.Global);
+    try {
+      const config = vscode.Uri.file(path.join(FIXTURES, 'nginx-t', 'nginx.conf'));
+      // The error message waits for a click, so the command is not awaited.
+      void vscode.commands.executeCommand('nginx.testConfiguration', config);
+      const found = await waitFor(
+        () => vscode.languages.getDiagnostics(config).filter((d) => d.source === 'nginx -t'),
+        (d) => d.length > 0
+      );
+      assert.deepStrictEqual(
+        found.map((d) => [d.range.start.line, d.message]),
+        [[1, 'unknown directive "foo"']]
+      );
+    } finally {
+      await nginx.update('executablePath', undefined, vscode.ConfigurationTarget.Global);
+    }
+  });
 });

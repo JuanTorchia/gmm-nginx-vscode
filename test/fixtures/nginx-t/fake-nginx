@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stands in for nginx in the integration test: rejects line 2 of the config passed with -c.
+echo "nginx: [emerg] unknown directive \"foo\" in $3:2" >&2
+echo "nginx: configuration file $3 test failed" >&2
+exit 1
