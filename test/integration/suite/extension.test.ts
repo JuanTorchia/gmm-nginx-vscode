@@ -38,7 +38,7 @@ suite('nginx extension', () => {
 
   test('detects nginx files by name and folder', async () => {
     assert.ok(vscode.extensions.getExtension(EXTENSION_ID), 'extension not found');
-    for (const file of ['debian/nginx.conf', 'debian/sites-available/default', 'debian/conf.d/performance.conf', 'docker/templates/default.conf.template']) {
+    for (const file of ['debian/nginx.conf', 'debian/sites-available/default', 'debian/conf.d/performance.conf', 'docker/templates/default.conf.template', 'ansible/roles/nginx/templates/vhost.conf.j2']) {
       const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(FIXTURES, file)));
       assert.strictEqual(doc.languageId, 'nginx', file);
     }

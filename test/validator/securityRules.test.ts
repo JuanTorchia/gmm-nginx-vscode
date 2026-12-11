@@ -19,6 +19,7 @@ describe('valid configs stay quiet', () => {
     'docker/default.conf',
     'docker/spa.conf',
     'docker/templates/default.conf.template',
+    'ansible/roles/nginx/templates/vhost.conf.j2',
     'stream/nginx.conf',
     'openresty.conf',
     'kitchen-sink.conf',
