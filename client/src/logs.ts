@@ -20,26 +20,25 @@ export class FileTail {
   constructor(private readonly file: string) {}
 
   read(): string {
-    let length: number;
+    let fd: number;
     try {
       // eslint-disable-next-line security/detect-non-literal-fs-filename -- the log file the user chose to follow
-      length = fs.statSync(this.file).size;
+      fd = fs.openSync(this.file, 'r');
     } catch {
       this.position = 0;
       return '';
     }
-    if (this.position === undefined) this.position = Math.max(0, length - INITIAL_BYTES);
-    if (length < this.position) this.position = 0;
-    if (length === this.position) return '';
-    const buffer = Buffer.alloc(length - this.position);
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the log file the user chose to follow
-    const fd = fs.openSync(this.file, 'r');
     try {
-      fs.readSync(fd, buffer, 0, buffer.length, this.position);
+      const length = fs.fstatSync(fd).size;
+      if (this.position === undefined) this.position = Math.max(0, length - INITIAL_BYTES);
+      if (length < this.position) this.position = 0;
+      if (length === this.position) return '';
+      const buffer = Buffer.alloc(length - this.position);
+      const read = fs.readSync(fd, buffer, 0, buffer.length, this.position);
+      this.position += read;
+      return buffer.toString('utf8', 0, read);
     } finally {
       fs.closeSync(fd);
     }
-    this.position = length;
-    return buffer.toString('utf8');
   }
 }
