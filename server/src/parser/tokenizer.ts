@@ -11,7 +11,12 @@ export interface Lexeme {
   readonly range: Range;
   /** Set when a quoted word reaches the end of the file without its closing quote. */
   readonly unterminated?: boolean;
+  /** Set when an unquoted word continues past a regex quantifier such as `{2,3}`, which nginx reads as a block. */
+  readonly unquotedBrace?: boolean;
 }
+
+/** A regex quantifier right after a word character: `{2}`, `{2,}`, `{2,3}`. */
+const QUANTIFIER = /^\{\d+(?:,\d*)?\}/;
 
 const SPECIAL: Record<string, LexemeKind> = { ';': 'semicolon', '{': 'open', '}': 'close' };
 
@@ -109,6 +114,7 @@ export class Tokenizer {
 
   private readWord(start: Position): Lexeme {
     const begin = this.offset;
+    let unquotedBrace = false;
     while (this.offset < this.text.length) {
       const ch = this.text[this.offset];
       if (/\s/.test(ch) || ch === ';' || ch === '{' || ch === '}') {
@@ -117,13 +123,21 @@ export class Tokenizer {
           this.skipVariableBraces();
           continue;
         }
+        // `^/a{2,3}$`: nginx would open a block here; keep the regex whole and let the parser report it.
+        const quantifier = ch === '{' ? QUANTIFIER.exec(this.text.slice(this.offset, this.offset + 24)) : null;
+        if (quantifier) {
+          unquotedBrace = true;
+          for (let i = 0; i < quantifier[0].length; i++) this.advance();
+          continue;
+        }
         break;
       }
       if (ch === '\\' && this.offset + 1 < this.text.length) this.advance();
       this.advance();
     }
     const text = this.text.slice(begin, this.offset);
-    return { kind: 'word', text, value: text, quoted: false, range: { start, end: this.position() } };
+    const lexeme: Lexeme = { kind: 'word', text, value: text, quoted: false, range: { start, end: this.position() } };
+    return unquotedBrace ? { ...lexeme, unquotedBrace } : lexeme;
   }
 
   private skipVariableBraces(): void {

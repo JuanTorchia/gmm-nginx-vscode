@@ -68,6 +68,7 @@ export function parseNginx(text: string, uri: string): NginxDocument {
         break;
       case 'word':
         if (lexeme.unterminated) errors.push({ message: 'Unterminated quoted string.', range: lexeme.range });
+        if (lexeme.unquotedBrace) errors.push(unquotedRegexError(lexeme));
         pending.push(lexeme);
         break;
       case 'semicolon':
@@ -134,6 +135,16 @@ export function parseNginx(text: string, uri: string): NginxDocument {
   }
 
   return { uri, directives: root, comments, errors, lineCount: text.split('\n').length };
+}
+
+function unquotedRegexError(lexeme: Lexeme): ParseError {
+  const quote = lexeme.text.includes('"') ? "'" : '"';
+  const quoted = `${quote}${lexeme.text}${quote}`;
+  return {
+    message: `Regular expression "${lexeme.text}" contains "{" or "}": enclose it in quotes (${quoted}), otherwise nginx reads the brace as a block.`,
+    range: lexeme.range,
+    fix: { title: 'Enclose the regular expression in quotes', newText: quoted },
+  };
 }
 
 /** Ansible and other Jinja templates: `site.conf.j2`, `nginx.conf.j2`, `app.nginx.j2`. */
