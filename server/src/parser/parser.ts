@@ -30,7 +30,15 @@ interface MutableBlock {
  * parse errors and the rest of the file is still parsed.
  */
 export function parseNginx(text: string, uri: string): NginxDocument {
-  const tokenizer = new Tokenizer(text);
+  const jinja = isJinjaTemplate(uri);
+  const lines = jinja ? text.split('\n') : [];
+  const tokenizer = new Tokenizer(jinja ? maskJinja(text) : text);
+  // Tokens show the template's own text; their value keeps the `${...}` placeholder.
+  const toToken = (lexeme: Lexeme): Token => {
+    const { start, end } = lexeme.range;
+    const source = jinja && start.line === end.line ? lines[start.line].slice(start.character, end.character) : lexeme.text;
+    return { text: source, value: lexeme.value, quoted: lexeme.quoted, range: lexeme.range };
+  };
   const root: MutableDirective[] = [];
   const comments: Comment[] = [];
   const errors: ParseError[] = [];
@@ -60,6 +68,7 @@ export function parseNginx(text: string, uri: string): NginxDocument {
         break;
       case 'word':
         if (lexeme.unterminated) errors.push({ message: 'Unterminated quoted string.', range: lexeme.range });
+        if (lexeme.unquotedBrace) errors.push(unquotedRegexError(lexeme));
         pending.push(lexeme);
         break;
       case 'semicolon':
@@ -128,8 +137,33 @@ export function parseNginx(text: string, uri: string): NginxDocument {
   return { uri, directives: root, comments, errors, lineCount: text.split('\n').length };
 }
 
-function toToken(lexeme: Lexeme): Token {
-  return { text: lexeme.text, value: lexeme.value, quoted: lexeme.quoted, range: lexeme.range };
+function unquotedRegexError(lexeme: Lexeme): ParseError {
+  const quote = lexeme.text.includes('"') ? "'" : '"';
+  const quoted = `${quote}${lexeme.text}${quote}`;
+  return {
+    message: `Regular expression "${lexeme.text}" contains "{" or "}": enclose it in quotes (${quoted}), otherwise nginx reads the brace as a block.`,
+    range: lexeme.range,
+    fix: { title: 'Enclose the regular expression in quotes', newText: quoted },
+  };
+}
+
+/** Ansible and other Jinja templates: `site.conf.j2`, `nginx.conf.j2`, `app.nginx.j2`. */
+export function isJinjaTemplate(uri: string): boolean {
+  return /\.j2$/i.test(uri);
+}
+
+/**
+ * Hides Jinja syntax without moving any character: `{{ expr }}` becomes a
+ * `${expr}` placeholder that rules already skip like an envsubst variable, and
+ * `{% tag %}` / `{# comment #}` become blanks. Line breaks stay where they are.
+ */
+export function maskJinja(text: string): string {
+  return text
+    .replace(/\{%[\s\S]*?%\}|\{#[\s\S]*?#\}/g, (tag) => tag.replace(/[^\r\n]/g, ' '))
+    .replace(/\{\{[^\r\n]*?\}\}/g, (expression) => {
+      const name = expression.slice(2, -2).trim().replace(/\W/g, '_');
+      return `\${${name.padEnd(expression.length - 3, '_').slice(0, expression.length - 3)}}`;
+    });
 }
 
 function endPosition(text: string): Range['end'] {

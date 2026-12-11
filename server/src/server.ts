@@ -34,6 +34,7 @@ import { DocumentPipeline } from './documentPipeline';
 import { DocumentState } from './documentState';
 import { provideFoldingRanges } from './folding/foldingProvider';
 import { formatEdits } from './formatting/formatter';
+import { isJinjaTemplate } from './parser/parser';
 import { provideCertificateHover } from './hover/certificateHover';
 import { provideHover } from './hover/hoverProvider';
 import { provideIngressCodeActions, provideIngressCompletions, provideIngressHover } from './ingress/providers';
@@ -244,7 +245,7 @@ connection.onSignatureHelp((params): SignatureHelp | null => {
 connection.onDocumentFormatting((params): TextEdit[] => {
   const doc = documents.get(params.textDocument.uri);
   if (doc && (documentState.ingressCache.has(params.textDocument.uri) || documentState.gatewayCache.has(params.textDocument.uri))) return [];
-  return doc ? formatEdits(doc.getText(), { ...params.options, alignValues: settings.alignValues }) : [];
+  return doc ? formatEdits(doc.getText(), { ...params.options, alignValues: settings.alignValues, jinja: isJinjaTemplate(doc.uri) }) : [];
 });
 
 connection.onRequest('nginx/ingressMigrationReport', (): string => createIngressMigrationReport(workspaceRoots, documents.all()));

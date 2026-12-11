@@ -1,0 +1,34 @@
+# {{ ansible_managed }}
+{# Rendered by the Ansible template module. #}
+upstream {{ app_name }}_backend {
+{% for host in groups['app'] %}
+    server {{ hostvars[host].ansible_host }}:{{ app_port | default(8080) }};
+{% endfor %}
+    keepalive {{ upstream_keepalive }};
+}
+
+server {
+    listen {{ nginx_port }};
+{% if nginx_tls_enabled %}
+    listen {{ nginx_tls_port }} ssl;
+    ssl_certificate     {{ tls_cert_path }};
+    ssl_certificate_key {{ tls_key_path }};
+    ssl_protocols       {{ tls_protocols | join(' ') }};
+{% endif %}
+    server_name {{ server_names | join(' ') }};
+    client_max_body_size {{ max_body_size }};
+    add_header Strict-Transport-Security "max-age={{ hsts_max_age }}" always;
+
+    location / {
+        root {{ web_root }};
+        index index.html;
+    }
+
+{%- for path, target in proxied_paths.items() %}
+    location {{ path }} {
+        proxy_pass http://{{ app_name }}_backend{{ target }};
+        proxy_set_header Host $host;
+        proxy_read_timeout {{ proxy_timeout }};
+    }
+{%- endfor %}
+}

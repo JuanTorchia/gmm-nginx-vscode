@@ -245,6 +245,15 @@ describe('envsubst templates', () => {
     expect(describe_(lintFixture('docker/templates/default.conf.template', { missingCertificates: false }))).toEqual([]);
   });
 
+  it('skips Jinja expressions of Ansible templates', () => {
+    expect(describe_(lintFixture('ansible/roles/nginx/templates/vhost.conf.j2', { missingCertificates: false }))).toEqual([]);
+  });
+
+  it('still checks literal values in a Jinja template', () => {
+    const text = main(`server { listen {{ port }} ssl; ${HSTS} ssl_protocols TLSv1 TLSv1.2; ssl_ciphers {{ ciphers }}; }`);
+    expect(codes(lint(text, {}, fixturePath('ansible/site.conf.j2')))).toEqual(['tls-weak-protocol']);
+  });
+
   it('still checks literal values in a template', () => {
     expect(codes(lint(main(`server { listen \${PORT} ssl; ${HSTS} ssl_protocols TLSv1 TLSv1.2; ssl_ciphers \${CIPHERS}; }`)))).toEqual(['tls-weak-protocol']);
   });

@@ -1,5 +1,6 @@
 import * as path from 'path';
 import { DiagnosticSeverity } from 'vscode-languageserver-types';
+import { provideQuickFixes } from '../../server/src/codeactions/quickFixProvider';
 import { codes, fixturePath, lint, lintFixture } from '../helpers/lint';
 
 const main = (body: string): string => `events {}\nhttp {\n${body}\n}\n`;
@@ -78,6 +79,28 @@ describe('proxy_pass scheme', () => {
 });
 
 describe('structure', () => {
+  it('asks to quote a regular expression with a {n,m} quantifier', () => {
+    const text = main('server { location ~ ^/a{2,3}$ { return 200; } }');
+    const diagnostics = lint(text);
+    expect(diagnostics.map((d) => [d.code, d.message])).toEqual([
+      ['syntax', 'Regular expression "^/a{2,3}$" contains "{" or "}": enclose it in quotes ("^/a{2,3}$"), otherwise nginx reads the brace as a block.'],
+    ]);
+    expect(diagnostics[0]!.range).toEqual({ start: { line: 2, character: 20 }, end: { line: 2, character: 29 } });
+    const [action] = provideQuickFixes('file:///a.conf', diagnostics);
+    expect(action).toMatchObject({ title: 'Enclose the regular expression in quotes', kind: 'quickfix' });
+    expect(action!.edit!.changes!['file:///a.conf']).toEqual([{ range: diagnostics[0]!.range, newText: '"^/a{2,3}$"' }]);
+  });
+
+  it('quotes regex quantifiers in rewrite and server_name, with single quotes when needed', () => {
+    const text = main('server { server_name ~^www\\d{1,}\\.example\\.com$; rewrite ^/(\\w{3})/"x" /$1 last; }');
+    const fixes = provideQuickFixes('file:///a.conf', lint(text)).map((a) => a.edit!.changes!['file:///a.conf']![0]!.newText);
+    expect(fixes).toEqual(['"~^www\\d{1,}\\.example\\.com$"', `'^/(\\w{3})/"x"'`]);
+  });
+
+  it('accepts a quoted regular expression with braces', () => {
+    expect(lint(main('server { location ~ "^/a{2,3}$" { return 200; } }'))).toEqual([]);
+  });
+
   it('reports unclosed blocks as errors', () => {
     expect(codes(lint('events {}\nhttp {\n server {\n listen 80;\n}\n'))).toEqual(['syntax']);
   });

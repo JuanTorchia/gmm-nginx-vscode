@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx linting plus ingress-nginx migration and Kubernetes Gateway API intelligence for YAML and Helm.",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -87,7 +87,9 @@
           "**/conf.d/*.conf",
           "**/*.nginx.conf",
           "**/*.conf.template",
-          "**/nginx/**/*.template"
+          "**/nginx/**/*.template",
+          "**/*.conf.j2",
+          "**/*.nginx.j2"
         ],
         "configuration": "./language-configuration.json",
         "firstLine": "^\\s*(?:user\\s+\\S+.*;|worker_processes\\s|events\\s*\\{|http\\s*\\{|#\\s*nginx\\b)"

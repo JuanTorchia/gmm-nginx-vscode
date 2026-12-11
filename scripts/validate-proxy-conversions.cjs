@@ -52,7 +52,8 @@ function fixtureFiles(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const absolute = path.join(directory, entry.name);
     if (entry.isDirectory() && !['certs', 'ingress'].includes(entry.name)) files.push(...fixtureFiles(absolute));
-    else if (entry.isFile() && !/\.(?:json|pem|yaml|yml)$/.test(entry.name)) files.push(absolute);
+    // Jinja templates (`*.j2`) only become a config Caddy can load once Ansible renders them.
+    else if (entry.isFile() && !/\.(?:json|pem|yaml|yml|j2)$/.test(entry.name)) files.push(absolute);
   }
   return files.sort();
 }

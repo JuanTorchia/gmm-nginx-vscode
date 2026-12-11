@@ -231,7 +231,7 @@ The seven commented files in [`examples/`](examples/) are opened by the real VS 
 
 ## File detection
 
-The `nginx` language is used for `nginx.conf`, `nginx*.conf`, `*.nginx`, `*.nginxconf`, `fastcgi_params`, `fastcgi.conf`, `scgi_params`, `uwsgi_params`, `proxy_params`, and any file under `sites-available/`, `sites-enabled/`, `conf.d/*.conf` or an `nginx/` folder. Templates of the official Docker image (`*.conf.template`, and `*.template` under an `nginx/` folder) are nginx too: their `${VAR}` placeholders are left alone, and the TLS lint skips values that envsubst only fills in when the container starts. For other names, pick **NGINX** in the language picker or add a `files.associations` entry:
+The `nginx` language is used for `nginx.conf`, `nginx*.conf`, `*.nginx`, `*.nginxconf`, `fastcgi_params`, `fastcgi.conf`, `scgi_params`, `uwsgi_params`, `proxy_params`, and any file under `sites-available/`, `sites-enabled/`, `conf.d/*.conf` or an `nginx/` folder. Templates of the official Docker image (`*.conf.template`, and `*.template` under an `nginx/` folder) are nginx too: their `${VAR}` placeholders are left alone, and the TLS lint skips values that envsubst only fills in when the container starts. Ansible/Jinja templates (`*.conf.j2`, `*.nginx.j2`) work the same way: `{{ expr }}` counts as a placeholder and `{% %}` / `{# #}` tags are ignored by validation and formatting. For other names, pick **NGINX** in the language picker or add a `files.associations` entry:
 
 ```json
 "files.associations": { "*.tmpl": "nginx" }

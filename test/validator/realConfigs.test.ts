@@ -15,6 +15,7 @@ const VALID_CONFIGS = [
   'docker/default.conf',
   'docker/spa.conf',
   'docker/templates/default.conf.template',
+  'ansible/roles/nginx/templates/vhost.conf.j2',
   'stream/nginx.conf',
   'stream/stream.d.conf',
   'openresty.conf',

@@ -1,5 +1,5 @@
 import { TextEdit } from 'vscode-languageserver-types';
-import { isRawBlockDirective, parseNginx, walkDirectives } from '../parser/parser';
+import { isRawBlockDirective, maskJinja, parseNginx, walkDirectives } from '../parser/parser';
 import { Lexeme, Tokenizer } from '../parser/tokenizer';
 
 export interface FormatOptions {
@@ -7,6 +7,8 @@ export interface FormatOptions {
   readonly insertSpaces: boolean;
   /** Line up the values of `map`, `geo`, `types` and `split_clients` entries in one column. */
   readonly alignValues?: boolean;
+  /** The text is a Jinja template (`*.j2`): its `{{ }}`, `{% %}` and `{# #}` do not count as braces. */
+  readonly jinja?: boolean;
 }
 
 /** Blocks whose entries are `key value;` pairs. */
@@ -39,9 +41,10 @@ interface LineLayout {
  */
 export function formatText(text: string, options: FormatOptions): string {
   const lines = text.split('\n');
-  const layout = analyze(text, lines);
+  const source = options.jinja ? maskJinja(text) : text;
+  const layout = analyze(source, lines);
   const unit = options.insertSpaces ? ' '.repeat(options.tabSize) : '\t';
-  const alignments = options.alignValues ? alignmentsOf(text) : new Map<number, Alignment>();
+  const alignments = options.alignValues ? alignmentsOf(source) : new Map<number, Alignment>();
   return lines.map((line, index) => formatLine(alignLine(line, alignments.get(index)), layout[index], unit)).join('\n');
 }
 

@@ -1,3 +1,6 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { pathToFileURL } from 'url';
 import { parseNginx, walkDirectives, directiveAt } from '../../server/src/parser/parser';
 import { Tokenizer } from '../../server/src/parser/tokenizer';
 
@@ -96,5 +99,40 @@ describe('parser', () => {
     expect(directiveAt(doc.directives, 1, 4)!.name).toBe('listen');
     expect(directiveAt(doc.directives, 0, 2)!.name).toBe('server');
     expect(directiveAt(doc.directives, 5, 0)).toBeUndefined();
+  });
+});
+
+describe('Jinja templates', () => {
+  const template = [
+    '# {{ ansible_managed }}',
+    '{% if tls %}',
+    'server {',
+    '    listen {{ port | default(443) }} ssl;',
+    '    server_name {{ names | join(" ") }} www.{{ domain }};',
+    '{# comment #}',
+    '}',
+    '{% endif %}',
+    '',
+  ].join('\n');
+
+  it('treats {{ }} as a placeholder and skips {% %} and {# #} in .j2 files', () => {
+    const doc = parseNginx(template, 'file:///roles/nginx/templates/site.conf.j2');
+    expect(doc.errors).toEqual([]);
+    const server = doc.directives[0]!;
+    expect(server.name).toBe('server');
+    const [listen, serverName] = server.block!.children;
+    expect(listen!.args.map((a) => a.text)).toEqual(['{{ port | default(443) }}', 'ssl']);
+    expect(listen!.args[0]!.value).toContain('$');
+    expect(listen!.args[0]!.range).toEqual({ start: { line: 3, character: 11 }, end: { line: 3, character: 36 } });
+    expect(serverName!.args.map((a) => a.text)).toEqual(['{{ names | join(" ") }}', 'www.{{ domain }}']);
+  });
+
+  it('parses the Ansible role fixture without errors', () => {
+    const file = path.join(__dirname, '../fixtures/ansible/roles/nginx/templates/vhost.conf.j2');
+    expect(parseNginx(fs.readFileSync(file, 'utf8'), pathToFileURL(file).toString()).errors).toEqual([]);
+  });
+
+  it('leaves other files untouched', () => {
+    expect(parseNginx(template, 'file:///site.conf').errors.length).toBeGreaterThan(0);
   });
 });

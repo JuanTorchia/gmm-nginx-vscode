@@ -71,4 +71,8 @@ describe('file detection', () => {
   it('recognizes envsubst templates of the official Docker image', () => {
     expect(language.filenamePatterns).toEqual(expect.arrayContaining(['**/*.conf.template', '**/nginx/**/*.template']));
   });
+
+  it('recognizes Jinja templates of Ansible roles', () => {
+    expect(language.filenamePatterns).toEqual(expect.arrayContaining(['**/*.conf.j2', '**/*.nginx.j2']));
+  });
 });

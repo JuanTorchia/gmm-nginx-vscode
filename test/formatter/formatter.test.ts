@@ -27,6 +27,15 @@ describe('formatter safety on every fixture', () => {
   });
 });
 
+describe('Jinja templates', () => {
+  it('ignores the braces of {{ }}, {% %} and {# #} in an Ansible template', () => {
+    const original = fs.readFileSync(path.join(FIXTURES, 'ansible/roles/nginx/templates/vhost.conf.j2'), 'utf8');
+    expect(formatText(original, { ...SPACES, jinja: true })).toBe(original);
+    const flat = original.replace(/^ +/gm, '');
+    expect(formatText(flat, { ...SPACES, jinja: true, alignValues: true })).toBe(formatText(original, { ...SPACES, jinja: true, alignValues: true }));
+  });
+});
+
 describe('formatter', () => {
   it('indents by block depth and trims trailing whitespace', () => {
     const input = 'http {\nserver {   \n      listen 80;\n        location / {\nroot /x;\n}\n}\n}\n';

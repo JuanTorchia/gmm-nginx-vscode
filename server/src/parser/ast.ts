@@ -43,6 +43,8 @@ export interface Comment {
 export interface ParseError {
   readonly message: string;
   readonly range: Range;
+  /** Text that replaces `range` to fix the error. */
+  readonly fix?: { readonly title: string; readonly newText: string };
 }
 
 export interface NginxDocument {
