@@ -5273,6 +5273,39 @@
    "since": "0.7.0"
   },
   {
+   "name": "js_fetch_conf_command",
+   "module": "ngx_http_js_module",
+   "family": "http",
+   "syntax": [
+    "js_fetch_conf_command name value;"
+   ],
+   "default": [],
+   "contexts": [
+    "http",
+    "server",
+    "location"
+   ],
+   "url": "https://nginx.org/en/docs/http/ngx_http_js_module.html#js_fetch_conf_command",
+   "description": "Sets arbitrary OpenSSL configuration [commands](https://www.openssl.org/docs/man1.1.1/man3/SSL_CONF_cmd.html) when establishing HTTPS connections with [Fetch API](https://nginx.org/en/docs/njs/reference.html#ngx_fetch).\n\nThe directive is supported when using OpenSSL 1.0.2 or higher.\n\nSeveral `js_fetch_conf_command` directives can be specified on the same level. These directives are inherited from the previous configuration level if and only if there are no `js_fetch_conf_command` directives defined on the current level.\n\nNote that configuring OpenSSL directly might result in unexpected behavior.",
+   "since": "1.0.3"
+  },
+  {
+   "name": "js_fetch_conf_command",
+   "module": "ngx_stream_js_module",
+   "family": "stream",
+   "syntax": [
+    "js_fetch_conf_command name value;"
+   ],
+   "default": [],
+   "contexts": [
+    "stream",
+    "server"
+   ],
+   "url": "https://nginx.org/en/docs/stream/ngx_stream_js_module.html#js_fetch_conf_command",
+   "description": "Sets arbitrary OpenSSL configuration [commands](https://www.openssl.org/docs/man1.1.1/man3/SSL_CONF_cmd.html) when establishing HTTPS connections with [Fetch API](https://nginx.org/en/docs/njs/reference.html#ngx_fetch).\n\nThe directive is supported when using OpenSSL 1.0.2 or higher.\n\nSeveral `js_fetch_conf_command` directives can be specified on the same level. These directives are inherited from the previous configuration level if and only if there are no `js_fetch_conf_command` directives defined on the current level.\n\nNote that configuring OpenSSL directly might result in unexpected behavior.",
+   "since": "1.0.3"
+  },
+  {
    "name": "js_fetch_keepalive",
    "module": "ngx_http_js_module",
    "family": "http",
@@ -5465,7 +5498,7 @@
     "js_fetch_protocols [TLSv1] [TLSv1.1] [TLSv1.2] [TLSv1.3];"
    ],
    "default": [
-    "js_fetch_protocols TLSv1 TLSv1.1 TLSv1.2;"
+    "js_fetch_protocols TLSv1.2 TLSv1.3;"
    ],
    "contexts": [
     "http",
@@ -5473,7 +5506,7 @@
     "location"
    ],
    "url": "https://nginx.org/en/docs/http/ngx_http_js_module.html#js_fetch_protocols",
-   "description": "Enables the specified protocols for HTTPS requests with [Fetch API](https://nginx.org/en/docs/njs/reference.html#ngx_fetch).",
+   "description": "Enables the specified protocols for HTTPS requests with [Fetch API](https://nginx.org/en/docs/njs/reference.html#ngx_fetch).\n\nThe `TLSv1.2` and `TLSv1.3` parameters are used by default since [1.0.3](https://nginx.org/en/docs/njs/changes.html#njs1.0.3).",
    "since": "0.7.0"
   },
   {
@@ -5484,14 +5517,14 @@
     "js_fetch_protocols [TLSv1] [TLSv1.1] [TLSv1.2] [TLSv1.3];"
    ],
    "default": [
-    "js_fetch_protocols TLSv1 TLSv1.1 TLSv1.2;"
+    "js_fetch_protocols TLSv1.2 TLSv1.3;"
    ],
    "contexts": [
     "stream",
     "server"
    ],
    "url": "https://nginx.org/en/docs/stream/ngx_stream_js_module.html#js_fetch_protocols",
-   "description": "Enables the specified protocols for HTTPS connections with [Fetch API](https://nginx.org/en/docs/njs/reference.html#ngx_fetch).",
+   "description": "Enables the specified protocols for HTTPS connections with [Fetch API](https://nginx.org/en/docs/njs/reference.html#ngx_fetch).\n\nThe `TLSv1.2` and `TLSv1.3` parameters are used by default since [1.0.3](https://nginx.org/en/docs/njs/changes.html#njs1.0.3).",
    "since": "0.7.0"
   },
   {

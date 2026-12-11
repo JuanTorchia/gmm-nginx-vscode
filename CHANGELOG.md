@@ -4,6 +4,17 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-11
+
+### Added
+
+- Open Ansible/Jinja templates (`*.conf.j2`, `nginx.conf.j2`, `*.nginx.j2`) as nginx. `{{ expr }}` is treated like an envsubst placeholder and `{% tag %}` / `{# comment #}` are ignored by validation and formatting, so templates get no false diagnostics.
+- Refresh the directive catalog for njs 1.0.3: `js_fetch_conf_command` (http and stream) and the new `js_fetch_protocols` default `TLSv1.2 TLSv1.3`.
+
+### Fixed
+
+- A regular expression with an unquoted `{n,m}` quantifier (`location ~ ^/a{2,3}$`) now reports one clear error asking to quote it, with a quick fix, instead of `Missing ";"` and `Unknown directive "$"`.
+
 ## [0.8.2] - 2026-12-09
 
 ### Added
@@ -137,7 +148,8 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.7.1...v0.8.0
