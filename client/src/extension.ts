@@ -1,9 +1,10 @@
 import * as path from 'path';
-import { commands, env, ExtensionContext, Uri, ViewColumn, window, workspace } from 'vscode';
+import { commands, env, ExtensionContext, languages, Uri, ViewColumn, window, workspace } from 'vscode';
 import { LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from 'vscode-languageclient/node';
 import { filterCertViewLenses, isCertViewInstalled, OPEN_IN_CERTVIEW_COMMAND, openInCertView } from './certView';
 import { restartLanguageServer, startLanguageServer } from './languageServerLifecycle';
 import { createStartOnce, startWhenNginxAppears } from './lazyLanguageServer';
+import { followLog, testConfiguration } from './nginxTools';
 
 interface ConversionResult {
   readonly content: string;
@@ -19,6 +20,8 @@ let client: LanguageClient | undefined;
 export function activate(context: ExtensionContext): void {
   const lsClient = createLanguageClient(context);
   client = lsClient;
+  const testOutput = window.createOutputChannel('NGINX: nginx -t');
+  const testDiagnostics = languages.createDiagnosticCollection('nginx -t');
   const server = createStartOnce(() => startLanguageServer(lsClient, { showErrorMessage: window.showErrorMessage }));
 
   context.subscriptions.push(
@@ -43,7 +46,11 @@ export function activate(context: ExtensionContext): void {
       await window.showTextDocument(document, { preview: false });
     }),
     commands.registerCommand('nginx.convertToCaddy', () => executeConversion(LSP_CONVERT_TO_CADDY, server, lsClient)),
-    commands.registerCommand('nginx.convertToTraefik', () => executeConversion(LSP_CONVERT_TO_TRAEFIK, server, lsClient))
+    commands.registerCommand('nginx.convertToTraefik', () => executeConversion(LSP_CONVERT_TO_TRAEFIK, server, lsClient)),
+    testOutput,
+    testDiagnostics,
+    commands.registerCommand('nginx.testConfiguration', (target?: Uri) => testConfiguration(target, testOutput, testDiagnostics)),
+    commands.registerCommand('nginx.followLog', followLog)
   );
   startWhenNginxAppears(context, () => void server.start());
 }

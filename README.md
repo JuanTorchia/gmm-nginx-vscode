@@ -159,6 +159,12 @@ This is a migration starting point, not a claim that the proxy models are identi
 
 Every directive the selected server or a referenced same-file upstream cannot map is emitted as a `TODO` comment with the original source line. Review those comments before deployment. `npm run converter:validate` regenerates the real-config corpus, runs every Caddyfile through Caddy 2.11.9 `caddy adapt` (using a local binary or the pinned Docker image), and checks every Traefik YAML document with the Traefik 3.8 dynamic-config catalog and reference rules.
 
+### Test the configuration with `nginx -t` and follow logs
+
+**NGINX: Test Configuration (nginx -t)** (Command Palette, editor and Explorer context menus) runs `nginx -t` on the current file when nginx can load it on its own, otherwise on the workspace's `nginx.conf`. Set `nginx.testRunner` to run it with a local nginx (`nginx.executablePath`), in a Docker image (`nginx.dockerImage`, the config folder mounted read-only, no network, no nginx install needed) or with `docker exec` in a running container (`nginx.dockerContainer`). The output goes to the *NGINX: nginx -t* output channel, and the line nginx blames gets an error diagnostic.
+
+**NGINX: Follow nginx Log…** tails the `error_log`/`access_log` files your configs write to, any log file you pick, or the running container's output in a terminal tab.
+
 ### Context-aware completion
 
 ![Completion](docs/images/completion.png)
@@ -255,7 +261,10 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 | `nginx.security.lint.disabledRules` | `[]` | Security lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-line <rule>` at its end or `# gmm-lint-disable-next-line <rule>` above it. |
 | `nginx.cve.enable` | `true` | Report known vulnerabilities ([nginx security advisories](https://nginx.org/en/security_advisories.html)) of the nginx version in use (`#nginx.version#`, or what `nginx -v` prints). Advisories that need a feature, such as HTTP/2 or `resolver`, are only reported when the config uses it. Rule `sec-cve`. |
 | `nginx.version` | `""` | nginx version the config runs on, for example `1.26.2`. Empty: run `nginx -v` (see `#nginx.executablePath#`); when nginx is not installed here, versions are not checked. |
-| `nginx.executablePath` | `""` | nginx binary used to read the version with `nginx -v`. Empty: `nginx` from `PATH`. Only user settings can set it, so a workspace cannot choose which program runs. |
+| `nginx.executablePath` | `""` | nginx binary used by **NGINX: Test Configuration** (`nginx -t`) and to read the version with `nginx -v`. Empty: `nginx` from `PATH`. Only user settings can set it, so a workspace cannot choose which program runs. |
+| `nginx.testRunner` | `"local"` | Where **NGINX: Test Configuration** runs `nginx -t`: `local` uses `#nginx.executablePath#`; `docker-image` runs `#nginx.dockerImage#` with the config folder mounted read-only at `/etc/nginx` and no network, so nginx does not need to be installed; `docker-container` runs `docker exec` in `#nginx.dockerContainer#`. Only user settings can set it. |
+| `nginx.dockerImage` | `"nginx:stable-alpine"` | Docker image for `nginx.testRunner` `docker-image`. Only user settings can set it, so a workspace cannot choose which image runs. |
+| `nginx.dockerContainer` | `""` | Name or ID of a running container, for `docker exec … nginx -t` (`nginx.testRunner` `docker-container`) and **NGINX: Follow nginx Log…**. Only user settings can set it. |
 | `nginx.certificates.diagnostics` | `true` | Inspect the certificates and keys that `ssl_certificate`, `ssl_certificate_key` and the `proxy_`/`grpc_`/`uwsgi_` variants point to: expired or expiring certificates, a key that does not match, `server_name` entries outside the certificate's SANs, and chains that are out of order or lack the intermediate. Only files inside the workspace are read, and private keys are never shown. |
 | `nginx.certificates.expiryWarningDays` | `30` | Warn when a certificate expires within this many days. |
 | `nginx.certificates.allowOutsideWorkspace` | `false` | Also read certificate and key files outside the workspace folders (for example `/etc/letsencrypt/live/…` on this machine) for hovers and diagnostics. Off by default: such files are skipped silently. |
