@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx linting plus ingress-nginx migration and Kubernetes Gateway API intelligence for YAML and Helm.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -286,6 +286,11 @@
           "default": true,
           "markdownDescription": "Show an **Open in CertView** CodeLens above `ssl_certificate` and related directives when the [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension is installed."
         },
+        "nginx.ratingPrompt.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "After two weeks of use, ask at most twice whether you want to rate the extension or star it on GitHub. Never shown in the first session; nothing is sent anywhere."
+        },
         "nginx.trace.server": {
           "type": "string",
           "default": "off",
@@ -330,6 +335,10 @@
       {
         "command": "nginx.followLog",
         "title": "NGINX: Follow nginx Log…"
+      },
+      {
+        "command": "nginx.openProjectLinks",
+        "title": "NGINX Config: Star on GitHub / Report an Issue"
       }
     ],
     "menus": {

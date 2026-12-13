@@ -5,6 +5,8 @@ import { filterCertViewLenses, isCertViewInstalled, OPEN_IN_CERTVIEW_COMMAND, op
 import { restartLanguageServer, startLanguageServer } from './languageServerLifecycle';
 import { createStartOnce, startWhenNginxAppears } from './lazyLanguageServer';
 import { followLog, testConfiguration } from './nginxTools';
+import { openProjectLinks } from './projectLinks';
+import { createRatingPrompt, SuccessfulUseListener } from './ratingPromptController';
 
 interface ConversionResult {
   readonly content: string;
@@ -18,7 +20,7 @@ const LSP_CONVERT_TO_TRAEFIK = 'nginx.convertServerToTraefik';
 let client: LanguageClient | undefined;
 
 export function activate(context: ExtensionContext): void {
-  const lsClient = createLanguageClient(context);
+  const lsClient = createLanguageClient(context, createRatingPrompt(context));
   client = lsClient;
   const testOutput = window.createOutputChannel('NGINX: nginx -t');
   const testDiagnostics = languages.createDiagnosticCollection('nginx -t');
@@ -50,7 +52,8 @@ export function activate(context: ExtensionContext): void {
     testOutput,
     testDiagnostics,
     commands.registerCommand('nginx.testConfiguration', (target?: Uri) => testConfiguration(target, testOutput, testDiagnostics)),
-    commands.registerCommand('nginx.followLog', followLog)
+    commands.registerCommand('nginx.followLog', followLog),
+    commands.registerCommand('nginx.openProjectLinks', openProjectLinks)
   );
   startWhenNginxAppears(context, () => void server.start());
 }
@@ -82,7 +85,7 @@ export function deactivate(): Thenable<void> | undefined {
   return client?.stop();
 }
 
-function createLanguageClient(context: ExtensionContext): LanguageClient {
+function createLanguageClient(context: ExtensionContext, onSuccessfulUse: SuccessfulUseListener): LanguageClient {
   const serverModule = context.asAbsolutePath(path.join('server', 'out', 'server.js'));
   const serverOptions: ServerOptions = {
     run: { module: serverModule, transport: TransportKind.ipc },
@@ -106,6 +109,12 @@ function createLanguageClient(context: ExtensionContext): LanguageClient {
     markdown: { isTrusted: { enabledCommands: [OPEN_IN_CERTVIEW_COMMAND] } },
     traceOutputChannel: window.createOutputChannel('NGINX (Trace)', { log: true }),
     middleware: {
+      handleDiagnostics: (uri, diagnostics, next) => {
+        next(uri, diagnostics);
+        if (workspace.textDocuments.some((document) => document.languageId === 'nginx' && document.uri.toString() === uri.toString())) {
+          onSuccessfulUse();
+        }
+      },
       provideCodeLenses: async (document, token, next) => {
         const lenses = await next(document, token);
         return lenses ? filterCertViewLenses(lenses, isCertViewInstalled()) : lenses;
