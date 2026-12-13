@@ -4,12 +4,13 @@
 [![Open VSX downloads](https://img.shields.io/open-vsx/dt/gmm/gmm-nginx-vscode?label=Open%20VSX%20downloads)](https://open-vsx.org/extension/gmm/gmm-nginx-vscode)
 [![CI](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Star on GitHub](https://img.shields.io/github/stars/JuanTorchia/gmm-nginx-vscode?style=social&label=Star%20on%20GitHub)](https://github.com/JuanTorchia/gmm-nginx-vscode)
 
 **nginx configuration support that actually lints.** Catch the mistakes `nginx -t` would refuse — a directive in the wrong block, the wrong number of arguments, `proxy_pass` without a scheme, an unclosed `{` — while you type, with the official nginx.org documentation one hover away.
 
 Works in VS Code and every Open VSX editor (VSCodium, Cursor, Windsurf, Gitpod, Eclipse Theia).
 
-Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part of [GMM Software Solutions](https://gmmhub.net/).
+Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part of [GMM Software Solutions](https://gmmhub.net/). [Open source on GitHub](https://github.com/JuanTorchia/gmm-nginx-vscode): if it helps you, a star helps others find it.
 
 ![Tour: diagnostics, hover docs, completion, formatting, go to upstream and CertView](docs/images/demo.gif)
 
@@ -26,11 +27,30 @@ Requires VS Code 1.110.0 or a compatible Open VSX editor. The packaged extension
 
 ---
 
-## Why another nginx extension
+## Why this extension
 
-The popular nginx extensions highlight syntax and stop there; most have not been updated in years and none checks directives against the documentation. This one ships a language server with a catalog of **all 841 directives of nginx and its official modules** (generated from nginx.org: syntax, default, context, module), and uses it to validate, complete and document your config.
+It ships a language server with a catalog of **all 841 directives of nginx and its official modules** (generated from nginx.org: syntax, default, context, module), and uses it to validate, complete and document your config. The other nginx extensions focus on highlighting, completion and formatting; none of them reports errors.
 
 It is continuously exercised against 139 pinned real-world nginx configs and Kubernetes manifests from h5bp, linuxserver.io, ingress-nginx and Gateway API, in addition to checked-in Debian, Docker, stream, mail and OpenResty fixtures.
+
+### How it compares
+
+As of December 2026, checked against each project's repository, extension manifest and Marketplace page. Corrections are welcome in an [issue](https://github.com/JuanTorchia/gmm-nginx-vscode/issues/new/choose).
+
+| | NGINX Config (this) | [nginx.conf hint](https://github.com/hangxingliu/vscode-nginx-conf-hint) | [NGINX Configuration Language Support](https://github.com/ahmadalli/vscode-nginx-conf) | [nginx.conf](https://github.com/shanoor/vscode-nginx) | [nginx-formatter](https://github.com/raynigon/vscode-nginx-formatter) |
+|---|---|---|---|---|---|
+| Syntax highlighting (embedded Lua) | Yes (yes) | Yes (yes) | Yes (yes) | Yes (no) | — |
+| Completion, hover docs, signature help | Yes | Yes, plus OpenResty directives and HTTP headers | Yes (fork of nginx.conf hint) | — | — |
+| Formatter | Yes | Yes | Yes | — | Yes |
+| Diagnostics (wrong context, arguments, unknown directives) | Yes | — | — | — | — |
+| TLS/security lint, certificate checks | Yes | — | — | — | — |
+| ingress-nginx annotations and Gateway API in YAML | Yes | — | — | — | — |
+| Runs in vscode.dev | — | Yes | Yes | Yes | — |
+| On Open VSX | Yes | Yes | — | — | — |
+| Latest release | 2026 | 0.3.1, February 2024 | 0.3.5, March 2024 | 0.6.0, November 2018 | 0.0.13, February 2021; repository archived |
+| License | MIT | GPL-3.0 | GPL-3.0 | Not stated | MIT |
+
+NGINX Configuration Language Support is a fork of nginx.conf hint that uses the `nginx` language id so it works alongside nginx-formatter. If you mainly want highlighting and completion in the browser, nginx.conf hint is a good fit.
 
 ## Features
 
@@ -272,6 +292,7 @@ Files that match a pattern but are clearly not nginx (Apache, Dovecot, rspamd, s
 | `nginx.inlayHints.parameterNames` | `true` | Show argument names before the arguments of directives with two or more parameters, such as `rewrite regex: replacement:` or `add_header name: value:`. VS Code's `editor.inlayHints.enabled` also applies. |
 | `nginx.format.alignValues` | `true` | When formatting, line up the values of `map`, `geo`, `types` and `split_clients` entries in one column. |
 | `nginx.certView.codeLens` | `true` | Show an **Open in CertView** CodeLens above `ssl_certificate` and related directives when the [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension is installed. |
+| `nginx.ratingPrompt.enabled` | `true` | After two weeks of use, ask at most twice whether you want to rate the extension or star it on GitHub. Never shown in the first session; nothing is sent anywhere. |
 | `nginx.trace.server` | `"off"` | Controls LSP message tracing. Set to `messages` or `verbose` to debug language server communication. |
 <!-- settings:end -->
 
@@ -287,11 +308,11 @@ This table is generated from `package.json` with `npm run docs:generate`; CI rej
 
 **Are conversions production-ready?** They are reviewed migration starting points. Unsupported semantics stay as `TODO` comments; validate the result with the target proxy before deployment.
 
-**Where should questions go?** Use [GitHub Discussions](https://github.com/JuanTorchia/gmm-nginx-vscode/discussions) for setup and configuration help. Use the structured issue forms for reproducible defects and focused improvements.
+**Where should questions go?** Run **NGINX Config: Star on GitHub / Report an Issue** from the Command Palette, or use [GitHub Discussions](https://github.com/JuanTorchia/gmm-nginx-vscode/discussions) for setup and configuration help. Use the structured issue forms for reproducible defects and focused improvements.
 
 ## Privacy
 
-No telemetry or background network access. To know your nginx version it runs `nginx -v` once (unless `nginx.version` is set or `nginx.cve.enable` is off); the advisory and ingress annotation catalogs ship with the extension. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks), YAML files when you request the migration report, and the certificate, key and `ssl_dhparam` files referenced by nginx configs inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere. Documentation actions open their public upstream or GitHub page in your browser.
+No telemetry or background network access. To know your nginx version it runs `nginx -v` once (unless `nginx.version` is set or `nginx.cve.enable` is off); the advisory and ingress annotation catalogs ship with the extension. The extension reads the nginx files you open, other nginx files in your workspace (to find `upstream` blocks), YAML files when you request the migration report, and the certificate, key and `ssl_dhparam` files referenced by nginx configs inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere. Documentation actions open their public upstream or GitHub page in your browser. After about two weeks of use the extension may ask, at most twice and never in your first session, whether you want to rate it or star it on GitHub; the answer is stored locally, and `nginx.ratingPrompt.enabled` turns the question off.
 
 ## Development
 
