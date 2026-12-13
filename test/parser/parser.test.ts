@@ -85,6 +85,14 @@ describe('parser', () => {
     expect(doc.directives[0]!.block!.raw).toBe(true);
   });
 
+  it('keeps a multi-line Lua table inside its Lua block', () => {
+    const doc = parseNginx('location / {\n  content_by_lua_block {\n    local t = {\n      a = 1,\n    }\n    ngx.say(t.a)\n  }\n  proxy_pass http://app;\n}\n', 'u');
+    expect(doc.errors).toEqual([]);
+    const children = doc.directives[0]!.block!.children;
+    expect(children.map((d) => d.name)).toEqual(['content_by_lua_block', 'proxy_pass']);
+    expect(children[0]!.block!.closeRange!.start.line).toBe(6);
+  });
+
   it('reports an unclosed Lua block', () => {
     expect(parseNginx('content_by_lua_block {\n ngx.say(1)', 'u').errors[0]!.message).toContain('never closed');
   });

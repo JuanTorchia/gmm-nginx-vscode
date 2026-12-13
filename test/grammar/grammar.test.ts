@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { tokenize, type Token } from '../helpers/tokenize';
 
 const ROOT = path.resolve(__dirname, '../..');
 const grammar = JSON.parse(fs.readFileSync(path.join(ROOT, 'syntaxes/nginx.tmLanguage.json'), 'utf8'));
@@ -74,5 +75,32 @@ describe('file detection', () => {
 
   it('recognizes Jinja templates of Ansible roles', () => {
     expect(language.filenamePatterns).toEqual(expect.arrayContaining(['**/*.conf.j2', '**/*.nginx.j2']));
+  });
+});
+
+describe('embedded Lua highlighting', () => {
+  const LUA = 'meta.embedded.block.lua';
+  const BLOCK_END = 'punctuation.section.block.end.nginx';
+  const find = (line: Token[], text: string, nth = 0): Token => line.filter((token) => token.text === text)[nth]!;
+
+  it('keeps a multi-line Lua table inside the *_by_lua_block (hangxingliu/vscode-nginx-conf-hint#136)', async () => {
+    const lines = await tokenize(fs.readFileSync(path.join(ROOT, 'test/fixtures/nginx-openresty-tables.conf'), 'utf8'));
+    expect(find(lines[9]!, '}').scopes).toEqual(['source.nginx', LUA, 'source.lua', 'punctuation.section.table.end.lua']);
+    expect(find(lines[10]!, 'ngx').scopes).toEqual(expect.arrayContaining([LUA, 'source.lua']));
+    expect(find(lines[11]!, '}').scopes).toEqual(['source.nginx', BLOCK_END]);
+    expect(find(lines[12]!, 'proxy_pass').scopes).toEqual(['source.nginx', 'entity.name.function.directive.nginx']);
+  });
+
+  it('ignores braces in Lua strings, comments and long brackets', async () => {
+    const lines = await tokenize('init_by_lua_block {\n    local t = { "}" } -- }\n    local s = [[ } ]]\n}\nevents {}\n');
+    expect(find(lines[1]!, '}', 1).scopes).toContain('punctuation.section.table.end.lua');
+    expect(find(lines[3]!, '}').scopes).toEqual(['source.nginx', BLOCK_END]);
+    expect(find(lines[4]!, 'events').scopes).toContain('keyword.control.block.nginx');
+  });
+
+  it('closes a Lua block written on one line', async () => {
+    const lines = await tokenize('content_by_lua_block { ngx.say({ a = 1 }) }\nlisten 80;\n');
+    expect(lines[0]!.at(-1)!.scopes).toEqual(['source.nginx', BLOCK_END]);
+    expect(find(lines[1]!, 'listen').scopes).toContain('entity.name.function.directive.nginx');
   });
 });

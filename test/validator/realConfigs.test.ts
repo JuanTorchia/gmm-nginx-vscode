@@ -19,6 +19,7 @@ const VALID_CONFIGS = [
   'stream/nginx.conf',
   'stream/stream.d.conf',
   'openresty.conf',
+  'nginx-openresty-tables.conf',
   'mail.conf',
   'kitchen-sink.conf',
 ];

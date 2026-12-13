@@ -4,6 +4,16 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-13
+
+### Fixed
+
+- Keep the Lua highlighting of a `*_by_lua_block` until its own closing brace: the `}` that ends a multi-line Lua table no longer closes the block, so the rest of the Lua code and the nginx directives after it are highlighted correctly. One-line blocks such as `content_by_lua_block { ngx.say("hi") }` now close too.
+
+### Tests
+
+- Tokenize nginx files with embedded Lua through `vscode-textmate` and inside VS Code with its built-in Lua grammar.
+
 ## [0.10.0] - 2026-12-13
 
 ### Added
