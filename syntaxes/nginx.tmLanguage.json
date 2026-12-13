@@ -97,14 +97,40 @@
           "name": "punctuation.section.block.begin.nginx"
         }
       },
-      "end": "^\\s*(\\})",
+      "end": "\\}",
       "endCaptures": {
-        "1": {
+        "0": {
           "name": "punctuation.section.block.end.nginx"
         }
       },
       "contentName": "meta.embedded.block.lua source.lua",
       "patterns": [
+        {
+          "include": "#lua-braces"
+        },
+        {
+          "include": "source.lua"
+        }
+      ]
+    },
+    "lua-braces": {
+      "comment": "A Lua table constructor: its closing brace must not end the embedded block.",
+      "begin": "\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.table.begin.lua"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.table.end.lua"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#lua-braces"
+        },
         {
           "include": "source.lua"
         }

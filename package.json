@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx linting plus ingress-nginx migration and Kubernetes Gateway API intelligence for YAML and Helm.",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -439,7 +439,9 @@
     "vscode-languageclient": "12.0.0",
     "vscode-languageserver": "11.0.2",
     "vscode-languageserver-textdocument": "1.0.16",
-    "vscode-languageserver-types": "3.18.6"
+    "vscode-languageserver-types": "3.18.6",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
   },
   "overrides": {
     "serialize-javascript": "7.1.4",

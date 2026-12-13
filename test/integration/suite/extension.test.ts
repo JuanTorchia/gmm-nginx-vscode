@@ -44,6 +44,24 @@ suite('nginx extension', () => {
     }
   });
 
+  test('keeps a multi-line Lua table inside its *_by_lua_block with the built-in Lua grammar', async () => {
+    interface SyntaxToken {
+      c: string;
+      t: string;
+    }
+    const uri = vscode.Uri.file(path.join(FIXTURES, 'nginx-openresty-tables.conf'));
+    const tokens = await vscode.commands.executeCommand<SyntaxToken[]>('_workbench.captureSyntaxTokens', uri);
+    const braces = tokens.filter((token) => token.c === '}').map((token) => token.t);
+    assert.deepStrictEqual(braces.slice(0, 4), [
+      'source.nginx meta.embedded.block.lua source.lua string.quoted.double.lua',
+      'source.nginx meta.embedded.block.lua source.lua punctuation.section.table.end.lua',
+      'source.nginx meta.embedded.block.lua source.lua punctuation.section.table.end.lua',
+      'source.nginx punctuation.section.block.end.nginx',
+    ]);
+    const proxyPass = tokens.find((token) => token.c === 'proxy_pass');
+    assert.strictEqual(proxyPass?.t, 'source.nginx entity.name.function.directive.nginx');
+  });
+
   test('reports no problems on a valid real-world config', async () => {
     const doc = await open('kitchen-sink.conf');
     const hovers = await waitFor(
