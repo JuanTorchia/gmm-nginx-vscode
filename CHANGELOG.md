@@ -4,6 +4,17 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-13
+
+### Added
+
+- **NGINX Config: Star on GitHub / Report an Issue** in the Command Palette: open the repository, the issue forms or Discussions.
+- After about two weeks of use (five days with a validated nginx file), the extension may ask whether you want to rate it or star it on GitHub: never in the first session, at most twice, with *Later* and *Don't ask again*. In VSCodium, Cursor, Windsurf and other forks *Rate* opens the Open VSX reviews. Turn it off with `nginx.ratingPrompt.enabled`; nothing is sent anywhere.
+
+### Documentation
+
+- A dated comparison with the other nginx extensions and a GitHub stars badge in the README.
+
 ## [0.9.0] - 2026-12-11
 
 ### Added
