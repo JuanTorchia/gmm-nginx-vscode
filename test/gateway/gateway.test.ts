@@ -1,5 +1,5 @@
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { provideGatewayCompletions, provideGatewayHover, scanGatewayDocument, validateGatewayDocument } from '../../server/src/gateway';
+import { isGatewayYaml, provideGatewayCompletions, provideGatewayHover, scanGatewayDocument, validateGatewayDocument } from '../../server/src/gateway';
 
 function scan(text: string, name = 'gateway.yaml') {
   const document = TextDocument.create(`file:///workspace/${name}`, 'yaml', 1, text);
@@ -7,6 +7,59 @@ function scan(text: string, name = 'gateway.yaml') {
 }
 
 describe('Gateway API support', () => {
+  const tlsGateway = (apiVersion: string, kind: string) => `${apiVersion}\n${kind}
+metadata:
+  name: edge
+spec:
+  gatewayClassName: example
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+`;
+
+  it('recognizes inline comments on Gateway API discriminators and keeps TLS diagnostics', () => {
+    const variants = [
+      ['apiVersion: gateway.networking.k8s.io/v1', 'kind: Gateway'],
+      ['apiVersion: gateway.networking.k8s.io/v1 # stable API', 'kind: Gateway'],
+      ['apiVersion: gateway.networking.k8s.io/v1', 'kind: Gateway # edge entry point'],
+      ['apiVersion: gateway.networking.k8s.io/v1 # stable API', 'kind: Gateway # edge entry point'],
+    ];
+    for (const [apiVersion, kind] of variants) {
+      const text = tlsGateway(apiVersion, kind);
+      expect(isGatewayYaml(text)).toBe(true);
+      const state = scan(text).state;
+      expect(state.resources).toHaveLength(1);
+      expect(validateGatewayDocument(state, [state]).map((item) => item.code))
+        .toContain('gateway-tls-certificate-required');
+    }
+  });
+
+  it('handles quoted discriminators, YAML document separators, and negative lookalikes', () => {
+    expect(isGatewayYaml(tlsGateway(
+      'apiVersion: "gateway.networking.k8s.io/v1" # stable API',
+      "kind: 'Gateway' # edge entry point",
+    ))).toBe(true);
+    expect(isGatewayYaml(`--- # first document
+apiVersion: v1
+kind: Service
+---
+apiVersion: gateway.networking.k8s.io/v1 # stable API
+kind: Gateway # edge entry point
+... # explicit document end
+`)).toBe(true);
+    for (const text of [
+      '# apiVersion: gateway.networking.k8s.io/v1\n# kind: Gateway\n',
+      'apiVersion: example.io/v1 # gateway.networking.k8s.io/v1\nkind: Gateway\n',
+      'apiVersion: gateway.networking.k8s.io/v1\nkind: Service # Gateway\n',
+      'apiVersion: gateway.networking.k8s.io/v1#not-a-comment\nkind: Gateway\n',
+      'apiVersion:gateway.networking.k8s.io/v1\nkind:Gateway\n',
+      'apiVersion: "gateway.networking.k8s.io/v1 # not a comment"\nkind: Gateway\n',
+      'apiVersion: gateway.networking.k8s.io/v1\n---\nkind: Gateway\n',
+      'apiVersion: *missing\nkind: Gateway\n',
+    ]) expect(isGatewayYaml(text)).toBe(false);
+  });
+
   it('detects v1 and v1beta1 resources and provides official-schema intelligence', () => {
     const text = `apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
