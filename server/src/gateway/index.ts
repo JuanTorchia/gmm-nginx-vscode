@@ -9,6 +9,13 @@ const GATEWAY_KINDS = new Set(['GatewayClass', 'Gateway', 'HTTPRoute', 'GRPCRout
 const ROUTE_KINDS = new Set(['HTTPRoute', 'GRPCRoute', 'TLSRoute']);
 const SOURCE = 'Gateway API';
 
+function isGatewayResource(apiVersion: string, kind: string): boolean {
+  const prefix = `${GROUP}/`;
+  return apiVersion.startsWith(prefix)
+    && VERSIONS.has(apiVersion.slice(prefix.length))
+    && GATEWAY_KINDS.has(kind);
+}
+
 interface SchemaNode {
   readonly type?: string;
   readonly description?: string;
@@ -68,8 +75,20 @@ export interface GatewayDocument {
 const catalog = schemaJson as SchemaCatalog;
 
 export function isGatewayYaml(text: string): boolean {
-  return /^[ \t]*apiVersion[ \t]*:[ \t]*["']?gateway\.networking\.k8s\.io\/(?:v1|v1beta1)["']?[ \t]*$/m.test(text)
-    && /^[ \t]*kind[ \t]*:[ \t]*["']?(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)["']?[ \t]*$/m.test(text);
+  for (const parsed of parseAllDocuments(maskHelmTemplates(text), { uniqueKeys: false })) {
+    if (!parsed.contents || !isMap(parsed.contents)) continue;
+    let data: unknown;
+    try {
+      data = parsed.toJS();
+    } catch {
+      continue;
+    }
+    if (!isRecord(data)) continue;
+    const apiVersion = stringValue(data.apiVersion);
+    const kind = stringValue(data.kind);
+    if (apiVersion && kind && isGatewayResource(apiVersion, kind)) return true;
+  }
+  return false;
 }
 
 export function scanGatewayDocument(document: TextDocument): GatewayDocument {
@@ -84,8 +103,8 @@ export function scanGatewayDocument(document: TextDocument): GatewayDocument {
     const apiVersion = stringValue(data.apiVersion);
     const kind = stringValue(data.kind);
     if (!apiVersion || !kind) continue;
-    const [group, version] = apiVersion.split('/');
-    const gatewayKind = group === GROUP && VERSIONS.has(version) && GATEWAY_KINDS.has(kind);
+    const version = apiVersion.startsWith(`${GROUP}/`) ? apiVersion.slice(GROUP.length + 1) : '';
+    const gatewayKind = isGatewayResource(apiVersion, kind);
     const serviceKind = apiVersion === 'v1' && kind === 'Service';
     if (!gatewayKind && !serviceKind) continue;
     const metadata = recordValue(data.metadata);

@@ -4,6 +4,16 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-16
+
+### Fixed
+
+- Recognize Kubernetes Gateway API YAML manifests when `apiVersion` or `kind` has an inline YAML comment or quoted value, parsing each YAML document separately instead of matching line-anchored regular expressions.
+
+### Tests
+
+- Cover inline comments, quoted discriminators, document separators and negative lookalikes in unit tests, and exercise commented Gateway API manifests in the VS Code integration suite.
+
 ## [0.10.1] - 2026-12-13
 
 ### Fixed
