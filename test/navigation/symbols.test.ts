@@ -86,6 +86,36 @@ describe('references and rename', () => {
   it('goes to variable definitions', () => {
     expect(provideVariableDefinition(doc(), at(4, 86), noWorkspace).map((l) => l.range.start)).toEqual([at(3, 13)]);
   });
+
+  it('tracks variables defined by set_by_lua_block across hover, definition, references, rename and completion', () => {
+    const luaConfig = [
+      'http {',
+      '    server {',
+      '        location / {',
+      '            set_by_lua_block $res { return ngx.var.arg_a }',
+      '            return 200 $res;',
+      '        }',
+      '    }',
+      '}',
+    ].join('\n');
+    const luaDoc = parseNginx(luaConfig, 'file:///tmp/openresty.conf');
+    const res = symbolOccurrences(luaDoc).filter((o) => o.kind === 'variable' && o.name === 'res');
+    expect(res.map((o) => [o.range.start, o.definition])).toEqual([
+      [at(3, 30), true],
+      [at(4, 24), false],
+    ]);
+    expect(provideVariableDefinition(luaDoc, at(4, 25), noWorkspace).map((l) => l.range.start)).toEqual([at(3, 30)]);
+    expect(provideReferences(luaDoc, at(4, 25), true, noWorkspace)).toHaveLength(2);
+    expect(markdown(provideHover(luaDoc, getCatalog(), at(4, 25)))).toContain('line 4');
+    expect(prepareRename(luaDoc, at(4, 25), noWorkspace)).toEqual({ range: { start: at(4, 24), end: at(4, 27) }, placeholder: 'res' });
+    const renamed = provideRename(luaDoc, at(4, 25), '$result', noWorkspace);
+    expect(renamed?.changes?.['file:///tmp/openresty.conf'].map((e) => [e.range.start, e.newText])).toEqual([
+      [at(3, 30), 'result'],
+      [at(4, 24), 'result'],
+    ]);
+    const completed = provideCompletions(luaDoc, getCatalog(), at(4, 24), '            return 200 $');
+    expect(completed.find((i) => i.label === 'res')?.sortText).toBe('0res');
+  });
 });
 
 describe('variable documentation and completion', () => {

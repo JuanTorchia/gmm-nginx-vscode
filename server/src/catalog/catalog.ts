@@ -1,4 +1,5 @@
 import catalogJson from '../data/directives.json';
+import { OPENRESTY_LUA_BLOCK_DIRECTIVES } from './openresty';
 import { Arity, parseSyntax, SyntaxShape } from './syntax';
 
 export type Family = 'main' | 'http' | 'stream' | 'mail';
@@ -15,13 +16,14 @@ export interface DirectiveVariant {
   readonly description: string;
   readonly since?: string;
   readonly commercial?: boolean;
+  readonly thirdParty?: boolean;
   readonly arity: Arity;
   readonly block: boolean;
   /** Keyword choices when every syntax form takes exactly one of them. */
   readonly choices?: readonly string[];
 }
 
-interface CatalogEntry {
+export interface CatalogEntry {
   name: string;
   module: string;
   family: string;
@@ -32,6 +34,7 @@ interface CatalogEntry {
   description: string;
   since?: string;
   commercial?: boolean;
+  thirdParty?: boolean;
 }
 
 function toVariant(entry: CatalogEntry): DirectiveVariant {
@@ -87,6 +90,6 @@ let shared: Catalog | undefined;
 
 /** The catalog bundled with the extension, built once on first use. */
 export function getCatalog(): Catalog {
-  shared ??= new Catalog((catalogJson as { directives: CatalogEntry[] }).directives);
+  shared ??= new Catalog([...(catalogJson as { directives: CatalogEntry[] }).directives, ...OPENRESTY_LUA_BLOCK_DIRECTIVES]);
   return shared;
 }

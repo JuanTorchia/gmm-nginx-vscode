@@ -15,6 +15,9 @@
       "include": "#lua-block"
     },
     {
+      "include": "#lua-block-allman"
+    },
+    {
       "include": "#location"
     },
     {
@@ -88,12 +91,15 @@
       "name": "constant.numeric.nginx"
     },
     "lua-block": {
-      "begin": "(?:^|(?<=[;{}]))\\s*([a-z_]+_by_lua_block|[a-z_]*lua[a-z_]*_block)\\s*(\\{)",
+      "begin": "(?:^|(?<=[;{}]))\\s*([a-z_]+_by_lua_block|[a-z_]*lua[a-z_]*_block)(?:\\s+(\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}|\\$[A-Za-z_][A-Za-z0-9_]*))?\\s*(\\{)",
       "beginCaptures": {
         "1": {
           "name": "keyword.control.block.nginx"
         },
         "2": {
+          "name": "variable.other.nginx"
+        },
+        "3": {
           "name": "punctuation.section.block.begin.nginx"
         }
       },
@@ -110,6 +116,49 @@
         },
         {
           "include": "source.lua"
+        }
+      ]
+    },
+    "lua-block-allman": {
+      "begin": "(?:^|(?<=[;{}]))\\s*([a-z_]+_by_lua_block|[a-z_]*lua[a-z_]*_block)(?:\\s+(\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}|\\$[A-Za-z_][A-Za-z0-9_]*))?(?=\\s*(?:#.*)?$)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.block.nginx"
+        },
+        "2": {
+          "name": "variable.other.nginx"
+        }
+      },
+      "end": "(\\})|(;)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.block.end.nginx"
+        },
+        "2": {
+          "name": "punctuation.terminator.nginx"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.block.begin.nginx"
+            }
+          },
+          "end": "(?=\\})",
+          "contentName": "meta.embedded.block.lua source.lua",
+          "patterns": [
+            {
+              "include": "#lua-braces"
+            },
+            {
+              "include": "source.lua"
+            }
+          ]
         }
       ]
     },

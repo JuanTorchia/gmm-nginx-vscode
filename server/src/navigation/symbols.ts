@@ -25,6 +25,9 @@ const VARIABLE_DEFINITIONS: Readonly<Record<string, number>> = {
   split_clients: 1,
   js_set: 0,
   perl_set: 0,
+  set_by_lua: 0,
+  set_by_lua_block: 0,
+  set_by_lua_file: 0,
 };
 
 /** Every definition of and reference to a user-defined name in the document. */

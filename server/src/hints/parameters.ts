@@ -1,6 +1,7 @@
 import { InlayHint, InlayHintKind, MarkupKind, ParameterInformation, Position, Range, SignatureHelp } from 'vscode-languageserver-types';
 import { Catalog, DirectiveVariant } from '../catalog/catalog';
 import { ContextResolver, variantsForContext } from '../catalog/context';
+import { enclosingBlock } from '../completion/completionProvider';
 import { Directive, NginxDocument } from '../parser/ast';
 import { walkDirectives } from '../parser/parser';
 
@@ -58,12 +59,15 @@ export function provideInlayHints(document: NginxDocument, catalog: Catalog, ran
 
 /** Syntax of the directive being typed, with the argument under the cursor highlighted. */
 export function provideSignatureHelp(document: NginxDocument, catalog: Catalog, position: Position, linePrefix: string): SignatureHelp | null {
+  const contexts = new ContextResolver(catalog, document);
+  const enclosing = enclosingBlock(document.directives, position);
+  if (contexts.contextInside(enclosing).opaque) return null;
   const statement = linePrefix.slice(Math.max(...[';', '{', '}'].map((ch) => linePrefix.lastIndexOf(ch))) + 1).trimStart();
   const words = statement.split(/\s+/);
   if (words.length < 2) return null;
   const name = words[0];
   const directive = findDirective(document, position);
-  const where = directive ? new ContextResolver(catalog, document).contextOf(directive) : undefined;
+  const where = directive ? contexts.contextOf(directive) : contexts.contextInside(enclosing);
   const all = catalog.get(name);
   const variants = where ? variantsForContext(all, where) : all;
   const shown = variants.length > 0 ? variants : all;

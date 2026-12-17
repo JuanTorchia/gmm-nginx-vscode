@@ -54,6 +54,22 @@ describe('directive completion', () => {
     expect(complete('events {}\nhttp { map $a $b {\n  |\n} }')).toEqual([]);
     expect(complete('events {}\nhttp { server { location / { content_by_lua_block {\n  |\n} } } }')).toEqual([]);
   });
+
+  it('offers OpenResty *_by_lua_block directives in their valid contexts', () => {
+    const inLocation = complete('events {}\nhttp { server { location / {\n  |\n} } }');
+    expect(inLocation.find((i) => i.label === 'content_by_lua_block')?.insertText).toBe('content_by_lua_block {\n\t$0\n}');
+    expect(inLocation.find((i) => i.label === 'set_by_lua_block')?.insertText).toBe('set_by_lua_block $1 {\n\t$0\n}');
+    expect(labels(inLocation)).not.toContain('init_by_lua_block');
+    expect(labels(inLocation)).not.toContain('preread_by_lua_block');
+
+    const inUpstream = labels(complete('events {}\nhttp { upstream u {\n  |\n} }'));
+    expect(inUpstream).toContain('balancer_by_lua_block');
+    expect(inUpstream).not.toContain('content_by_lua_block');
+
+    const inStream = labels(complete('events {}\nstream {\n  |\n}'));
+    expect(inStream).toContain('preread_by_lua_block');
+    expect(inStream).not.toContain('set_by_lua_block');
+  });
 });
 
 describe('value completion', () => {

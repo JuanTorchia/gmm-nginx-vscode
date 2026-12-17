@@ -103,4 +103,47 @@ describe('embedded Lua highlighting', () => {
     expect(lines[0]!.at(-1)!.scopes).toEqual(['source.nginx', BLOCK_END]);
     expect(find(lines[1]!, 'listen').scopes).toContain('entity.name.function.directive.nginx');
   });
+
+  it('highlights set_by_lua_block $res and its embedded Lua body', async () => {
+    const lines = await tokenize('location / {\n    set_by_lua_block $res {\n        return ngx.var.arg_a\n    }\n    return 200 $res;\n}\n');
+    expect(find(lines[1]!, 'set_by_lua_block').scopes).toEqual(['source.nginx', 'keyword.control.block.nginx']);
+    expect(find(lines[1]!, '$res').scopes).toEqual(['source.nginx', 'variable.other.nginx']);
+    expect(find(lines[1]!, '{').scopes).toEqual(['source.nginx', 'punctuation.section.block.begin.nginx']);
+    expect(find(lines[2]!, 'return').scopes).toEqual(expect.arrayContaining([LUA, 'source.lua', 'keyword.control.lua']));
+    expect(find(lines[3]!, '}').scopes).toEqual(['source.nginx', BLOCK_END]);
+    expect(find(lines[4]!, 'return').scopes).toEqual(['source.nginx', 'entity.name.function.directive.nginx']);
+  });
+
+  it('highlights Allman-style *_by_lua_block with opening brace on the next line', async () => {
+    const lines = await tokenize('set_by_lua_block ${res}\n{\n    local t = {\n        a = 1,\n    }\n    return t.a\n}\nlisten 80;\n');
+    expect(find(lines[0]!, 'set_by_lua_block').scopes).toEqual(['source.nginx', 'keyword.control.block.nginx']);
+    expect(find(lines[0]!, '${res}').scopes).toEqual(['source.nginx', 'variable.other.nginx']);
+    expect(find(lines[1]!, '{').scopes).toEqual(['source.nginx', 'punctuation.section.block.begin.nginx']);
+    expect(find(lines[4]!, '}').scopes).toEqual(['source.nginx', LUA, 'source.lua', 'punctuation.section.table.end.lua']);
+    expect(find(lines[5]!, 'return').scopes).toEqual(expect.arrayContaining([LUA, 'source.lua', 'keyword.control.lua']));
+    expect(find(lines[6]!, '}').scopes).toEqual(['source.nginx', BLOCK_END]);
+    expect(find(lines[7]!, 'listen').scopes).toContain('entity.name.function.directive.nginx');
+  });
+
+  it('keeps escaped quotes, leveled long brackets, long comments and closures inside embedded Lua', async () => {
+    const source = [
+      'content_by_lua_block {',
+      "    local a = 'it\\'s }'",
+      '    local b = "\\"}\\""',
+      '    local c = [==[',
+      '        } {',
+      '    ]==]',
+      '    --[=[',
+      '        }',
+      '    ]=]',
+      '    local t = { a = { 1, 2 }, fn = function() return { ok = true } end }',
+      '    ngx.say(#a, b, c, t.fn().ok)',
+      '}',
+      'proxy_pass http://app;',
+    ].join('\n');
+    const lines = await tokenize(source);
+    expect(find(lines[10]!, 'ngx').scopes).toEqual(expect.arrayContaining([LUA, 'source.lua']));
+    expect(find(lines[11]!, '}').scopes).toEqual(['source.nginx', BLOCK_END]);
+    expect(find(lines[12]!, 'proxy_pass').scopes).toEqual(['source.nginx', 'entity.name.function.directive.nginx']);
+  });
 });

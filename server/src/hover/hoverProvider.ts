@@ -27,7 +27,11 @@ export function renderVariant(variant: DirectiveVariant): string {
   const lines = ['```nginx', ...variant.syntax, '```'];
   lines.push('', `**Default:** ${variant.default.length > 0 ? variant.default.map((d) => `\`${d}\``).join(', ') : '—'}  `);
   lines.push(`**Context:** ${variant.contexts.map((c) => `\`${c}\``).join(', ')}  `);
-  const badges = [variant.since ? `since ${variant.since}` : undefined, variant.commercial ? 'NGINX Plus only' : undefined]
+  const badges = [
+    variant.since ? `since ${variant.since}` : undefined,
+    variant.commercial ? 'NGINX Plus only' : undefined,
+    variant.thirdParty ? 'OpenResty' : undefined,
+  ]
     .filter(Boolean)
     .join(' · ');
   lines.push(`**Module:** [${variant.module}](${variant.url})${badges ? ` · ${badges}` : ''}`);

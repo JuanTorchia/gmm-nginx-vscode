@@ -66,6 +66,18 @@ describe('formatter', () => {
     );
   });
 
+  it('preserves Lua strings, comments, long brackets and opening-line whitespace while formatting nginx around them', () => {
+    const openingString = 'location / {\ncontent_by_lua_block { local s = [[hello   \n  world]]\n}\nreturn 200 "ok";\n}';
+    expect(formatText(openingString, SPACES)).toBe(
+      'location / {\n    content_by_lua_block { local s = [[hello   \n  world]]\n    }\n    return 200 "ok";\n}'
+    );
+
+    const crlf = 'location / {\r\nset_by_lua_block $res {\r\n  local s = "foo \\\r\n }"\r\n  local l = [============[ } ]============]\r\n  return s .. l\r\n}\r\nreturn 200 $res;\r\n}';
+    expect(formatText(crlf, SPACES)).toBe(
+      'location / {\r\n    set_by_lua_block $res {\r\n  local s = "foo \\\r\n }"\r\n  local l = [============[ } ]============]\r\n  return s .. l\r\n    }\r\n    return 200 $res;\r\n}'
+    );
+  });
+
   it('never goes negative on unbalanced braces and keeps Allman braces aligned', () => {
     expect(formatText('}\n  listen 80;', SPACES)).toBe('}\nlisten 80;');
     expect(formatText('server\n{\nlisten 80;\n}', SPACES)).toBe('server\n{\n    listen 80;\n}');
