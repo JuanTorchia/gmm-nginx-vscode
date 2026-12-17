@@ -53,14 +53,16 @@ function directiveItems(catalog: Catalog, context: DirectiveContext): Completion
     if (allowed.length === 0) continue;
     const primary = allowed[0];
     const plusOnly = allowed.every((variant) => variant.commercial);
+    const thirdPartyOnly = allowed.every((variant) => variant.thirdParty);
+    const badge = plusOnly ? '  (NGINX Plus)' : thirdPartyOnly ? '  (OpenResty)' : '';
     items.push({
       label: name,
       kind: primary.block ? CompletionItemKind.Module : CompletionItemKind.Property,
-      detail: `${primary.syntax[0] ?? name}${plusOnly ? '  (NGINX Plus)' : ''}`,
+      detail: `${primary.syntax[0] ?? name}${badge}`,
       documentation: { kind: MarkupKind.Markdown, value: renderVariant(primary) },
       insertText: snippetFor(name, allowed),
       insertTextFormat: InsertTextFormat.Snippet,
-      sortText: `${plusOnly ? '1' : '0'}${name}`,
+      sortText: `${plusOnly || thirdPartyOnly ? '1' : '0'}${name}`,
     });
   }
   return items;

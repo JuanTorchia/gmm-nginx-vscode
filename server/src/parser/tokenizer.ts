@@ -68,9 +68,12 @@ export class Tokenizer {
         this.skipLuaComment();
         continue;
       }
-      if (ch === '[' && /^\[=*\[/.test(this.text.slice(this.offset, this.offset + 12))) {
-        this.skipLongBracket();
-        continue;
+      if (ch === '[') {
+        const equals = this.matchLongBracketOpen();
+        if (equals >= 0) {
+          this.skipLongBracket(equals);
+          continue;
+        }
       }
       if (ch === '{') depth++;
       if (ch === '}') {
@@ -149,27 +152,54 @@ export class Tokenizer {
 
   private skipLuaString(quote: string): void {
     this.advance();
-    while (this.offset < this.text.length && this.text[this.offset] !== quote && this.text[this.offset] !== '\n') {
-      if (this.text[this.offset] === '\\') this.advance();
+    while (this.offset < this.text.length) {
+      const ch = this.text[this.offset];
+      if (ch === quote) {
+        this.advance();
+        return;
+      }
+      if (ch === '\n') return;
+      if (ch === '\\') {
+        this.advance();
+        if (this.offset >= this.text.length) return;
+        const escaped = this.text[this.offset];
+        if (escaped === '\r' && this.text[this.offset + 1] === '\n') {
+          this.advance();
+          this.advance();
+        } else if (escaped === 'z') {
+          this.advance();
+          while (this.offset < this.text.length && /\s/.test(this.text[this.offset])) this.advance();
+        } else {
+          this.advance();
+        }
+        continue;
+      }
       this.advance();
     }
-    this.advance();
   }
 
   private skipLuaComment(): void {
     this.advance();
     this.advance();
-    if (this.text[this.offset] === '[' && /^\[=*\[/.test(this.text.slice(this.offset, this.offset + 12))) {
-      this.skipLongBracket();
+    const equals = this.matchLongBracketOpen();
+    if (equals >= 0) {
+      this.skipLongBracket(equals);
       return;
     }
     while (this.offset < this.text.length && this.text[this.offset] !== '\n') this.advance();
   }
 
-  private skipLongBracket(): void {
-    const open = /^\[(=*)\[/.exec(this.text.slice(this.offset, this.offset + 12))!;
-    const close = `]${open[1]}]`;
-    const end = this.text.indexOf(close, this.offset + open[0].length);
+  /** Returns the `=` level when offset sits at a Lua long-bracket opener `[=*[`, or -1. */
+  private matchLongBracketOpen(): number {
+    if (this.text[this.offset] !== '[') return -1;
+    let i = this.offset + 1;
+    while (i < this.text.length && this.text[i] === '=') i++;
+    return i < this.text.length && this.text[i] === '[' ? i - this.offset - 1 : -1;
+  }
+
+  private skipLongBracket(equals: number): void {
+    const close = `]${'='.repeat(equals)}]`;
+    const end = this.text.indexOf(close, this.offset + equals + 2);
     const target = end === -1 ? this.text.length : end + close.length;
     while (this.offset < target) this.advance();
   }

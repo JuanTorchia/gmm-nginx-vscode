@@ -94,7 +94,57 @@ describe('parser', () => {
   });
 
   it('reports an unclosed Lua block', () => {
-    expect(parseNginx('content_by_lua_block {\n ngx.say(1)', 'u').errors[0]!.message).toContain('never closed');
+    const doc = parseNginx('location / {\n  content_by_lua_block {\n    ngx.say(1)\n', 'u');
+    const lua = doc.directives[0]!.block!.children[0]!;
+    expect(doc.errors.map((e) => e.message)).toEqual([
+      'Block "content_by_lua_block" is never closed: missing "}".',
+      'Block "location" is never closed: missing "}".',
+    ]);
+    expect(lua.range).toEqual({ start: { line: 1, character: 2 }, end: { line: 3, character: 0 } });
+    expect(directiveAt(doc.directives, 2, 6)?.name).toBe('content_by_lua_block');
+  });
+
+  it('handles nested tables, closures, escapes, long brackets and comments inside Lua blocks', () => {
+    const text = [
+      'location / {',
+      '  set_by_lua_block $res {',
+      '    local t = { a = { 1, 2 }, fn = function() return { ok = true } end }',
+      "    local s1 = '{' .. '}' .. 'it\\'s }'",
+      '    local s2 = "{" .. "\\"}\\"" .. "\\\\"',
+      '    local s3 = [[ } { ]] .. [=[ } ]=] .. [==[ } ]==] .. [============[ } ]============]',
+      '    local s4 = "line \\z',
+      '      } break"',
+      '    -- line comment } {',
+      '    --[[ block comment } { ]]',
+      '    --[=[ level 1 } ]=]',
+      '    --[============[',
+      '      deep } comment',
+      '    ]============]',
+      '    if #t ~= 0 then return s1 .. s2 .. s3 .. s4 end',
+      '  }',
+      '  return 200 $res;',
+      '}',
+    ].join('\n');
+    const doc = parseNginx(text, 'u');
+    expect(doc.errors).toEqual([]);
+    const children = doc.directives[0]!.block!.children;
+    expect(children.map((d) => d.name)).toEqual(['set_by_lua_block', 'return']);
+    expect(children[0]!.args.map((a) => a.value)).toEqual(['$res']);
+    expect(children[0]!.block!.raw).toBe(true);
+    expect(children[0]!.block!.closeRange!.start).toEqual({ line: 15, character: 2 });
+    expect(children[1]!.nameToken.range).toEqual({ start: { line: 16, character: 2 }, end: { line: 16, character: 8 } });
+  });
+
+  it('handles CRLF escaped newlines and EOF inside Lua strings without corrupting the AST', () => {
+    const crlf = 'location / {\r\n  content_by_lua_block {\r\n    local s = "foo \\\r\n }"\r\n    ngx.say(s)\r\n  }\r\n  return 200 "ok";\r\n}';
+    const doc = parseNginx(crlf, 'u');
+    expect(doc.errors).toEqual([]);
+    const children = doc.directives[0]!.block!.children;
+    expect(children.map((d) => d.name)).toEqual(['content_by_lua_block', 'return']);
+    expect(children[1]!.nameToken.range).toEqual({ start: { line: 6, character: 2 }, end: { line: 6, character: 8 } });
+
+    const eofEscape = parseNginx('content_by_lua_block { "abc\\', 'u');
+    expect(eofEscape.errors.map((e) => e.message)).toEqual(['Block "content_by_lua_block" is never closed: missing "}".']);
   });
 
   it('marks trailing comments as not standalone', () => {

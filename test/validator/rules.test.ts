@@ -42,6 +42,107 @@ describe('context', () => {
   it('skips context checks at the top level of include fragments', () => {
     expect(lint('ssl_protocols TLSv1.3;\nlocation / { root /x; }')).toEqual([]);
   });
+
+  it('validates OpenResty *_by_lua_block directives in valid and invalid contexts', () => {
+    const valid = [
+      'events {}',
+      'http {',
+      '  init_by_lua_block { _G.x = 1 }',
+      '  init_worker_by_lua_block { ngx.log(ngx.INFO, "w") }',
+      '  exit_worker_by_lua_block { ngx.log(ngx.INFO, "e") }',
+      '  ssl_session_fetch_by_lua_block { ngx.log(ngx.DEBUG, "f") }',
+      '  ssl_session_store_by_lua_block { ngx.log(ngx.DEBUG, "s") }',
+      '  upstream app {',
+      '    server 127.0.0.1:8080;',
+      '    balancer_by_lua_block { ngx.log(ngx.DEBUG, "b") }',
+      '  }',
+      '  server {',
+      '    listen 80 default_server;',
+      '    server_rewrite_by_lua_block { ngx.ctx.s = 1 }',
+      '    ssl_client_hello_by_lua_block { ngx.log(ngx.DEBUG, "ch") }',
+      '    ssl_certificate_by_lua_block { ngx.log(ngx.DEBUG, "cert") }',
+      '    if ($arg_x) { set_by_lua_block $v { return "1" } }',
+      '    location / {',
+      '      set_by_lua_block $res { return ngx.var.arg_a }',
+      '      rewrite_by_lua_block { ngx.ctx.r = 1 }',
+      '      access_by_lua_block { ngx.ctx.a = 1 }',
+      '      precontent_by_lua_block { ngx.ctx.p = 1 }',
+      '      header_filter_by_lua_block { ngx.header["X-A"] = ngx.var.res }',
+      '      body_filter_by_lua_block { ngx.arg[1] = ngx.arg[1] }',
+      '      log_by_lua_block { ngx.log(ngx.INFO, ngx.status) }',
+      '      proxy_ssl_certificate_by_lua_block { ngx.log(ngx.DEBUG, "pc") }',
+      '      proxy_ssl_verify_by_lua_block { ngx.log(ngx.DEBUG, "pv") }',
+      '      proxy_pass http://app;',
+      '    }',
+      '    location /direct {',
+      '      if ($arg_ok) { content_by_lua_block { ngx.say("ok") } }',
+      '      return 200;',
+      '    }',
+      '  }',
+      '}',
+      'stream {',
+      '  init_by_lua_block { _G.s = 1 }',
+      '  init_worker_by_lua_block { ngx.log(ngx.INFO, "sw") }',
+      '  upstream tcp_up {',
+      '    server 127.0.0.1:5432;',
+      '    balancer_by_lua_block { ngx.log(ngx.DEBUG, "sb") }',
+      '  }',
+      '  server {',
+      '    listen 15432;',
+      '    ssl_client_hello_by_lua_block { ngx.log(ngx.DEBUG, "sch") }',
+      '    ssl_certificate_by_lua_block { ngx.log(ngx.DEBUG, "scert") }',
+      '    preread_by_lua_block { ngx.ctx.pr = 1 }',
+      '    log_by_lua_block { ngx.log(ngx.INFO, "sl") }',
+      '    proxy_pass tcp_up;',
+      '  }',
+      '  server {',
+      '    listen 15433;',
+      '    content_by_lua_block { ngx.say("tcp") }',
+      '  }',
+      '}',
+    ].join('\n');
+    expect(lint(valid, { security: { enabled: false, disabledRules: [] } })).toEqual([]);
+
+    expect(codes(lint(main('content_by_lua_block { ngx.say(1) }')))).toEqual(['not-allowed-here']);
+    expect(codes(lint(main('preread_by_lua_block { ngx.log(ngx.INFO, 1) }')))).toEqual(['not-allowed-here']);
+    expect(codes(lint(main('server { init_by_lua_block { _G.a = 1 } }')))).toEqual(['not-allowed-here']);
+    expect(codes(lint(main('server { balancer_by_lua_block { _G.a = 1 } }')))).toEqual(['not-allowed-here']);
+    expect(codes(lint(main('server { location / { set_by_lua_block { return 1 } } }')))).toEqual(['argument-count']);
+    expect(codes(lint(main('server { location / { content_by_lua_block extra { ngx.say(1) } } }')))).toEqual(['argument-count']);
+    expect(codes(lint(main('server { location / { content_by_lua_block; } }')))).toEqual(['missing-block']);
+    expect(codes(lint('events {}\nstream { server { listen 1; set_by_lua_block $a { return 1 } } }'))).toEqual(['not-allowed-here']);
+  });
+
+  it('ignores nginx-like keywords inside Lua while still diagnosing nginx directives after the block', () => {
+    const config = [
+      'events {}',
+      'http {',
+      '  server {',
+      '    listen 80 default_server;',
+      '    location / {',
+      '      content_by_lua_block {',
+      '        -- looks like nginx security/TLS/unknown directives',
+      '        local fake = [[',
+      '          server_tokens on;',
+      '          autoindex on;',
+      '          ssl_protocols SSLv3;',
+      '          proxy_pass http://$http_host;',
+      '          lisen 80;',
+      '        ]]',
+      '        ngx.say(fake)',
+      '      }',
+      '      proxy_pass backend:8080;',
+      '      lisen 80;',
+      '    }',
+      '  }',
+      '}',
+    ].join('\n');
+    const diagnostics = lint(config, { tls: { enabled: true, profile: 'intermediate', disabledRules: [] } });
+    expect(diagnostics.map((d) => [d.code, d.range.start.line, d.range.start.character])).toEqual([
+      ['unknown-directive', 17, 6],
+      ['proxy-pass-scheme', 16, 17],
+    ]);
+  });
 });
 
 describe('arguments and blocks', () => {

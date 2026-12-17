@@ -31,4 +31,18 @@ describe('hover', () => {
     expect(hoverText('events {}\nhttp { gzip on; }', 1, 13)).toBeUndefined();
     expect(hoverText('events {}\nhttp { foo on; }', 1, 8)).toBeUndefined();
   });
+
+  it('documents OpenResty *_by_lua_block directives for http and stream contexts', () => {
+    const httpHover = hoverText('events {}\nhttp { server { location / { content_by_lua_block { ngx.say(1) } } } }', 1, 32)!;
+    expect(httpHover).toContain('ngx_http_lua_module');
+    expect(httpHover).toContain('OpenResty');
+    expect(httpHover).not.toContain('ngx_stream_lua_module');
+
+    const streamHover = hoverText('events {}\nstream { server { content_by_lua_block { ngx.say(1) } } }', 1, 22)!;
+    expect(streamHover).toContain('ngx_stream_lua_module');
+    expect(streamHover).not.toContain('ngx_http_lua_module');
+
+    const setHover = hoverText('events {}\nhttp { server { location / { set_by_lua_block $res { return 1 } } } }', 1, 32)!;
+    expect(setHover).toContain('set_by_lua_block $res { ... }');
+  });
 });

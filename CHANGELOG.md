@@ -4,6 +4,25 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-16
+
+### Added
+
+- Context, block-presence and argument-count validation, hover documentation and completion snippets for all official OpenResty `*_by_lua_block` directives across both `ngx_http_lua_module` and `ngx_stream_lua_module`.
+- Variable definition tracking for `set_by_lua_block`, `set_by_lua` and `set_by_lua_file`, enabling hover, go-to-definition, references, rename and `$`-completion for Lua-assigned nginx variables.
+
+### Fixed
+
+- Handle CRLF escaped newlines (`\\\r\n`), LuaJIT `\z` whitespace escapes and long-bracket strings/comments with 11 or more `=` signs inside `*_by_lua_block` without prematurely closing the block.
+- Extend unclosed `*_by_lua_block` ranges to end of file so cursor queries and outline ranges remain accurate.
+- Highlight `set_by_lua_block $var { ... }` (and `${var}`) as well as Allman-style `*_by_lua_block` blocks with `{` on the next line using the embedded Lua grammar.
+- Preserve significant trailing whitespace on the opening line of a multi-line `*_by_lua_block` when formatting.
+- Suppress nginx signature help inside embedded Lua blocks.
+
+### Tests
+
+- Add an end-to-end OpenResty fixture (`nginx-openresty-full.conf`) covering all HTTP and stream `*_by_lua_block` directives plus regression tests across parser, validator, formatter, variable symbols, hover, completion, signature help, TextMate grammar and VS Code integration.
+
 ## [0.10.2] - 2026-12-16
 
 ### Fixed

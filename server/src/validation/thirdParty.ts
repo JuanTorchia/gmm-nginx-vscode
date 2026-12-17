@@ -5,7 +5,7 @@
 const THIRD_PARTY_PATTERNS: readonly RegExp[] = [
   /^lua_/, // lua-nginx-module / OpenResty
   /_by_lua(?:_block|_file)?$/,
-  /^(?:access|content|rewrite|header_filter|body_filter|log|balancer|ssl_certificate|init|init_worker|set|exit_worker|ssl_session_fetch|ssl_session_store|ssl_client_hello|server_rewrite)_by_lua/,
+  /^(?:access|content|precontent|preread|rewrite|header_filter|body_filter|log|balancer|ssl_certificate|proxy_ssl_certificate|proxy_ssl_verify|init|init_worker|set|exit_worker|ssl_session_fetch|ssl_session_store|ssl_client_hello|server_rewrite)_by_lua/,
   /^more_(?:set|clear)_(?:input_)?headers$/, // headers-more
   /^brotli/, // ngx_brotli
   /^passenger_/, // Phusion Passenger

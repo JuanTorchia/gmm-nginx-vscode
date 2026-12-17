@@ -107,6 +107,10 @@ function analyze(text: string, lines: readonly string[]): LineLayout[] {
         }
         const close = tokenizer.skipRawBlock();
         const lastBodyLine = close ? close.range.start.line : lineCount - 1;
+        if (!close || close.range.start.line > line) {
+          const afterOpen = lines[line].slice(lexeme.range.end.character).replace(/\r$/, '');
+          if (afterOpen.trim() !== '') layout[line].keepTrailing = true;
+        }
         for (let i = line + 1; i < lastBodyLine; i++) layout[i].frozen = true;
         if (close && close.range.start.line > line) {
           const closeLine = lines[close.range.start.line];

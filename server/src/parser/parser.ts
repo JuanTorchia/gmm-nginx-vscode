@@ -97,7 +97,8 @@ export function parseNginx(text: string, uri: string): NginxDocument {
             directive.block.closeRange = close.range;
             directive.range = { start: directive.range.start, end: close.range.end };
           } else {
-            errors.push({ message: `Block "${directive.name}" is never closed.`, range: directive.nameToken.range });
+            directive.range = { start: directive.range.start, end: endPosition(text) };
+            errors.push({ message: `Block "${directive.name}" is never closed: missing "}".`, range: directive.nameToken.range });
           }
         } else {
           stack.push(directive);

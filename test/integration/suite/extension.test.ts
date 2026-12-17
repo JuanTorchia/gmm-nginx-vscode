@@ -60,6 +60,15 @@ suite('nginx extension', () => {
     ]);
     const proxyPass = tokens.find((token) => token.c === 'proxy_pass');
     assert.strictEqual(proxyPass?.t, 'source.nginx entity.name.function.directive.nginx');
+
+    const fullUri = vscode.Uri.file(path.join(FIXTURES, 'nginx-openresty-full.conf'));
+    const fullTokens = await vscode.commands.executeCommand<SyntaxToken[]>('_workbench.captureSyntaxTokens', fullUri);
+    const setByLua = fullTokens.find((token) => token.c === 'set_by_lua_block');
+    assert.strictEqual(setByLua?.t, 'source.nginx keyword.control.block.nginx');
+    const computedVar = fullTokens.find((token) => token.c === '$computed_route');
+    assert.strictEqual(computedVar?.t, 'source.nginx variable.other.nginx');
+    const luaGreeting = fullTokens.find((token) => token.c === 'greeting');
+    assert.ok(luaGreeting?.t.includes('meta.embedded.block.lua'), luaGreeting?.t);
   });
 
   test('reports no problems on a valid real-world config', async () => {
