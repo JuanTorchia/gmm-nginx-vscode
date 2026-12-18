@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.4] - 2026-12-17
+
+### Changed
+
+- Rename the Marketplace and Open VSX listing to "NGINX Configuration Linter & Language Support" and rewrite its description and keywords so the extension is easier to find when searching for nginx. The extension ID `gmm.gmm-nginx-vscode` is unchanged.
+
 ## [0.10.3] - 2026-12-16
 
 ### Added
