@@ -1,4 +1,4 @@
-# NGINX Config — VS Code Extension
+# NGINX Configuration Linter & Language Support for VS Code
 
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/gmm.gmm-nginx-vscode?label=VS%20Code%20Marketplace&logo=visualstudiocode&logoColor=white&color=0078d4)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode)
 [![Open VSX downloads](https://img.shields.io/open-vsx/dt/gmm/gmm-nginx-vscode?label=Open%20VSX%20downloads)](https://open-vsx.org/extension/gmm/gmm-nginx-vscode)
@@ -18,7 +18,7 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 | Channel | Install or learn more |
 |---|---|
-| VS Code Marketplace | [Install NGINX Config](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode) |
+| VS Code Marketplace | [Install NGINX Configuration Linter & Language Support](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode) |
 | Open VSX | [Install in VSCodium, Cursor, Windsurf, Gitpod or Eclipse Theia](https://open-vsx.org/extension/gmm/gmm-nginx-vscode) |
 | JetBrains IDEs | [Install the sibling NGINX Config plugin](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-) |
 | GMM Hub | [Product page, setup guidance and support](https://gmmhub.net/products/nginx-config-vscode) |
