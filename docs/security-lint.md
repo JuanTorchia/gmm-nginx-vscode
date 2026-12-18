@@ -50,7 +50,8 @@ SSRF through `proxy_pass` with arbitrary variables needs data-flow analysis
 that cannot be done without false positives, so it is not checked.
 
 The advisory list is generated from nginx.org with `npm run advisories:generate`;
-the weekly drift workflow fails when nginx.org publishes a new advisory.
+the weekly drift workflow fails when nginx.org publishes a new advisory, or one whose
+title names a directive or variable that has no `sec-cve` trigger yet.
 
 `unused-upstream` (a hint, shown faded) is part of validation, not of this lint:
 it reports an `upstream` that no `*_pass` of the file uses, only in a main config

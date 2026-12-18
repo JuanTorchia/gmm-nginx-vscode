@@ -28,7 +28,7 @@ export const cveRule: Rule = ({ document, contexts, options }) => {
       general.push(advisory);
       continue;
     }
-    const target = directives.find(trigger);
+    const target = trigger(directives);
     if (!target) continue;
     diagnostics.push(
       diagnostic(

@@ -41,6 +41,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run advisories:check
 
+      - name: Check that current advisories naming a directive have a sec-cve trigger
+        if: ${{ !cancelled() }}
+        run: |
+          npm run advisories:generate
+          npx jest test/validator/newSecurityRules.test.ts -t 'has a trigger for every advisory'
+
       - name: Verify the pinned ingress-nginx annotation catalog
         if: ${{ !cancelled() }}
         run: npm run ingress:check

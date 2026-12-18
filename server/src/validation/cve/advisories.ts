@@ -49,6 +49,8 @@ export function isAffected(version: Version, advisory: Advisory): boolean {
 interface Trigger {
   readonly title: RegExp;
   readonly matches: (directive: Directive) => boolean;
+  /** Another directive the config must also have. */
+  readonly requires?: (directive: Directive) => boolean;
 }
 
 const named =
@@ -67,11 +69,17 @@ const any =
   (...predicates: ((directive: Directive) => boolean)[]) =>
   (directive: Directive): boolean =>
     predicates.some((predicate) => predicate(directive));
+const withVariable =
+  (...names: string[]) =>
+  (directive: Directive): boolean =>
+    names.includes(directive.name) && directive.args.some((arg) => arg.value.includes('$'));
 
 /** Checked in order; the first matching title wins. Advisories without a trigger affect every config. */
 const TRIGGERS: readonly Trigger[] = [
   { title: /HTTP\/3|QUIC|ngx_http_v3/, matches: any(enabled('http3', 'quic_retry'), listenFlag('quic')) },
   { title: /HTTP\/2|SPDY|proxy_v2|grpc/, matches: any(enabled('http2'), listenFlag('http2', 'spdy'), named('grpc_pass')) },
+  { title: /underscores_in_headers/, matches: enabled('underscores_in_headers'), requires: named('fastcgi_pass', 'scgi_pass', 'uwsgi_pass') },
+  { title: /\$document_root/, matches: withVariable('root', 'alias') },
   { title: /resolver/, matches: named('resolver') },
   { title: /mp4/, matches: named('mp4') },
   { title: /mail|STARTTLS|SMTP|CRAM-MD5|auth_http|XCLIENT/, matches: named('mail') },
@@ -93,9 +101,15 @@ const TRIGGERS: readonly Trigger[] = [
   { title: /TLS|SSL|session tickets|renegotiation/, matches: any(named('ssl_certificate'), listenFlag('ssl')) },
 ];
 
-/** The config feature an advisory depends on, or undefined when it affects every config. */
-export function triggerOf(advisory: Advisory): ((directive: Directive) => boolean) | undefined {
-  return TRIGGERS.find((trigger) => trigger.title.test(advisory.title))?.matches;
+/**
+ * Finds the directive that turns on the config feature an advisory depends on;
+ * undefined when the advisory affects every config.
+ */
+export function triggerOf(advisory: Advisory): ((directives: readonly Directive[]) => Directive | undefined) | undefined {
+  const trigger = TRIGGERS.find((candidate) => candidate.title.test(advisory.title));
+  if (!trigger) return undefined;
+  const { matches, requires } = trigger;
+  return (directives) => (requires && !directives.some(requires) ? undefined : directives.find(matches));
 }
 
 /**
