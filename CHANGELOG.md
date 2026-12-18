@@ -4,6 +4,16 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-12-18
+
+### Fixed
+
+- `sec-cve` no longer lists CVE-2026-141132 and CVE-2026-141133 as affecting every config. CVE-2026-141132 is reported on `underscores_in_headers on` only when the config also uses `fastcgi_pass`, `scgi_pass` or `uwsgi_pass`, and CVE-2026-141133 on a `root` or `alias` whose path contains variables.
+
+### Tests
+
+- Fail when a bundled nginx advisory whose title names a directive or variable has no `sec-cve` trigger, and run that check against the latest nginx.org advisories in the weekly drift workflow.
+
 ## [0.10.4] - 2026-12-17
 
 ### Changed

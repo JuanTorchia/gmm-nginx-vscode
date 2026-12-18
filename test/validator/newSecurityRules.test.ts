@@ -1,7 +1,9 @@
 import { Diagnostic, DiagnosticSeverity, DiagnosticTag } from 'vscode-languageserver-types';
 import { DEFAULT_LINT_OPTIONS, LintOptions } from '../../server/src/validation/rules/shared';
 import { codes, lint, lintFixture } from '../helpers/lint';
-import { ADVISORIES, fixedVersionsText, isAffected, parseVersion } from '../../server/src/validation/cve/advisories';
+import { ADVISORIES, fixedVersionsText, isAffected, parseVersion, triggerOf } from '../../server/src/validation/cve/advisories';
+import { getCatalog } from '../../server/src/catalog/catalog';
+import { VARIABLES } from '../../server/src/catalog/variables';
 import { versionFromOutput } from '../../server/src/nginxVersion';
 
 const main = (body: string): string => `events {}\nhttp {\n${body}\n}\n`;
@@ -130,6 +132,46 @@ describe('sec-cve', () => {
     expect(versionFromOutput('nginx version: nginx/1.26.2 (Ubuntu)\n')).toBe('1.26.2');
     expect(versionFromOutput('nginx version: openresty/1.25.3.2\n')).toBe('1.25.3');
     expect(versionFromOutput('bash: nginx: command not found')).toBeUndefined();
+  });
+
+  it('only reports advisories that need a feature when the config uses it', () => {
+    const plain = server('root /srv/www; location / { try_files $uri =404; }');
+    const messages = lint(plain, cve('1.30.8')).filter((d) => d.code === 'sec-cve').map((d) => messageOf(d));
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain('1 known vulnerability that affect every config: CVE-2026-137663');
+  });
+
+  it('needs underscores_in_headers on with a FastCGI, SCGI or uwsgi backend for CVE-2026-141132', () => {
+    const findings = (body: string): string[] =>
+      lint(server(body), cve('1.30.8'))
+        .filter((d) => d.code === 'sec-cve' && messageOf(d).includes('CVE-2026-141132'))
+        .map((d) => messageOf(d));
+    expect(findings('underscores_in_headers on; location / { proxy_pass http://app; }')).toEqual([]);
+    expect(findings('underscores_in_headers off; location / { fastcgi_pass unix:/run/php.sock; }')).toEqual([]);
+    expect(findings('location / { uwsgi_pass 127.0.0.1:9000; }')).toEqual([]);
+    for (const pass of ['fastcgi_pass', 'scgi_pass', 'uwsgi_pass']) {
+      expect(findings(`underscores_in_headers on; location / { ${pass} 127.0.0.1:9000; }`)).toEqual([expect.stringContaining('"underscores_in_headers"')]);
+    }
+  });
+
+  it('needs root or alias with variables for CVE-2026-141133', () => {
+    const findings = (body: string): string[] =>
+      lint(server(body), cve('1.30.8'))
+        .filter((d) => d.code === 'sec-cve' && messageOf(d).includes('CVE-2026-141133'))
+        .map((d) => messageOf(d));
+    expect(findings('root /srv/www; location /img/ { alias /srv/img/; }')).toEqual([]);
+    expect(findings('root /srv/$host;')).toEqual([expect.stringContaining('"root"')]);
+    expect(findings('location ~ ^/u/(.+)$ { alias /home/$1; }')).toEqual([expect.stringContaining('"alias"')]);
+  });
+
+  it('has a trigger for every advisory whose title names a directive or variable', () => {
+    const catalog = getCatalog();
+    const variables = new Set(VARIABLES.map((variable) => variable.name));
+    // Plain words such as "request" or "stream" are also directive names; only underscored names are unambiguous.
+    const names = (title: string): string[] =>
+      (title.match(/\$?\w+/g) ?? []).filter((word) => (word.startsWith('$') ? variables.has(word.slice(1)) : word.includes('_') && catalog.has(word)));
+    const missing = ADVISORIES.filter((advisory) => names(advisory.title).length > 0 && !triggerOf(advisory)).map((advisory) => advisory.title);
+    expect(missing).toEqual([]);
   });
 
   it('keeps the fixtures quiet without a version', () => {
