@@ -31,6 +31,25 @@ describe('folding', () => {
     ]);
   });
 
+  it('folds nested # region / # endregion markers and ignores unmatched ones', () => {
+    const text = [
+      '# region upstreams',
+      'upstream a { server 127.0.0.1; }',
+      '  #region inner',
+      'upstream b { server 127.0.0.1; }',
+      '  # endregion',
+      '#endregion',
+      '# endregion stray',
+      'listen 80; # region trailing',
+      '# region unclosed',
+    ].join('\n');
+    const regions = provideFoldingRanges(parseNginx(text, 'u')).filter((r) => r.kind === 'region');
+    expect(regions).toEqual([
+      { startLine: 2, endLine: 4, kind: 'region' },
+      { startLine: 0, endLine: 5, kind: 'region' },
+    ]);
+  });
+
   it('skips one-line blocks and unclosed blocks', () => {
     expect(provideFoldingRanges(parseNginx('events { }\nhttp {\n', 'u'))).toEqual([]);
   });

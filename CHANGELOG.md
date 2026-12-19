@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.6] - 2026-12-19
+
+### Fixed
+
+- `# region` / `# endregion` comment markers now fold. The language server returns them as region folding ranges alongside block and comment ranges, so server-provided folding no longer replaces them. Markers nest, and unmatched or trailing markers are ignored.
+
 ## [0.10.5] - 2026-12-18
 
 ### Fixed
