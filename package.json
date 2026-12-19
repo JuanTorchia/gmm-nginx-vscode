@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Configuration Linter & Language Support",
   "description": "nginx.conf linter, formatter and language support with validation as you type, autocompletion, hover docs from nginx.org, and ingress-nginx and Gateway API help for Kubernetes YAML.",
-  "version": "0.10.5",
+  "version": "0.10.6",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
