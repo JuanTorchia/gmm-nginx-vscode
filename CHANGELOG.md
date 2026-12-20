@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.7] - 2026-12-20
+
+### Changed
+
+- Shorten the Marketplace and Open VSX display name back to "NGINX Config" so the listing matches generic nginx searches more closely. The description and keywords from 0.10.4 are kept.
+
 ## [0.10.6] - 2026-12-19
 
 ### Fixed
