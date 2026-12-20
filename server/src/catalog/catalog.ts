@@ -1,5 +1,6 @@
 import catalogJson from '../data/directives.json';
 import { OPENRESTY_LUA_BLOCK_DIRECTIVES } from './openresty';
+import { UNDOCUMENTED_DIRECTIVES, withUndocumentedForms } from './sourceCorrections';
 import { Arity, parseSyntax, SyntaxShape } from './syntax';
 
 export type Family = 'main' | 'http' | 'stream' | 'mail';
@@ -90,6 +91,10 @@ let shared: Catalog | undefined;
 
 /** The catalog bundled with the extension, built once on first use. */
 export function getCatalog(): Catalog {
-  shared ??= new Catalog([...(catalogJson as { directives: CatalogEntry[] }).directives, ...OPENRESTY_LUA_BLOCK_DIRECTIVES]);
+  shared ??= new Catalog([
+    ...(catalogJson as { directives: CatalogEntry[] }).directives.map(withUndocumentedForms),
+    ...UNDOCUMENTED_DIRECTIVES,
+    ...OPENRESTY_LUA_BLOCK_DIRECTIVES,
+  ]);
   return shared;
 }

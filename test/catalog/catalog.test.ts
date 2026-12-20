@@ -14,6 +14,8 @@ describe('syntax arity', () => {
     ['server address [parameters];', 'server', 1, Infinity],
     ['events { ... }', 'events', 0, 0],
     ['stub_status;', 'stub_status', 0, 0],
+    ["perl module::function|'sub { ... }';", 'perl', 1, 1],
+    ["perl_set $variable module::function|'sub { ... }';", 'perl_set', 2, 2],
   ])('%s', (syntax, name, min, max) => {
     expect(parseSyntax(syntax, name).arity).toEqual({ min, max });
   });
@@ -31,6 +33,10 @@ describe('catalog', () => {
   it('covers the official directive index', () => {
     expect([...catalog.all()].length).toBeGreaterThan(800);
     expect(catalog.get('proxy_pass').map((v) => v.family).sort()).toEqual(['http', 'stream']);
+  });
+
+  it('accepts the argument nginx still takes in stub_status (required before 1.7.5)', () => {
+    expect(catalog.get('stub_status').map((v) => v.arity)).toEqual([{ min: 0, max: 1 }]);
   });
 
   it('merges syntax forms of one module', () => {
