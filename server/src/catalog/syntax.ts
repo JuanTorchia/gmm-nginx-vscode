@@ -33,12 +33,22 @@ export function parseSyntax(syntax: string, name: string): SyntaxShape {
   return sequence.choices ? { ...shape, choices: sequence.choices } : shape;
 }
 
-/** Splits on top-level whitespace, keeping `[ ... ]` groups (and words with inner brackets) whole. */
+/**
+ * Splits on top-level whitespace, keeping `[ ... ]` groups (and words with inner brackets)
+ * and quoted examples such as perl's `'sub { ... }'` whole.
+ */
 function splitWords(text: string): string[] {
   const words: string[] = [];
   let current = '';
   let depth = 0;
+  let quote: string | undefined;
   for (const ch of text) {
+    if (quote) {
+      if (ch === quote) quote = undefined;
+      current += ch;
+      continue;
+    }
+    if (ch === "'" || ch === '"') quote = ch;
     if (ch === '[') depth++;
     if (ch === ']') depth = Math.max(0, depth - 1);
     if (/\s/.test(ch) && depth === 0) {

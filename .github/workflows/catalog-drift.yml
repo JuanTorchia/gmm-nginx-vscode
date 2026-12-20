@@ -29,6 +29,10 @@ jobs:
       - name: Compare catalog with nginx.org
         run: npm run catalog:check
 
+      - name: Compare argument counts with the latest nginx source
+        if: ${{ !cancelled() }}
+        run: npm run source-arity:check
+
       - name: Compare variable docs with nginx.org
         if: ${{ !cancelled() }}
         run: npm run variables:check

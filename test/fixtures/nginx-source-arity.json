@@ -1,0 +1,6270 @@
+{
+ "source": "nginx-1.31.11",
+ "generator": "scripts/generate-source-arity.cjs",
+ "directives": [
+  {
+   "name": "absolute_redirect",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "accept_mutex",
+   "module": "ngx_event_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "accept_mutex_delay",
+   "module": "ngx_event_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "access_log",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "access_log",
+   "module": "ngx_stream_log_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "add_after_body",
+   "module": "ngx_http_addition_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "add_before_body",
+   "module": "ngx_http_addition_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "add_header",
+   "module": "ngx_http_headers_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "add_header_inherit",
+   "module": "ngx_http_headers_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "add_trailer",
+   "module": "ngx_http_headers_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "add_trailer_inherit",
+   "module": "ngx_http_headers_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "addition_types",
+   "module": "ngx_http_addition_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "aio",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "aio_write",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "alias",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "allow",
+   "module": "ngx_http_access_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "allow",
+   "module": "ngx_stream_access_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ancient_browser",
+   "module": "ngx_http_browser_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "ancient_browser_value",
+   "module": "ngx_http_browser_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "auth_basic",
+   "module": "ngx_http_auth_basic_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "auth_basic_user_file",
+   "module": "ngx_http_auth_basic_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "auth_delay",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "auth_http",
+   "module": "ngx_mail_auth_http_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "auth_http_header",
+   "module": "ngx_mail_auth_http_module",
+   "family": "mail",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "auth_http_pass_client_cert",
+   "module": "ngx_mail_auth_http_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "auth_http_timeout",
+   "module": "ngx_mail_auth_http_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "auth_request",
+   "module": "ngx_http_auth_request_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "auth_request_set",
+   "module": "ngx_http_auth_request_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "autoindex",
+   "module": "ngx_http_autoindex_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "autoindex_exact_size",
+   "module": "ngx_http_autoindex_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "autoindex_format",
+   "module": "ngx_http_autoindex_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "autoindex_localtime",
+   "module": "ngx_http_autoindex_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "break",
+   "module": "ngx_http_rewrite_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": false
+  },
+  {
+   "name": "charset",
+   "module": "ngx_http_charset_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "charset_map",
+   "module": "ngx_http_charset_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": true
+  },
+  {
+   "name": "charset_types",
+   "module": "ngx_http_charset_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "chunked_transfer_encoding",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "client_body_buffer_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "client_body_early_read",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "client_body_in_file_only",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "client_body_in_single_buffer",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "client_body_temp_path",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 4,
+   "block": false
+  },
+  {
+   "name": "client_body_timeout",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "client_header_buffer_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "client_header_timeout",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "client_max_body_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "connection_pool_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "create_full_put_path",
+   "module": "ngx_http_dav_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "daemon",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "dav_access",
+   "module": "ngx_http_dav_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "dav_methods",
+   "module": "ngx_http_dav_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "debug_connection",
+   "module": "ngx_event_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "debug_points",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "default_type",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "degradation",
+   "module": "ngx_http_degradation_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "degrade",
+   "module": "ngx_http_degradation_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "deny",
+   "module": "ngx_http_access_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "deny",
+   "module": "ngx_stream_access_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "devpoll_changes",
+   "module": "ngx_devpoll_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "devpoll_events",
+   "module": "ngx_devpoll_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "directio",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "directio_alignment",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "disable_symlinks",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "early_hints",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "empty_gif",
+   "module": "ngx_http_empty_gif_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": false
+  },
+  {
+   "name": "env",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "epoll_events",
+   "module": "ngx_epoll_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "error_log",
+   "module": "ngx_errlog_module",
+   "family": "main",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "error_log",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "error_log",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "error_log",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "error_page",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "etag",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "eventport_events",
+   "module": "ngx_eventport_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "events",
+   "module": "ngx_events_module",
+   "family": "main",
+   "min": 0,
+   "max": 0,
+   "block": true
+  },
+  {
+   "name": "expires",
+   "module": "ngx_http_headers_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "fastcgi_bind",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "fastcgi_buffer_size",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_buffering",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_buffers",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "fastcgi_busy_buffers_size",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_background_update",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_bypass",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_key",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_lock",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_lock_age",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_lock_timeout",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_max_range_offset",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_methods",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_min_uses",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_path",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_revalidate",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_use_stale",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "fastcgi_cache_valid",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "fastcgi_catch_stderr",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_connect_timeout",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_force_ranges",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_hide_header",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_ignore_client_abort",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_ignore_headers",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "fastcgi_index",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_intercept_errors",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_keep_conn",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_limit_rate",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_max_temp_file_size",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_next_upstream",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "fastcgi_next_upstream_timeout",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_next_upstream_tries",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_no_cache",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "fastcgi_param",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 2,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "fastcgi_pass",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_pass_header",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_pass_request_body",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_pass_request_headers",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_read_timeout",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_request_buffering",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_send_lowat",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_send_timeout",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_socket_keepalive",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_socket_rcvbuf",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_socket_sndbuf",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_split_path_info",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_store",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_store_access",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "fastcgi_temp_file_write_size",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "fastcgi_temp_path",
+   "module": "ngx_http_fastcgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 4,
+   "block": false
+  },
+  {
+   "name": "flv",
+   "module": "ngx_http_flv_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": false
+  },
+  {
+   "name": "geo",
+   "module": "ngx_http_geo_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": true
+  },
+  {
+   "name": "geo",
+   "module": "ngx_stream_geo_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": true
+  },
+  {
+   "name": "geoip_city",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "geoip_city",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "geoip_country",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "geoip_country",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "geoip_org",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "geoip_org",
+   "module": "ngx_stream_geoip_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "geoip_proxy",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "geoip_proxy_recursive",
+   "module": "ngx_http_geoip_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "google_perftools_profiles",
+   "module": "ngx_google_perftools_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_bind",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "grpc_buffer_size",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_connect_timeout",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_hide_header",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ignore_headers",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "grpc_intercept_errors",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_next_upstream",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "grpc_next_upstream_timeout",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_next_upstream_tries",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_pass",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_pass_header",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_read_timeout",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_send_timeout",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_set_header",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "grpc_socket_keepalive",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_socket_rcvbuf",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_socket_sndbuf",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_certificate",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_certificate_cache",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_certificate_key",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_ciphers",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_conf_command",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_crl",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_name",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_password_file",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_protocols",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_server_name",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_session_reuse",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_trusted_certificate",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_verify",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "grpc_ssl_verify_depth",
+   "module": "ngx_http_grpc_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gunzip",
+   "module": "ngx_http_gunzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gunzip_buffers",
+   "module": "ngx_http_gunzip_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "gzip",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gzip_buffers",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "gzip_comp_level",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gzip_disable",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "gzip_hash",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gzip_http_version",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gzip_min_length",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gzip_no_buffer",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gzip_proxied",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "gzip_static",
+   "module": "ngx_http_gzip_static_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gzip_types",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "gzip_vary",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "gzip_window",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "hash",
+   "module": "ngx_http_upstream_hash_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "hash",
+   "module": "ngx_stream_upstream_hash_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "http",
+   "module": "ngx_http_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": true
+  },
+  {
+   "name": "http2",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_body_preread_size",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_chunk_size",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_idle_timeout",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_max_concurrent_pushes",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_max_concurrent_streams",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_max_field_size",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_max_header_size",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_max_requests",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_pool_size",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_push",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_push_preload",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_recv_buffer_size",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_recv_timeout",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http2_streams_index_size",
+   "module": "ngx_http_v2_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http3",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http3_hq",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http3_max_concurrent_streams",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "http3_stream_buffer_size",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "if",
+   "module": "ngx_http_rewrite_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": true
+  },
+  {
+   "name": "if_modified_since",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ignore_invalid_headers",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "image_filter",
+   "module": "ngx_http_image_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "image_filter_buffer",
+   "module": "ngx_http_image_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "image_filter_interlace",
+   "module": "ngx_http_image_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "image_filter_jpeg_quality",
+   "module": "ngx_http_image_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "image_filter_sharpen",
+   "module": "ngx_http_image_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "image_filter_transparency",
+   "module": "ngx_http_image_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "image_filter_webp_quality",
+   "module": "ngx_http_image_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "imap_auth",
+   "module": "ngx_mail_imap_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "imap_capabilities",
+   "module": "ngx_mail_imap_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "imap_client_buffer",
+   "module": "ngx_mail_imap_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "include",
+   "module": "ngx_conf_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "index",
+   "module": "ngx_http_index_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "internal",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": false
+  },
+  {
+   "name": "ip_hash",
+   "module": "ngx_http_upstream_ip_hash_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": false
+  },
+  {
+   "name": "json_max_depth",
+   "module": "ngx_http_json_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "json_set",
+   "module": "ngx_http_json_module",
+   "family": "http",
+   "min": 3,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "keepalive",
+   "module": "ngx_http_upstream_keepalive_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "keepalive_disable",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "keepalive_min_timeout",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "keepalive_requests",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "keepalive_requests",
+   "module": "ngx_http_upstream_keepalive_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "keepalive_time",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "keepalive_time",
+   "module": "ngx_http_upstream_keepalive_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "keepalive_timeout",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "keepalive_timeout",
+   "module": "ngx_http_upstream_keepalive_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "kqueue_changes",
+   "module": "ngx_kqueue_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "kqueue_events",
+   "module": "ngx_kqueue_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "large_client_header_buffers",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "least_conn",
+   "module": "ngx_http_upstream_least_conn_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": false
+  },
+  {
+   "name": "least_conn",
+   "module": "ngx_stream_upstream_least_conn_module",
+   "family": "stream",
+   "min": 0,
+   "max": 0,
+   "block": false
+  },
+  {
+   "name": "least_time",
+   "module": "ngx_http_upstream_least_time_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "least_time",
+   "module": "ngx_stream_upstream_least_time_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "limit_conn",
+   "module": "ngx_http_limit_conn_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "limit_conn",
+   "module": "ngx_stream_limit_conn_module",
+   "family": "stream",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "limit_conn_dry_run",
+   "module": "ngx_http_limit_conn_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_conn_dry_run",
+   "module": "ngx_stream_limit_conn_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_conn_log_level",
+   "module": "ngx_http_limit_conn_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_conn_log_level",
+   "module": "ngx_stream_limit_conn_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_conn_status",
+   "module": "ngx_http_limit_conn_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_conn_zone",
+   "module": "ngx_http_limit_conn_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "limit_conn_zone",
+   "module": "ngx_stream_limit_conn_module",
+   "family": "stream",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "limit_except",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": true
+  },
+  {
+   "name": "limit_rate",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_rate_after",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_req",
+   "module": "ngx_http_limit_req_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "limit_req_dry_run",
+   "module": "ngx_http_limit_req_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_req_log_level",
+   "module": "ngx_http_limit_req_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_req_status",
+   "module": "ngx_http_limit_req_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "limit_req_zone",
+   "module": "ngx_http_limit_req_module",
+   "family": "http",
+   "min": 3,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "lingering_close",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "lingering_time",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "lingering_timeout",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "listen",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "listen",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "listen",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "load_module",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "location",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": true
+  },
+  {
+   "name": "lock_file",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "log_format",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "log_format",
+   "module": "ngx_stream_log_module",
+   "family": "stream",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "log_not_found",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "log_subrequest",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "mail",
+   "module": "ngx_mail_module",
+   "family": "mail",
+   "min": 0,
+   "max": 0,
+   "block": true
+  },
+  {
+   "name": "map",
+   "module": "ngx_http_map_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": true
+  },
+  {
+   "name": "map",
+   "module": "ngx_stream_map_module",
+   "family": "stream",
+   "min": 2,
+   "max": 2,
+   "block": true
+  },
+  {
+   "name": "map_hash_bucket_size",
+   "module": "ngx_http_map_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "map_hash_bucket_size",
+   "module": "ngx_stream_map_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "map_hash_max_size",
+   "module": "ngx_http_map_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "map_hash_max_size",
+   "module": "ngx_stream_map_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "master_process",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "max_errors",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "max_headers",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "max_ranges",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_bind",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "memcached_buffer_size",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_connect_timeout",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_gzip_flag",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_next_upstream",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "memcached_next_upstream_timeout",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_next_upstream_tries",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_pass",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_read_timeout",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_send_timeout",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "memcached_socket_keepalive",
+   "module": "ngx_http_memcached_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "merge_slashes",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "min_delete_depth",
+   "module": "ngx_http_dav_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "mirror",
+   "module": "ngx_http_mirror_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "mirror_request_body",
+   "module": "ngx_http_mirror_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "modern_browser",
+   "module": "ngx_http_browser_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "modern_browser_value",
+   "module": "ngx_http_browser_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "mp4",
+   "module": "ngx_http_mp4_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": false
+  },
+  {
+   "name": "mp4_buffer_size",
+   "module": "ngx_http_mp4_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "mp4_max_buffer_size",
+   "module": "ngx_http_mp4_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "mp4_start_key_frame",
+   "module": "ngx_http_mp4_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "msie_padding",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "msie_refresh",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "multi_accept",
+   "module": "ngx_event_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "open_file_cache",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "open_file_cache_errors",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "open_file_cache_events",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "open_file_cache_min_uses",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "open_file_cache_valid",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "open_log_file_cache",
+   "module": "ngx_http_log_module",
+   "family": "http",
+   "min": 1,
+   "max": 4,
+   "block": false
+  },
+  {
+   "name": "open_log_file_cache",
+   "module": "ngx_stream_log_module",
+   "family": "stream",
+   "min": 1,
+   "max": 4,
+   "block": false
+  },
+  {
+   "name": "output_buffers",
+   "module": "ngx_http_copy_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "override_charset",
+   "module": "ngx_http_charset_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "pass",
+   "module": "ngx_stream_pass_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "pcre_jit",
+   "module": "ngx_regex_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "perl",
+   "module": "ngx_http_perl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "perl_modules",
+   "module": "ngx_http_perl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "perl_require",
+   "module": "ngx_http_perl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "perl_set",
+   "module": "ngx_http_perl_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "pid",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "pop3_auth",
+   "module": "ngx_mail_pop3_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "pop3_capabilities",
+   "module": "ngx_mail_pop3_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "port_in_redirect",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "post_action",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "postpone_gzipping",
+   "module": "ngx_http_gzip_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "postpone_output",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "preread_buffer_size",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "preread_timeout",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "protocol",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy",
+   "module": "ngx_mail_proxy_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_bind",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_bind",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_buffer",
+   "module": "ngx_mail_proxy_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_buffer_size",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_buffer_size",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_buffering",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_buffers",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_busy_buffers_size",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_background_update",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_bypass",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_convert_head",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_key",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_lock",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_lock_age",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_lock_timeout",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_max_range_offset",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_methods",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_min_uses",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_path",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_revalidate",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_use_stale",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_cache_valid",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_connect_timeout",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_connect_timeout",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_cookie_domain",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_cookie_flags",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 4,
+   "block": false
+  },
+  {
+   "name": "proxy_cookie_path",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_download_rate",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_downstream_buffer",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_force_ranges",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_half_close",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_headers_hash_bucket_size",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_headers_hash_max_size",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_hide_header",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_http_version",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ignore_client_abort",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ignore_headers",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_intercept_errors",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_limit_rate",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_max_temp_file_size",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_method",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_next_upstream",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_next_upstream",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_next_upstream_timeout",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_next_upstream_timeout",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_next_upstream_tries",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_next_upstream_tries",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_no_cache",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_pass",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_pass",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_pass_error_message",
+   "module": "ngx_mail_proxy_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_pass_header",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_pass_request_body",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_pass_request_headers",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_pass_trailers",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_protocol",
+   "module": "ngx_mail_proxy_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_protocol",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_protocol_timeout",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_read_timeout",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_redirect",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_request_buffering",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_requests",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_responses",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_send_lowat",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_send_timeout",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_set_body",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_set_header",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_smtp_auth",
+   "module": "ngx_mail_proxy_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_socket_keepalive",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_socket_keepalive",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_socket_rcvbuf",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_socket_rcvbuf",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_socket_sndbuf",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_socket_sndbuf",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_alpn",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_certificate",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_certificate",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_certificate_cache",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_certificate_cache",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_certificate_key",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_certificate_key",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_ciphers",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_ciphers",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_conf_command",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_conf_command",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_crl",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_crl",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_name",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_name",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_password_file",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_password_file",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_protocols",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_protocols",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_server_name",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_server_name",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_session_reuse",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_session_reuse",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_trusted_certificate",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_trusted_certificate",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_verify",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_verify",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_verify_depth",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_ssl_verify_depth",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_store",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_store_access",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "proxy_temp_file_write_size",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_temp_path",
+   "module": "ngx_http_proxy_module",
+   "family": "http",
+   "min": 1,
+   "max": 4,
+   "block": false
+  },
+  {
+   "name": "proxy_timeout",
+   "module": "ngx_mail_proxy_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_timeout",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_upload_rate",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "proxy_upstream_buffer",
+   "module": "ngx_stream_proxy_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "quic_active_connection_id_limit",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "quic_bpf",
+   "module": "ngx_quic_bpf_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "quic_gso",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "quic_host_key",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "quic_retry",
+   "module": "ngx_http_v3_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "random",
+   "module": "ngx_http_upstream_random_module",
+   "family": "http",
+   "min": 0,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "random",
+   "module": "ngx_stream_upstream_random_module",
+   "family": "stream",
+   "min": 0,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "random_index",
+   "module": "ngx_http_random_index_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "read_ahead",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "real_ip_header",
+   "module": "ngx_http_realip_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "real_ip_recursive",
+   "module": "ngx_http_realip_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "recursive_error_pages",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "referer_hash_bucket_size",
+   "module": "ngx_http_referer_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "referer_hash_max_size",
+   "module": "ngx_http_referer_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "request_pool_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "reset_timedout_connection",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "resolver",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "resolver",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "resolver",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "resolver",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "resolver",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "resolver_timeout",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "resolver_timeout",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "resolver_timeout",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "resolver_timeout",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "resolver_timeout",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "return",
+   "module": "ngx_http_rewrite_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "return",
+   "module": "ngx_stream_return_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "rewrite",
+   "module": "ngx_http_rewrite_module",
+   "family": "http",
+   "min": 2,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "rewrite_log",
+   "module": "ngx_http_rewrite_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "root",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "satisfy",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_bind",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "scgi_buffer_size",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_buffering",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_buffers",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "scgi_busy_buffers_size",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_background_update",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_bypass",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_key",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_lock",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_lock_age",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_lock_timeout",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_max_range_offset",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_methods",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_min_uses",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_path",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_revalidate",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_use_stale",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "scgi_cache_valid",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "scgi_connect_timeout",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_force_ranges",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_hide_header",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_ignore_client_abort",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_ignore_headers",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "scgi_intercept_errors",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_limit_rate",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_max_temp_file_size",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_next_upstream",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "scgi_next_upstream_timeout",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_next_upstream_tries",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_no_cache",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "scgi_param",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 2,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "scgi_pass",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_pass_header",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_pass_request_body",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_pass_request_headers",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_read_timeout",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_request_buffering",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_send_timeout",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_socket_keepalive",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_socket_rcvbuf",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_socket_sndbuf",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_store",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_store_access",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "scgi_temp_file_write_size",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "scgi_temp_path",
+   "module": "ngx_http_scgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 4,
+   "block": false
+  },
+  {
+   "name": "secure_link",
+   "module": "ngx_http_secure_link_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "secure_link_md5",
+   "module": "ngx_http_secure_link_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "secure_link_secret",
+   "module": "ngx_http_secure_link_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "send_lowat",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "send_timeout",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "sendfile",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "sendfile_max_chunk",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "server",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": true
+  },
+  {
+   "name": "server",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "server",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 0,
+   "max": 0,
+   "block": true
+  },
+  {
+   "name": "server",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 0,
+   "max": 0,
+   "block": true
+  },
+  {
+   "name": "server",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "server_name",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "server_name",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "server_name",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "server_name_in_redirect",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "server_names_hash_bucket_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "server_names_hash_bucket_size",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "server_names_hash_max_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "server_names_hash_max_size",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "server_tokens",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "set",
+   "module": "ngx_http_rewrite_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "set",
+   "module": "ngx_stream_set_module",
+   "family": "stream",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "set_real_ip_from",
+   "module": "ngx_http_realip_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "set_real_ip_from",
+   "module": "ngx_mail_realip_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "set_real_ip_from",
+   "module": "ngx_stream_realip_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "slice",
+   "module": "ngx_http_slice_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "smtp_auth",
+   "module": "ngx_mail_smtp_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "smtp_capabilities",
+   "module": "ngx_mail_smtp_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "smtp_client_buffer",
+   "module": "ngx_mail_smtp_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "smtp_greeting_delay",
+   "module": "ngx_mail_smtp_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "source_charset",
+   "module": "ngx_http_charset_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "split_clients",
+   "module": "ngx_http_split_clients_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": true
+  },
+  {
+   "name": "split_clients",
+   "module": "ngx_stream_split_clients_module",
+   "family": "stream",
+   "min": 2,
+   "max": 2,
+   "block": true
+  },
+  {
+   "name": "ssi",
+   "module": "ngx_http_ssi_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssi_ignore_recycled_buffers",
+   "module": "ngx_http_ssi_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssi_last_modified",
+   "module": "ngx_http_ssi_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssi_min_file_chunk",
+   "module": "ngx_http_ssi_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssi_silent_errors",
+   "module": "ngx_http_ssi_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssi_types",
+   "module": "ngx_http_ssi_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "ssi_value_length",
+   "module": "ngx_http_ssi_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_alpn",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "ssl_buffer_size",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate_cache",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate_cache",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate_compression",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate_compression",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate_compression",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate_key",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate_key",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_certificate_key",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ciphers",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ciphers",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ciphers",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_client_certificate",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_client_certificate",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_client_certificate",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_conf_command",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "ssl_conf_command",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "ssl_conf_command",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "ssl_crl",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_crl",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_crl",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_dhparam",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_dhparam",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_dhparam",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_early_data",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ecdh_curve",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ecdh_curve",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ecdh_curve",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ech_file",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ech_file",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_engine",
+   "module": "ngx_openssl_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_handshake_timeout",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_object_cache_inheritable",
+   "module": "ngx_openssl_cache_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ocsp",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ocsp",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ocsp_cache",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ocsp_cache",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ocsp_responder",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_ocsp_responder",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_password_file",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_password_file",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_password_file",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_prefer_server_ciphers",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_prefer_server_ciphers",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_prefer_server_ciphers",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_preread",
+   "module": "ngx_stream_ssl_preread_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_protocols",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "ssl_protocols",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "ssl_protocols",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "ssl_reject_handshake",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_reject_handshake",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_cache",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "ssl_session_cache",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "ssl_session_cache",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "ssl_session_ticket_key",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_ticket_key",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_ticket_key",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_tickets",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_tickets",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_tickets",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_timeout",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_timeout",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_session_timeout",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_stapling",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_stapling",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_stapling_file",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_stapling_file",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_stapling_responder",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_stapling_responder",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_stapling_verify",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_stapling_verify",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_trusted_certificate",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_trusted_certificate",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_trusted_certificate",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_verify_client",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_verify_client",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_verify_client",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_verify_depth",
+   "module": "ngx_http_ssl_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_verify_depth",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "ssl_verify_depth",
+   "module": "ngx_stream_ssl_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "starttls",
+   "module": "ngx_mail_ssl_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "sticky",
+   "module": "ngx_http_upstream_sticky_module",
+   "family": "http",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "stream",
+   "module": "ngx_stream_module",
+   "family": "stream",
+   "min": 0,
+   "max": 0,
+   "block": true
+  },
+  {
+   "name": "stub_status",
+   "module": "ngx_http_stub_status_module",
+   "family": "http",
+   "min": 0,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "sub_filter",
+   "module": "ngx_http_sub_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "sub_filter_last_modified",
+   "module": "ngx_http_sub_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "sub_filter_once",
+   "module": "ngx_http_sub_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "sub_filter_types",
+   "module": "ngx_http_sub_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "subrequest_output_buffer_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tcp_nodelay",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tcp_nodelay",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tcp_nopush",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "thread_pool",
+   "module": "ngx_thread_pool_module",
+   "family": "main",
+   "min": 2,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "timeout",
+   "module": "ngx_mail_core_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "timer_resolution",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "try_files",
+   "module": "ngx_http_try_files_module",
+   "family": "http",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "tunnel_bind",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "tunnel_buffer_size",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_connect_timeout",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_next_upstream",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "tunnel_next_upstream_timeout",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_next_upstream_tries",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_pass",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 0,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_read_timeout",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_send_lowat",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_send_timeout",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_socket_keepalive",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_socket_rcvbuf",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "tunnel_socket_sndbuf",
+   "module": "ngx_http_tunnel_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "types",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 0,
+   "max": 0,
+   "block": true
+  },
+  {
+   "name": "types_hash_bucket_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "types_hash_max_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "underscores_in_headers",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uninitialized_variable_warn",
+   "module": "ngx_http_rewrite_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "upstream",
+   "module": "ngx_http_upstream_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": true
+  },
+  {
+   "name": "upstream",
+   "module": "ngx_stream_upstream_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": true
+  },
+  {
+   "name": "use",
+   "module": "ngx_event_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "user",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "userid",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "userid_domain",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "userid_expires",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "userid_flags",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "userid_mark",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "userid_name",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "userid_p3p",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "userid_path",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "userid_service",
+   "module": "ngx_http_userid_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_bind",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "uwsgi_buffer_size",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_buffering",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_buffers",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "uwsgi_busy_buffers_size",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_background_update",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_bypass",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_key",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_lock",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_lock_age",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_lock_timeout",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_max_range_offset",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_methods",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_min_uses",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_path",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 2,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_revalidate",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_use_stale",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_cache_valid",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_connect_timeout",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_force_ranges",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_hide_header",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ignore_client_abort",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ignore_headers",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_intercept_errors",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_limit_rate",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_max_temp_file_size",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_modifier1",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_modifier2",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_next_upstream",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_next_upstream_timeout",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_next_upstream_tries",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_no_cache",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_param",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 2,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "uwsgi_pass",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_pass_header",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_pass_request_body",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_pass_request_headers",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_read_timeout",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_request_buffering",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_send_timeout",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_socket_keepalive",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_socket_rcvbuf",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_socket_sndbuf",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_certificate",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_certificate_cache",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_certificate_key",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_ciphers",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_conf_command",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_crl",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_name",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_password_file",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_protocols",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_server_name",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_session_reuse",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_trusted_certificate",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_verify",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_ssl_verify_depth",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_store",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_store_access",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 3,
+   "block": false
+  },
+  {
+   "name": "uwsgi_string",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_temp_file_write_size",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "uwsgi_temp_path",
+   "module": "ngx_http_uwsgi_module",
+   "family": "http",
+   "min": 1,
+   "max": 4,
+   "block": false
+  },
+  {
+   "name": "valid_referers",
+   "module": "ngx_http_referer_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "variables_hash_bucket_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "variables_hash_bucket_size",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "variables_hash_max_size",
+   "module": "ngx_http_core_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "variables_hash_max_size",
+   "module": "ngx_stream_core_module",
+   "family": "stream",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "worker_aio_requests",
+   "module": "ngx_epoll_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "worker_connections",
+   "module": "ngx_event_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "worker_cpu_affinity",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "worker_priority",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "worker_processes",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "worker_rlimit_core",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "worker_rlimit_nofile",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "worker_shutdown_timeout",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "working_directory",
+   "module": "ngx_core_module",
+   "family": "main",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "xclient",
+   "module": "ngx_mail_proxy_module",
+   "family": "mail",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "xml_entities",
+   "module": "ngx_http_xslt_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "xml_external_entities",
+   "module": "ngx_http_xslt_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "xslt_last_modified",
+   "module": "ngx_http_xslt_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": 1,
+   "block": false
+  },
+  {
+   "name": "xslt_param",
+   "module": "ngx_http_xslt_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "xslt_string_param",
+   "module": "ngx_http_xslt_filter_module",
+   "family": "http",
+   "min": 2,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "xslt_stylesheet",
+   "module": "ngx_http_xslt_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "xslt_types",
+   "module": "ngx_http_xslt_filter_module",
+   "family": "http",
+   "min": 1,
+   "max": null,
+   "block": false
+  },
+  {
+   "name": "zone",
+   "module": "ngx_http_upstream_zone_module",
+   "family": "http",
+   "min": 1,
+   "max": 2,
+   "block": false
+  },
+  {
+   "name": "zone",
+   "module": "ngx_stream_upstream_zone_module",
+   "family": "stream",
+   "min": 1,
+   "max": 2,
+   "block": false
+  }
+ ]
+}

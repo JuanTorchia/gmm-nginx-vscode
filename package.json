@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx.conf linter, formatter and language support with validation as you type, autocompletion, hover docs from nginx.org, and ingress-nginx and Gateway API help for Kubernetes YAML.",
-  "version": "0.10.7",
+  "version": "0.10.8",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -406,6 +406,8 @@
     "test:integration": "tsc -p test/integration/tsconfig.json && node ./test/integration/runTests.js",
     "catalog:generate": "node scripts/generate-catalog.cjs",
     "catalog:check": "node scripts/generate-catalog.cjs --check",
+    "source-arity:generate": "node scripts/generate-source-arity.cjs",
+    "source-arity:check": "node scripts/generate-source-arity.cjs --check",
     "tls:generate": "node scripts/generate-tls-profiles.cjs",
     "tls:check": "node scripts/generate-tls-profiles.cjs --check",
     "package": "vsce package --no-dependencies",

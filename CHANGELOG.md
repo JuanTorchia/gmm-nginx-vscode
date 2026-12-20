@@ -4,6 +4,20 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.8] - 2026-12-20
+
+### Fixed
+
+- The language server no longer exits when a config references a path the user cannot read, such as `ssl_certificate_key /etc/ssl/private/ssl-cert-snakeoil.key` or a file under `/etc/letsencrypt/live` when editing over Remote-SSH. Unreadable paths are treated as not found, so diagnostics keep coming for every open file.
+- `stub_status on;` is no longer an argument-count error. nginx still accepts the argument that was required before 1.7.5, and Certbot-era configs use it.
+- `perl Minify::handler;` and `perl_set $v 'sub { ... }';` no longer report "expected at least 3/4" arguments; the documented `'sub { ... }'` form counts as one argument.
+- `proxy on;` inside `mail {}` is accepted (ngx_mail_proxy_module still parses it) instead of "Allowed in: mgmt".
+- `geoip_country`, `geoip_city` and `geoip_org` accept the `utf8` argument, and `tunnel_bind` accepts `transparent`, as nginx does.
+
+### Tests
+
+- Compare every directive's argument count from the `ngx_command_t` flags in the nginx source with the catalog, and run that check against the latest nginx release in the weekly drift workflow (`npm run source-arity:check`).
+
 ## [0.10.7] - 2026-12-20
 
 ### Changed

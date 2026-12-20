@@ -161,6 +161,20 @@ describe('arguments and blocks', () => {
     expect(codes(lint(main('server { listen 80 { } }')))).toEqual(['unexpected-block']);
   });
 
+  it('accepts argument counts nginx accepts but nginx.org does not document', () => {
+    expect(lint(main('server { location = /status { stub_status on; } location = /s { stub_status; } }'))).toEqual([]);
+    expect(lint(main('geoip_country /usr/share/GeoIP/GeoIP.dat utf8; geoip_city /usr/share/GeoIP/GeoLiteCity.dat utf8;'))).toEqual([]);
+    expect(lint(main('server { location / { tunnel_bind 192.0.2.1 transparent; } }'))).toEqual([]);
+  });
+
+  it('counts a quoted perl handler as one argument', () => {
+    expect(lint(main(`perl_modules perl/lib; perl_require Minify.pm; perl_set $upper 'sub { my $r = shift; return uc $r->uri; }';\nserver { location / { perl Minify::handler; } location /x { perl 'sub { return 200; }'; } }`))).toEqual([]);
+  });
+
+  it('accepts the legacy proxy switch in mail blocks', () => {
+    expect(lint('events {}\nmail {\n  proxy on;\n  server { listen 143; protocol imap; proxy on; }\n}\n')).toEqual([]);
+  });
+
   it('distinguishes upstream server from virtual server', () => {
     expect(lint(main('upstream u { server 10.0.0.1:80 weight=5 max_fails=3 fail_timeout=10s backup; } server { location / { proxy_pass http://u; } }'))).toEqual([]);
   });
