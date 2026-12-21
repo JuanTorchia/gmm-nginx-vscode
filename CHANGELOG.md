@@ -4,6 +4,10 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- Refresh the bundled nginx.org directive documentation with its current OpenSSL links and expanded `ssl_ecdh_curve` guidance for finite-field and hybrid groups, TLS 1.3 tuples and HelloRetryRequest.
+
 ## [0.10.9] - 2026-12-21
 
 ### Fixed
