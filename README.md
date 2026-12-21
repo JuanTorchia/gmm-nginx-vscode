@@ -25,6 +25,12 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 Requires VS Code 1.110.0 or a compatible Open VSX editor. The packaged extension contains its Node.js language server; no separate runtime installation is required.
 
+## Quality evidence and release cadence
+
+Changes accumulate on [`main`](https://github.com/JuanTorchia/gmm-nginx-vscode/commits/main) and in the [Unreleased changelog](CHANGELOG.md#unreleased) without publishing a version for every merge. Stable releases are limited to at most one per week, on Mondays. Before a stable tag is created, the commit must have green [CI](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/ci.yml) and [CodeQL](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/codeql.yml) results, plus a successful manual [Directive catalog drift](https://github.com/JuanTorchia/gmm-nginx-vscode/actions/workflows/catalog-drift.yml) run.
+
+Only a fix for a disclosed CVE or a critical crash that prevents normal use may bypass that cadence, and the exception must be recorded in the changelog and release notes. A pre-release channel is not configured; this README and the [release policy](docs/release.md) will identify it publicly if one is added. See the repository's [test commands](docs/development.md#checks), [releases](https://github.com/JuanTorchia/gmm-nginx-vscode/releases), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md) for the underlying records and procedures.
+
 ---
 
 ## Why this extension

@@ -26,3 +26,5 @@ xvfb-run -a npm run test:integration
 Add focused tests for behavioral changes, update `CHANGELOG.md`, and keep public documentation in English. Use imperative Conventional Commit messages such as `docs: clarify certificate setup`.
 
 See [docs/development.md](docs/development.md) for the architecture, generated catalogs and real-world corpus workflow.
+
+Stable releases follow the evidence and cadence requirements in [docs/release.md](docs/release.md). A merged contribution remains on `main` and under `Unreleased` until a scheduled stable release.
