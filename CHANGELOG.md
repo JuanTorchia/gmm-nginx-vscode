@@ -4,6 +4,16 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.10.9] - 2026-12-21
+
+### Fixed
+
+- The extension no longer turns off in Restricted Mode. VS Code disabled it entirely in an untrusted workspace because it did not declare Workspace Trust support, so a repository opened without trusting it had no highlighting from the language server, no diagnostics and no hovers. It now supports untrusted workspaces in limited mode: linting, hovers, completion, formatting and conversions keep working, while **NGINX: Test Configuration** and **Follow nginx Log** wait for trust (`nginx -t` loads the modules a config names) and the CVE check does not run `nginx -v`; set `nginx.version` to keep it. `nginx.executablePath`, `nginx.testRunner`, `nginx.dockerImage` and `nginx.dockerContainer` are restricted settings.
+
+### Tests
+
+- The manifest declares limited Workspace Trust support with the restricted settings; `nginx -t` and log following do nothing but warn when `workspace.isTrusted` is false; and the settings sent to the server turn the CVE check off when no version is configured.
+
 ## [0.10.8] - 2026-12-20
 
 ### Fixed

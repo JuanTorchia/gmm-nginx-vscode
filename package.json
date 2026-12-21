@@ -2,7 +2,7 @@
   "name": "gmm-nginx-vscode",
   "displayName": "NGINX Config",
   "description": "nginx.conf linter, formatter and language support with validation as you type, autocompletion, hover docs from nginx.org, and ingress-nginx and Gateway API help for Kubernetes YAML.",
-  "version": "0.10.8",
+  "version": "0.10.9",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -67,6 +67,18 @@
     "theme": "dark"
   },
   "main": "./client/out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In untrusted workspaces NGINX: Test Configuration and log following are disabled, and the CVE check does not run nginx -v (set nginx.version to keep it).",
+      "restrictedConfigurations": [
+        "nginx.executablePath",
+        "nginx.testRunner",
+        "nginx.dockerImage",
+        "nginx.dockerContainer"
+      ]
+    }
+  },
   "activationEvents": [
     "onLanguage:yaml",
     "onLanguage:helm"
