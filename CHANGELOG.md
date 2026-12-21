@@ -7,6 +7,11 @@ All notable changes to this extension are documented here. The format follows [K
 ### Changed
 
 - Refresh the bundled nginx.org directive documentation with its current OpenSSL links and expanded `ssl_ecdh_curve` guidance for finite-field and hybrid groups, TLS 1.3 tuples and HelloRetryRequest.
+- Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. The pre-release channel is explicitly not configured.
+
+### Security
+
+- Update the transitive development resolutions for `parse5` and `semver` to versions that address the current npm audit advisories. Runtime dependencies are unchanged.
 
 ## [0.10.9] - 2026-12-21
 
@@ -261,7 +266,18 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.3...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.9...HEAD
+[0.10.9]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.8...v0.10.9
+[0.10.8]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.7...v0.10.8
+[0.10.7]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.6...v0.10.7
+[0.10.6]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.5...v0.10.6
+[0.10.5]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.4...v0.10.5
+[0.10.4]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.3...v0.10.4
+[0.10.3]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.2...v0.10.3
+[0.10.2]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.1...v0.10.2
+[0.10.1]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.3...v0.9.0
 [0.8.3]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.8.0...v0.8.1
