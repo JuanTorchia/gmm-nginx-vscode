@@ -30,6 +30,7 @@ import {
   TestRunner,
 } from './configTest';
 import { FileTail, logPaths } from './logs';
+import { trusted } from './workspaceTrust';
 
 const TIMEOUT_MS = 30_000;
 const POLL_MS = 500;
@@ -68,6 +69,7 @@ async function findMainConfig(current: Uri | undefined): Promise<Uri | undefined
 
 /** Runs `nginx -t` locally, in a Docker image or in a running container, like the JetBrains plugin. */
 export async function testConfiguration(target: Uri | undefined, output: OutputChannel, diagnostics: DiagnosticCollection): Promise<void> {
+  if (!trusted()) return;
   await workspace.saveAll(false);
   diagnostics.clear();
   const settings = readSettings();
@@ -175,6 +177,7 @@ async function configuredLogFiles(): Promise<string[]> {
 
 /** Lets the user pick a log and follows it in a terminal tab, like the JetBrains NGINX Logs tool window. */
 export async function followLog(): Promise<void> {
+  if (!trusted()) return;
   const container = readSettings().dockerContainer;
   const items: (QuickPickItem & { source?: LogSource })[] = (await configuredLogFiles()).map((file) => ({
     label: path.basename(file),

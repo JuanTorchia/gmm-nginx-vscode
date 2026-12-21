@@ -1,12 +1,13 @@
 import * as path from 'path';
 import { commands, env, ExtensionContext, languages, Uri, ViewColumn, window, workspace } from 'vscode';
-import { LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from 'vscode-languageclient/node';
+import { DidChangeConfigurationNotification, LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from 'vscode-languageclient/node';
 import { filterCertViewLenses, isCertViewInstalled, OPEN_IN_CERTVIEW_COMMAND, openInCertView } from './certView';
 import { restartLanguageServer, startLanguageServer } from './languageServerLifecycle';
 import { createStartOnce, startWhenNginxAppears } from './lazyLanguageServer';
 import { followLog, testConfiguration } from './nginxTools';
 import { openProjectLinks } from './projectLinks';
 import { createRatingPrompt, SuccessfulUseListener } from './ratingPromptController';
+import { untrustedConfiguration } from './workspaceTrust';
 
 interface ConversionResult {
   readonly content: string;
@@ -53,7 +54,11 @@ export function activate(context: ExtensionContext): void {
     testDiagnostics,
     commands.registerCommand('nginx.testConfiguration', (target?: Uri) => testConfiguration(target, testOutput, testDiagnostics)),
     commands.registerCommand('nginx.followLog', followLog),
-    commands.registerCommand('nginx.openProjectLinks', openProjectLinks)
+    commands.registerCommand('nginx.openProjectLinks', openProjectLinks),
+    // The server pulls settings again, so the CVE check can run nginx -v once the workspace is trusted.
+    workspace.onDidGrantWorkspaceTrust(() => {
+      if (lsClient.isRunning()) void lsClient.sendNotification(DidChangeConfigurationNotification.type, { settings: null });
+    })
   );
   startWhenNginxAppears(context, () => void server.start());
 }
@@ -118,6 +123,12 @@ function createLanguageClient(context: ExtensionContext, onSuccessfulUse: Succes
       provideCodeLenses: async (document, token, next) => {
         const lenses = await next(document, token);
         return lenses ? filterCertViewLenses(lenses, isCertViewInstalled()) : lenses;
+      },
+      workspace: {
+        configuration: async (params, token, next) => {
+          const result = await next(params, token);
+          return workspace.isTrusted || !Array.isArray(result) ? result : untrustedConfiguration(params, result);
+        },
       },
     },
   };
