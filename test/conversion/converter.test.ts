@@ -64,6 +64,91 @@ server {
     expect(whole).toContain('two.test');
   });
 
+  it('writes regex backslashes once in the Caddyfile', () => {
+    const caddy = convert('server {\n  location ~ \\.php$ { return 403; }\n}', CONVERT_TO_CADDY);
+    expect(caddy).toContain('path_regexp s1l1 `\\.php$`');
+    expect(caddy).not.toContain('\\\\.php');
+  });
+
+  it('escapes only double quotes inside a quoted Caddyfile token', () => {
+    const caddy = convert('server {\n  location = /a { return 200 \'say "hi"\'; }\n}', CONVERT_TO_CADDY);
+    expect(caddy).toContain('respond "say \\"hi\\"" 200');
+  });
+
+  it('keeps nginx location precedence when a regex location competes with a prefix', () => {
+    const caddy = convert(
+      'server {\n  location / { return 200 root; }\n  location /app/ { return 200 app; }\n  location ~ \\.php$ { return 403; }\n  location = /x { return 204; }\n}',
+      CONVERT_TO_CADDY
+    );
+    const order = ['route {', 'handle /x {', 'handle @s1l3 {', 'handle /app/* {', 'handle /* {'].map((line) => caddy.indexOf(line));
+    expect(order.every((index) => index > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('redirects to a path instead of reading it as a Caddy matcher, with the original status', () => {
+    const caddy = convert('server {\n  location = /a { return 302 /new; }\n  location = /b { return 308 https://b.test/; }\n}', CONVERT_TO_CADDY);
+    expect(caddy).toContain('redir * /new 302');
+    expect(caddy).toContain('redir * https://b.test/ 308');
+  });
+
+  describe('proxy_pass with a / URI', () => {
+    const source = 'server {\n  location /api/ {\n    proxy_pass http://127.0.0.1:3000/;\n    proxy_set_header X-Original-URI $request_uri;\n    add_header X-A b;\n  }\n}';
+
+    it('strips the location prefix in Caddy and keeps $request_uri as the original URI', () => {
+      const caddy = convert(source, CONVERT_TO_CADDY);
+      expect(caddy).toContain('handle_path /api/* {');
+      expect(caddy).toContain('header_up X-Original-URI {http.request.orig_uri}');
+    });
+
+    it('strips the location prefix in Traefik with its own middleware', () => {
+      const traefik = convert(source, CONVERT_TO_TRAEFIK);
+      expect(traefik).toContain('nginx-1-1-strip:\n      stripPrefix:\n        prefixes:\n          - "/api"');
+      expect(traefik).toContain('middlewares:\n        - "nginx-1-1"\n        - "nginx-1-1-strip"');
+      expect(validateTraefikDynamicConfig(traefik)).toEqual([]);
+    });
+
+    it.each([CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] as const)('leaves the path alone without a URI or at the root (%s)', (target) => {
+      const text = 'server {\n  location /a/ { proxy_pass http://127.0.0.1:1; }\n  location / { proxy_pass http://127.0.0.1:2/; }\n}';
+      expect(convert(text, target)).not.toMatch(/handle_path|stripPrefix|TODO/);
+    });
+
+    it.each([CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] as const)('leaves a TODO when the location also rewrites (%s)', (target) => {
+      const rewritten = convert('server {\n  location /api/ {\n    rewrite ^/api/v1/(.*)$ /$1 break;\n    proxy_pass http://127.0.0.1:1/;\n  }\n}', target);
+      expect(rewritten).not.toMatch(/handle_path|stripPrefix/);
+      expect(rewritten).toContain('TODO verify proxy_pass URI replacement (/)');
+    });
+
+    it.each([CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] as const)('strips a prefix without a trailing slash and flags the double slash nginx sends (%s)', (target) => {
+      const result = convert('server {\n  location /api { proxy_pass http://127.0.0.1:1/; }\n}', target);
+      expect(result).toMatch(/handle_path \/api\*|stripPrefix/);
+      expect(result).toContain('TODO nginx sends //path upstream because the location has no trailing slash');
+    });
+  });
+
+  describe('regexes that RE2 cannot compile', () => {
+    it.each(['/\\.(?!well-known)', '(?<=/a)b', '^/(a)/\\1$', '^/a++b', '(?>a)b'])('leaves location ~ %s as a TODO', (pattern) => {
+      const source = `server {\n  location ~ "${pattern}" { return 403; }\n  location / { proxy_pass http://127.0.0.1:1; }\n}`;
+      for (const target of [CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] as const) {
+        const code = convert(source, target).split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
+        expect(code).not.toMatch(/path_regexp|PathRegexp/);
+        expect(convert(source, target)).toContain('TODO regex uses lookaround, backreferences or other syntax RE2 does not support: location ~');
+      }
+    });
+
+    it('leaves a rewrite with lookahead as a TODO', () => {
+      const source = 'server {\n  rewrite ^/(?!static)(.*)$ /app/$1 last;\n}';
+      expect(convert(source, CONVERT_TO_CADDY)).not.toContain('path_regexp');
+      expect(convert(source, CONVERT_TO_TRAEFIK)).not.toContain('replacePathRegex');
+      expect(convert(source, CONVERT_TO_CADDY)).toContain('TODO regex uses lookaround');
+    });
+
+    it.each(['^/(?:a|b)/(?<id>[^/]+)$', '/[(?!]x', '\\(\\?!', '^/a\\++$'])('still converts the RE2-compatible location ~ %s', (pattern) => {
+      const source = `server {\n  location ~ '${pattern}' { return 403; }\n}`;
+      expect(convert(source, CONVERT_TO_CADDY)).toContain('path_regexp');
+      expect(convert(source, CONVERT_TO_TRAEFIK)).toContain('PathRegexp');
+    });
+  });
+
   it.each(realConfigFiles())('produces valid Traefik YAML for %s', (relative) => {
     const source = fs.readFileSync(path.join(FIXTURES, relative), 'utf8');
     const document = parseNginx(source, `file:///${relative}`);

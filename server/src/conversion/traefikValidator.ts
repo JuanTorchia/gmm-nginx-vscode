@@ -31,6 +31,7 @@ const DYNAMIC_PATHS = [
     'redirectregex',
     'redirectscheme',
     'replacepathregex',
+    'stripprefix',
   ].flatMap((name) => [`http.middlewares._name_.${name}`, `http.middlewares._name_.${name}.**`]),
   'tls',
   'tls.certificates',

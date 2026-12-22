@@ -34,7 +34,7 @@ import { DocumentPipeline } from './documentPipeline';
 import { DocumentState } from './documentState';
 import { provideFoldingRanges } from './folding/foldingProvider';
 import { formatEdits } from './formatting/formatter';
-import { isJinjaTemplate } from './parser/parser';
+import { isJinjaTemplate, parseNginx } from './parser/parser';
 import { provideCertificateHover } from './hover/certificateHover';
 import { provideHover } from './hover/hoverProvider';
 import { provideIngressCodeActions, provideIngressCompletions, provideIngressHover } from './ingress/providers';
@@ -48,6 +48,8 @@ import { createPathResolver, uriToPath } from './navigation/pathResolver';
 import { resolveNginxVersion } from './nginxVersion';
 import { DEFAULT_SETTINGS, parseServerSettings, ServerSettings } from './settings';
 import { provideSymbols } from './symbols/symbolsProvider';
+import { ContextResolver } from './catalog/context';
+import { looksLikeNginx } from './validation/nginxShape';
 import { symbolAt, symbolOccurrences } from './navigation/symbols';
 import { prepareRename, provideReferences, provideRename, provideVariableDefinition, SymbolSearch } from './navigation/workspaceSymbols';
 
@@ -245,7 +247,10 @@ connection.onSignatureHelp((params): SignatureHelp | null => {
 connection.onDocumentFormatting((params): TextEdit[] => {
   const doc = documents.get(params.textDocument.uri);
   if (doc && (documentState.ingressCache.has(params.textDocument.uri) || documentState.gatewayCache.has(params.textDocument.uri))) return [];
-  return doc ? formatEdits(doc.getText(), { ...params.options, alignValues: settings.alignValues, jinja: isJinjaTemplate(doc.uri) }) : [];
+  if (!doc) return [];
+  const ast = astCache.get(doc.uri) ?? parseNginx(doc.getText(), doc.uri);
+  if (!looksLikeNginx(ast, getCatalog(), new ContextResolver(getCatalog(), ast))) return [];
+  return formatEdits(doc.getText(), { ...params.options, alignValues: settings.alignValues, jinja: isJinjaTemplate(doc.uri) });
 });
 
 connection.onRequest('nginx/ingressMigrationReport', (): string => createIngressMigrationReport(workspaceRoots, documents.all()));

@@ -16,6 +16,8 @@ export function looksLikeNginx(document: NginxDocument, catalog: Catalog, contex
   for (const directive of walkDirectives(document.directives)) {
     if (contexts.contextOf(directive).opaque) continue;
     total++;
+    // Dovecot's `ssl = required` shares its name with a directive; only `location` takes a leading `=`.
+    if (directive.args[0]?.value === '=' && directive.name !== 'location') continue;
     if (catalog.has(directive.name) || isThirdPartyDirective(directive.name)) known++;
   }
   return known * 2 >= total;
