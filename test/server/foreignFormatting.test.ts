@@ -86,6 +86,6 @@ describe('formatting requests', () => {
   });
 
   it('still formats an nginx file above the validation line limit', async () => {
-    expect(await format('large', `server {\nlisten 80;\n${'# note\n'.repeat(5_100)}}\n`)).not.toEqual([]);
+    expect(await format('large', `server {\nlisten 80;\n${'# note\n'.repeat(10_100)}}\n`)).not.toEqual([]);
   });
 });
