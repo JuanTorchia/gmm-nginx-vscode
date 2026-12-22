@@ -1,6 +1,7 @@
 import { Position } from 'vscode-languageserver-types';
 import { Directive, NginxDocument } from '../parser/ast';
 import { directiveAt, walkDirectives } from '../parser/parser';
+import { isRe2Compatible } from './re2';
 
 // These LSP command IDs intentionally differ from the VS Code UI command IDs.
 // vscode-languageclient registers advertised execute commands automatically.
@@ -39,6 +40,8 @@ interface Backend {
   readonly caddyOptions: string[];
   readonly health?: { path?: string; interval?: string; timeout?: string };
 }
+
+const RE2_REASON = 'regex uses lookaround, backreferences or other syntax RE2 does not support';
 
 type YamlValue = string | number | boolean | null | YamlValue[] | { readonly [key: string]: YamlValue };
 
@@ -120,20 +123,29 @@ function caddyServer(server: Directive, context: ConversionContext, index: numbe
   const body: string[] = [];
 
   emitCaddyScope(children.filter((directive) => directive.name !== 'location'), context, body, '  ', matchers, `s${index + 1}`);
-  let locationIndex = 0;
-  for (const location of children.filter((directive) => directive.name === 'location' && directive.block)) {
-    locationIndex += 1;
+  const locations = children.filter((directive) => directive.name === 'location' && directive.block);
+  // Caddy sorts `handle` by path length and puts regex matchers last; `route` keeps nginx's order instead.
+  const ordered = locations.length > 1 && locations.some(isRegexLocation);
+  const pad = ordered ? '    ' : '  ';
+  if (ordered) body.push('  route {');
+  for (const location of ordered ? inMatchOrder(locations) : locations) {
+    const locationIndex = locations.indexOf(location) + 1;
     context.mapped.add(location);
     if (location.args[0]?.value.startsWith('@')) {
       todo(context, location, 'named locations have no direct Caddy route equivalent');
       continue;
     }
+    if (!hasRe2Pattern(location)) {
+      todo(context, location, RE2_REASON);
+      continue;
+    }
     const matcher = caddyLocationMatcher(location, `s${index + 1}l${locationIndex}`, context);
     if (matcher.definition) matchers.push(`  ${matcher.definition}`);
-    body.push(`  handle ${matcher.reference} {`);
-    emitCaddyScope(location.block!.children, context, body, '    ', matchers, `s${index + 1}l${locationIndex}`);
-    body.push('  }');
+    body.push(`${pad}${strippedPrefix(location, context) ? 'handle_path' : 'handle'} ${matcher.reference} {`);
+    emitCaddyScope(location.block!.children, context, body, `${pad}  `, matchers, `s${index + 1}l${locationIndex}`);
+    body.push(`${pad}}`);
   }
+  if (ordered) body.push('  }');
   if (tls.cert && tls.key) {
     body.unshift(`  tls ${quoteCaddy(tls.cert)} ${quoteCaddy(tls.key)}`);
   } else if (tls.cert || tls.key) {
@@ -202,8 +214,8 @@ function emitCaddyReturn(directive: Directive, context: ConversionContext, outpu
   if ([301, 302, 303, 307, 308].includes(status) && rest[0]) {
     context.mapped.add(directive);
     const target = caddyVariables(rest.map((arg) => arg.value).join(' '));
-    const mode = [301, 308].includes(status) ? 'permanent' : 'temporary';
-    output.push(`${indent}redir ${quoteCaddy(target)} ${mode}`);
+    // Without `*`, Caddy reads a target such as /new as the path matcher.
+    output.push(`${indent}redir * ${quoteCaddy(target)} ${status}`);
   } else if (Number.isInteger(status) && status >= 100 && status <= 599) {
     context.mapped.add(directive);
     const body = rest.length > 0 ? ` ${quoteCaddy(rest.map((arg) => arg.value).join(' '))}` : '';
@@ -222,6 +234,11 @@ function emitCaddyRewrite(
   if (directive.args.length < 2) return;
   const [pattern, replacement, flag] = directive.args.map((arg) => arg.value);
   if (flag && !['last', 'break'].includes(flag)) return;
+  if (!isRe2Compatible(pattern)) {
+    context.mapped.add(directive);
+    todo(context, directive, RE2_REASON);
+    return;
+  }
   const name = `${id}rewrite${matchers.length + 1}`;
   context.mapped.add(directive);
   matchers.push(`  @${name} path_regexp ${name} ${quoteCaddy(pattern)}`);
@@ -248,7 +265,7 @@ function emitCaddyProxy(
     context.mapped.add(header);
     headerLines.push(`${indent}  header_up ${quoteCaddy(header.args[0].value)} ${quoteCaddy(value)}`);
   }
-  if (parsed.path && parsed.path !== '/') todo(context, directive, `verify proxy_pass URI replacement (${parsed.path})`);
+  if (needsUriReview(directive, parsed.path)) todo(context, directive, `verify proxy_pass URI replacement (${parsed.path})`);
   const options = [...backend.caddyOptions, ...headerLines.map((line) => line.trim())];
   if (options.length === 0) {
     output.push(`${indent}reverse_proxy ${backend.targets.join(' ')}`);
@@ -274,6 +291,48 @@ function caddyLocationMatcher(location: Directive, id: string, context: Conversi
   if (args[0] === '^~') todo(context, location, 'Caddy does not need nginx ^~ precedence');
   if (!prefix || prefix === '/') return { reference: '/*' };
   return { reference: quoteCaddy(prefix.endsWith('/') ? `${prefix}*` : `${prefix}*`) };
+}
+
+function isRegexLocation(location: Directive): boolean {
+  return ['~', '~*'].includes(location.args[0]?.value);
+}
+
+function hasRe2Pattern(location: Directive): boolean {
+  return !isRegexLocation(location) || isRe2Compatible(location.args[1]?.value ?? '');
+}
+
+/** nginx tries exact locations, then `^~` prefixes, regexes in file order and the longest plain prefix. */
+function inMatchOrder(locations: readonly Directive[]): Directive[] {
+  const rank = (location: Directive): number => {
+    const modifier = location.args[0]?.value;
+    if (modifier === '=') return 0;
+    if (modifier === '^~') return 1;
+    return isRegexLocation(location) ? 2 : 3;
+  };
+  const prefixLength = (location: Directive): number => isRegexLocation(location) ? 0 : location.args.at(-1)?.value.length ?? 0;
+  return [...locations].sort((a, b) => rank(a) - rank(b) || prefixLength(b) - prefixLength(a));
+}
+
+/** The prefix nginx removes from the request path when `proxy_pass` has the URI `/`, or undefined when it removes nothing. */
+function strippedPrefix(location: Directive, context: ConversionContext): string | undefined {
+  const proxy = location.block?.children.find((directive) => directive.name === 'proxy_pass');
+  const parsed = proxy?.args[0] && parseProxyUrl(proxy.args[0].value);
+  if (!proxy || !parsed || parsed.path !== '/' || needsUriReview(proxy, parsed.path)) return undefined;
+  const path = location.args.at(-1)?.value ?? '/';
+  const prefix = path.replace(/\/$/, '');
+  if (!prefix) return undefined;
+  if (location.args[0]?.value !== '=' && prefix === path) {
+    todo(context, proxy, 'nginx sends //path upstream because the location has no trailing slash; the converted route sends /path');
+  }
+  return prefix;
+}
+
+/** `/` maps to stripping the location prefix, except where nginx ignores or rejects the URI. */
+function needsUriReview(proxy: Directive, path: string | undefined): boolean {
+  if (!path) return false;
+  const location = proxy.parent;
+  if (path !== '/' || !location) return path !== '/';
+  return isRegexLocation(location) || location.block!.children.some((directive) => directive.name === 'rewrite');
 }
 
 function caddyAddresses(names: string[], listen: ReturnType<typeof listenInfo>, tls: boolean): string[] {
@@ -328,6 +387,11 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
       context.mapped.add(directive);
       todo(context, directive, 'named locations have no direct Traefik router equivalent');
       return false;
+    }).filter((directive) => {
+      if (hasRe2Pattern(directive)) return true;
+      context.mapped.add(directive);
+      todo(context, directive, RE2_REASON);
+      return false;
     });
     const scopes = locations.length > 0 ? locations : [server];
     scopes.forEach((scope, routeIndex) => {
@@ -338,6 +402,7 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
       const ruleParts = [...traefikHostRules(names, context, children), ...(location ? [location.rule] : [])].filter(Boolean);
       const middleware = traefikMiddleware([...children.filter((child) => child.name !== 'location'), ...scopeChildren], context);
       if (Object.keys(middleware).length > 0) middlewares[routeName] = middleware;
+      const middlewareNames = Object.keys(middleware).length > 0 ? [routeName] : [];
       const proxy = scopeChildren.find((directive) => directive.name === 'proxy_pass') ?? (scope === server ? children.find((directive) => directive.name === 'proxy_pass') : undefined);
       let serviceName: string = 'noop@internal';
       if (proxy?.args[0]) {
@@ -355,7 +420,12 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
             };
           }
           services[serviceName] = { loadBalancer };
-          if (parsed.path && parsed.path !== '/') todo(context, proxy, `verify proxy_pass URI replacement (${parsed.path})`);
+          const prefix = strippedPrefix(scope, context);
+          if (prefix) {
+            middlewares[`${routeName}-strip`] = { stripPrefix: { prefixes: [prefix] } };
+            middlewareNames.push(`${routeName}-strip`);
+          }
+          if (needsUriReview(proxy, parsed.path)) todo(context, proxy, `verify proxy_pass URI replacement (${parsed.path})`);
         }
       }
       const router: Record<string, YamlValue> = {
@@ -363,7 +433,7 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
         entryPoints: [listen.entryPoint],
         service: serviceName,
       };
-      if (Object.keys(middleware).length > 0) router.middlewares = [routeName];
+      if (middlewareNames.length > 0) router.middlewares = middlewareNames;
       if (tls.enabled) router.tls = {};
       if (location) router.priority = location.priority;
       routers[routeName] = router;
@@ -456,7 +526,10 @@ function traefikMiddleware(directives: readonly Directive[], context: Conversion
     if (directive.name === 'return') emitTraefikReturn(directive, context, middleware);
     if (directive.name === 'rewrite' && directive.args.length >= 2) {
       const [regex, replacement, flag] = directive.args.map((arg) => arg.value);
-      if (!flag || ['last', 'break'].includes(flag)) {
+      if (!isRe2Compatible(regex)) {
+        context.mapped.add(directive);
+        todo(context, directive, RE2_REASON);
+      } else if (!flag || ['last', 'break'].includes(flag)) {
         context.mapped.add(directive);
         middleware.replacePathRegex = { regex, replacement: replacement.replace(/\$(\d+)/g, '$${$1}') };
       }
@@ -609,7 +682,7 @@ function caddyHeaderValue(value: string): string | undefined {
     '$host': '{host}',
     '$remote_addr': '{remote_host}',
     '$scheme': '{scheme}',
-    '$request_uri': '{uri}',
+    '$request_uri': '{http.request.orig_uri}',
     '$http_upgrade': '{http.request.header.Upgrade}',
     '$proxy_add_x_forwarded_for': '{http.request.header.X-Forwarded-For}',
   };
@@ -631,7 +704,10 @@ function caddyRegexReplacement(value: string, matcher: string): string {
 }
 
 function quoteCaddy(value: string): string {
-  return /^[A-Za-z0-9_./:@*{}?=,+-]+$/.test(value) ? value : JSON.stringify(value);
+  if (/^[A-Za-z0-9_./:@*{}?=,+-]+$/.test(value)) return value;
+  // Inside double quotes Caddy only unescapes \", so a doubled backslash would stay doubled.
+  if (value.includes('\\') && !value.includes('`')) return `\`${value}\``;
+  return `"${value.replaceAll('"', '\\"')}"`;
 }
 
 function caddySize(value: string): string | undefined {

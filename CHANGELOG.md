@@ -4,6 +4,18 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- Conversions to Caddy keep regex deny rules working. Regex backslashes were written twice, so `location ~ \.php$ { return 403; }` never matched, and Caddy tried `location /` before any regex location; the converted `route` now follows nginx's location precedence.
+- `proxy_pass http://backend/;` in a prefix location now removes the prefix after conversion, with `handle_path` in Caddy and `stripPrefix` in Traefik. A location that also rewrites the URI gets a `TODO`, and `$request_uri` in proxy headers stays the original URI.
+- A `location` or `rewrite` regex with lookaround, backreferences or other syntax RE2 rejects becomes a `TODO` instead of a Caddyfile or Traefik rule that does not load.
+- `return 302 /path` converts to a Caddy redirect instead of a path matcher that did nothing, and 303, 307 and 308 keep their status.
+- **Format Document** leaves files that are not nginx alone, such as Apache, Dovecot, supervisor or Logstash files in `conf.d`, as diagnostics already did. Dovecot's `ssl = required` no longer makes its file look like nginx.
+
+### Tests
+
+- `npm run converter:validate` loads every converted Caddyfile with `caddy validate` instead of `caddy adapt`, and compares live responses of nginx with the converted Caddy and Traefik configs for deny, redirect and `proxy_pass` cases.
+
 ### Changed
 
 - Refresh the bundled nginx.org directive documentation with its current OpenSSL links and expanded `ssl_ecdh_curve` guidance for finite-field and hybrid groups, TLS 1.3 tuples and HelloRetryRequest.

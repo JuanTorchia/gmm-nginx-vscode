@@ -1,0 +1,127 @@
+const childProcess = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const NGINX_IMAGE = 'nginx:1.31-alpine';
+const CADDY_IMAGE = 'caddy:2.11.9';
+const TRAEFIK_IMAGE = 'traefik:v3.8';
+
+/** Answers every request with the URI the upstream received, so a lost or extra prefix shows up in the body. */
+const NGINX_UPSTREAM = 'server { listen 9000; location / { return 200 $request_uri; } }';
+const CADDY_UPSTREAM = 'http://:9000 {\n  respond "{uri}"\n}\n';
+const TRAEFIK_UPSTREAM = 'read -r method uri version; printf "HTTP/1.1 200 OK\\r\\nContent-Length: ${#uri}\\r\\nConnection: close\\r\\n\\r\\n%s" "$uri"';
+
+const CASES = [
+  {
+    name: 'deny',
+    targets: ['caddy'],
+    server: `
+  location / { return 200 root; }
+  location /app/ { return 200 app; }
+  location ~ \\.php$ { return 403; }
+  location ~* \\.(env|sql)$ { return 403; }
+  location = /private.html { return 403; }`,
+    requests: ['/', '/index.php', '/app/index.php', '/app/x', '/.env', '/dump.SQL', '/xphp', '/private.html'],
+  },
+  {
+    name: 'redirect',
+    targets: ['caddy', 'traefik'],
+    server: '\n  return 301 https://$host$request_uri;',
+    requests: ['/', '/a/b?x=1'],
+  },
+  {
+    name: 'redirect location',
+    targets: ['caddy'],
+    server: `
+  location = /old { return 302 /new; }
+  location ~ ^/legacy/\\d+$ { return 308 https://new.test/; }
+  location / { return 200 root; }`,
+    requests: ['/old', '/legacy/12', '/legacy/x'],
+  },
+  {
+    name: 'proxy_pass',
+    targets: ['caddy', 'traefik'],
+    server: `
+  location /api/ { proxy_pass http://127.0.0.1:9000/; }
+  location /keep/ { proxy_pass http://127.0.0.1:9000; }
+  location = /exact { proxy_pass http://127.0.0.1:9000/; }
+  location / { proxy_pass http://127.0.0.1:9000/; }`,
+    requests: ['/api/users?id=1', '/api/', '/keep/users', '/exact', '/other?x=1'],
+  },
+];
+
+/** Serve each case with nginx and with every converted config, and compare status, Location and body. */
+function checkBehavior(convert) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'gmm-nginx-behavior-'));
+  const failures = [];
+  let compared = 0;
+  try {
+    CASES.forEach((testCase, index) => {
+      testCase.host = `case${index}.test`;
+      testCase.source = `server {\n  listen 80;\n  server_name ${testCase.host};${testCase.server}\n}\n`;
+    });
+    const nginx = `events {}\nhttp {\n${NGINX_UPSTREAM}\n${CASES.map((testCase) => testCase.source).join('')}}\n`;
+    const expected = serve(directory, 'nginx.conf', nginx, NGINX_IMAGE, 'nginx -c /configs/nginx.conf', CASES);
+
+    const compare = (target, actual) => {
+      for (const [key, response] of Object.entries(actual)) {
+        compared += 1;
+        if (response !== expected[key]) failures.push(`${target} ${key}\n  nginx:     ${expected[key]}\n  converted: ${response}`);
+      }
+    };
+    const caddyCases = CASES.filter((testCase) => testCase.targets.includes('caddy'));
+    const caddy = CADDY_UPSTREAM + caddyCases.map((testCase) => convert(testCase.source, 'caddy')).join('\n');
+    compare('caddy', serve(directory, 'Caddyfile', caddy, CADDY_IMAGE, 'caddy run --config /configs/Caddyfile', caddyCases));
+
+    const traefikCases = CASES.filter((testCase) => testCase.targets.includes('traefik'));
+    // One conversion of all servers keeps the generated router names unique.
+    const traefik = convert(traefikCases.map((testCase) => testCase.source).join(''), 'traefik');
+    fs.writeFileSync(path.join(directory, 'upstream.sh'), TRAEFIK_UPSTREAM);
+    compare('traefik', serve(directory, 'dynamic.yml', traefik, TRAEFIK_IMAGE,
+      'nc -lk -p 9000 -e sh /configs/upstream.sh & traefik --entrypoints.web.address=:80 --providers.file.filename=/configs/dynamic.yml', traefikCases));
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+  if (failures.length > 0) throw new Error(`Converted configs behave differently:\n${failures.join('\n')}`);
+  console.log(`Compared ${compared} live responses of converted configs with nginx.`);
+}
+
+/** Run one server without network access and return `{ "<host><path>": "status location body" }`. */
+function serve(directory, file, config, image, command, cases) {
+  fs.writeFileSync(path.join(directory, file), config);
+  const requests = cases.flatMap(({ host, requests: paths }) => paths.map((uri) => ({ host, uri })));
+  // The pause keeps the connection open: proxies drop the request when the client closes its side early.
+  const get = ({ host, uri }) => `(printf '%s\\r\\n' 'GET ${uri} HTTP/1.1' 'Host: ${host}' 'Connection: close' ''; sleep 1) | nc 127.0.0.1 80`;
+  const script = [
+    `(${command}) >/tmp/log 2>&1 &`,
+    // Ready once the first case stops answering with a connection error or Traefik's 404 for routes not loaded yet.
+    `for i in $(seq 50); do ${get(requests[0])} 2>/dev/null | grep -q '^HTTP/1.1 [^4]' && break; sleep 0.2; done`,
+    ...requests.map((request, index) => `${get(request)} >/tmp/response-${index} &\npids="$pids $!"`),
+    'wait $pids',
+    ...requests.map((_, index) => `cat /tmp/response-${index}; echo; echo ---end---`),
+    'cat /tmp/log >&2',
+  ].join('\n');
+  const result = childProcess.spawnSync(
+    'docker',
+    ['run', '--rm', '--network', 'none', '-v', `${directory}:/configs:ro`, '--entrypoint', 'sh', image, '-c', script],
+    { encoding: 'utf8', timeout: 120_000 },
+  );
+  if (result.error) throw new Error(`${image}: could not run Docker: ${result.error.message}`);
+  const responses = result.stdout.replaceAll('\r', '').split('\n---end---\n').slice(0, requests.length);
+  if (responses.length !== requests.length || responses.some((response) => !response.startsWith('HTTP/'))) {
+    throw new Error(`${image} did not answer every request:\n${result.stderr}\n${result.stdout}`);
+  }
+  return Object.fromEntries(responses.map((response, index) => [`${requests[index].host}${requests[index].uri}`, summarize(response, requests[index].host)]));
+}
+
+function summarize(response, host) {
+  const [head, ...rest] = response.split('\n\n');
+  const status = head.split(' ')[1];
+  const location = /^location: (.*)$/im.exec(head)?.[1];
+  // Error and redirect pages are each server's own HTML; only a 200 body carries the handler's answer.
+  const body = status === '200' ? rest.join('\n\n').trim() : '';
+  return [status, location && new URL(location, `http://${host}`).href, body].filter(Boolean).join(' ');
+}
+
+module.exports = { checkBehavior };
