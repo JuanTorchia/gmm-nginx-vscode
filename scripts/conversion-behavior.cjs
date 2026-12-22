@@ -40,6 +40,26 @@ const CASES = [
     requests: ['/old', '/legacy/12', '/legacy/x'],
   },
   {
+    name: 'redirect with location captures',
+    targets: ['caddy'],
+    server: `
+  location ~ ^/old/(\\d+)/(.*)$ { return 301 /new/$2/$1; }
+  location ~ ^/user/(?<id>[^/]+)$ { return 302 https://new.test/u/$id; }
+  location / { return 200 root; }`,
+    requests: ['/old/1/a', '/old/1/a/b?x=1', '/user/ann', '/old/x'],
+  },
+  {
+    name: 'several middleware types',
+    targets: ['caddy', 'traefik'],
+    server: `
+  add_header X-Site a;
+  gzip on;
+  client_max_body_size 1m;
+  location /api/ { proxy_pass http://127.0.0.1:9000/; proxy_set_header X-Up b; }
+  location / { proxy_pass http://127.0.0.1:9000; }`,
+    requests: ['/api/users?id=1', '/other'],
+  },
+  {
     name: 'proxy_pass',
     targets: ['caddy', 'traefik'],
     server: `
@@ -91,21 +111,22 @@ function checkBehavior(convert) {
 function serve(directory, file, config, image, command, cases) {
   fs.writeFileSync(path.join(directory, file), config);
   const requests = cases.flatMap(({ host, requests: paths }) => paths.map((uri) => ({ host, uri })));
-  // The pause keeps the connection open: proxies drop the request when the client closes its side early.
-  const get = ({ host, uri }) => `(printf '%s\\r\\n' 'GET ${uri} HTTP/1.1' 'Host: ${host}' 'Connection: close' ''; sleep 1) | nc 127.0.0.1 80`;
+  const send = ({ host, uri }) => `printf '%s\\r\\n' 'GET ${uri} HTTP/1.1' 'Host: ${host}' 'Connection: close' ''`;
   const script = [
     `(${command}) >/tmp/log 2>&1 &`,
     // Ready once the first case stops answering with a connection error or Traefik's 404 for routes not loaded yet.
-    `for i in $(seq 50); do ${get(requests[0])} 2>/dev/null | grep -q '^HTTP/1.1 [^4]' && break; sleep 0.2; done`,
-    ...requests.map((request, index) => `${get(request)} >/tmp/response-${index} &\npids="$pids $!"`),
+    `for i in $(seq 50); do ${send(requests[0])} | nc 127.0.0.1 80 2>/dev/null | grep -q '^HTTP/1.1 [^4]' && break; sleep 0.2; done`,
+    // Proxies drop a request when the client closes its side early, so hold it open. The staggered start and the long
+    // hold leave room for the upstream's `nc`, whose tiny accept queue makes concurrent connections retry after 1 s.
+    ...requests.map((request, index) => `(${send(request)}; sleep 5) | nc 127.0.0.1 80 >/tmp/response-${index} &\npids="$pids $!"; sleep 0.05`),
     'wait $pids',
     ...requests.map((_, index) => `cat /tmp/response-${index}; echo; echo ---end---`),
     'cat /tmp/log >&2',
   ].join('\n');
   const result = childProcess.spawnSync(
     'docker',
-    ['run', '--rm', '--network', 'none', '-v', `${directory}:/configs:ro`, '--entrypoint', 'sh', image, '-c', script],
-    { encoding: 'utf8', timeout: 120_000 },
+    ['run', '--rm', '--init', '--network', 'none', '-v', `${directory}:/configs:ro`, '--entrypoint', 'timeout', image, '60', 'sh', '-c', script],
+    { encoding: 'utf8' },
   );
   if (result.error) throw new Error(`${image}: could not run Docker: ${result.error.message}`);
   const responses = result.stdout.replaceAll('\r', '').split('\n---end---\n').slice(0, requests.length);

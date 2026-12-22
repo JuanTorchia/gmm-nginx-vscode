@@ -10,6 +10,8 @@ All notable changes to this extension are documented here. The format follows [K
 - `proxy_pass http://backend/;` in a prefix location now removes the prefix after conversion, with `handle_path` in Caddy and `stripPrefix` in Traefik. A location that also rewrites the URI gets a `TODO`, and `$request_uri` in proxy headers stays the original URI.
 - A `location` or `rewrite` regex with lookaround, backreferences or other syntax RE2 rejects becomes a `TODO` instead of a Caddyfile or Traefik rule that does not load.
 - `return 302 /path` converts to a Caddy redirect instead of a path matcher that did nothing, and 303, 307 and 308 keep their status.
+- `return 301 /new/$1` inside a regex location uses the location's numbered or named captures in Caddy instead of sending a literal `$1`. A redirect with a variable the converter cannot resolve becomes a `TODO`.
+- A route that needs several Traefik middleware types, such as `add_header` with `gzip`, gets one middleware per type. Traefik rejected the mixed entry and answered 404 for the whole route.
 - **Format Document** leaves files that are not nginx alone, such as Apache, Dovecot, supervisor or Logstash files in `conf.d`, as diagnostics already did. Dovecot's `ssl = required` no longer makes its file look like nginx.
 
 ### Tests
