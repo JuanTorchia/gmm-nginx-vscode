@@ -121,7 +121,7 @@ function summarize(response, host) {
   const location = /^location: (.*)$/im.exec(head)?.[1];
   // Error and redirect pages are each server's own HTML; only a 200 body carries the handler's answer.
   const body = status === '200' ? rest.join('\n\n').trim() : '';
-  return [status, location && new URL(location, `http://${host}`).href, body].filter(Boolean).join(' ');
+  return [status, location && (URL.canParse(location, `http://${host}`) ? new URL(location, `http://${host}`).href : location), body].filter(Boolean).join(' ');
 }
 
 module.exports = { checkBehavior };
