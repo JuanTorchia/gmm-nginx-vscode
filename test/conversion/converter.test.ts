@@ -91,6 +91,28 @@ server {
     expect(caddy).toContain('redir * https://b.test/ 308');
   });
 
+  it('gives every Traefik middleware type its own entry, because Traefik rejects mixed ones', () => {
+    const traefik = convert('server {\n  add_header X-A b;\n  gzip on;\n  client_max_body_size 1m;\n  location / { proxy_pass http://127.0.0.1:1; }\n}', CONVERT_TO_TRAEFIK);
+    expect(traefik).toContain('middlewares:\n        - "nginx-1-1-compress"\n        - "nginx-1-1-buffering"\n        - "nginx-1-1-headers"');
+    expect(validateTraefikDynamicConfig(traefik)).toEqual([]);
+    expect(validateTraefikDynamicConfig('http:\n  middlewares:\n    a:\n      compress: {}\n      headers: {}\n')).toEqual(['Middleware “a” must have exactly one type.']);
+  });
+
+  it('resolves the captures of a regex location in a Caddy return', () => {
+    const caddy = convert(
+      'server {\n  location ~ ^/old/(\\d+)/(.*)$ { return 301 /new/$2/${1}; }\n  location ~ ^/u/(?<id>.+)$ { return 302 https://b.test/$id; }\n}',
+      CONVERT_TO_CADDY
+    );
+    expect(caddy).toContain('redir * /new/{re.s1l1.2}/{re.s1l1.1} 301');
+    expect(caddy).toContain('redir * https://b.test/{re.s1l2.id} 302');
+  });
+
+  it.each(['/new/$1', 'https://$server_name$request_uri'])('leaves a redirect to %s as a TODO when Caddy cannot resolve a variable', (target) => {
+    const caddy = convert(`server {\n  location /a { return 301 ${target}; }\n}`, CONVERT_TO_CADDY);
+    expect(caddy).not.toContain('redir ');
+    expect(caddy).toContain('TODO redirect uses a variable or capture that was not resolved: location /a');
+  });
+
   describe('proxy_pass with a / URI', () => {
     const source = 'server {\n  location /api/ {\n    proxy_pass http://127.0.0.1:3000/;\n    proxy_set_header X-Original-URI $request_uri;\n    add_header X-A b;\n  }\n}';
 
@@ -102,8 +124,8 @@ server {
 
     it('strips the location prefix in Traefik with its own middleware', () => {
       const traefik = convert(source, CONVERT_TO_TRAEFIK);
-      expect(traefik).toContain('nginx-1-1-strip:\n      stripPrefix:\n        prefixes:\n          - "/api"');
-      expect(traefik).toContain('middlewares:\n        - "nginx-1-1"\n        - "nginx-1-1-strip"');
+      expect(traefik).toContain('nginx-1-1-stripPrefix:\n      stripPrefix:\n        prefixes:\n          - "/api"');
+      expect(traefik).toContain('middlewares:\n        - "nginx-1-1-headers"\n        - "nginx-1-1-stripPrefix"');
       expect(validateTraefikDynamicConfig(traefik)).toEqual([]);
     });
 

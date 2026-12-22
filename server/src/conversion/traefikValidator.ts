@@ -44,7 +44,7 @@ interface DynamicConfig {
   readonly http?: {
     readonly routers?: Record<string, { readonly rule?: unknown; readonly service?: unknown; readonly middlewares?: unknown }>;
     readonly services?: Record<string, unknown>;
-    readonly middlewares?: Record<string, unknown>;
+    readonly middlewares?: Record<string, object | null>;
   };
 }
 
@@ -65,6 +65,9 @@ export function validateTraefikDynamicConfig(text: string): string[] {
   const routers = value.http?.routers ?? {};
   const services = value.http?.services ?? {};
   const middlewares = value.http?.middlewares ?? {};
+  for (const [name, middleware] of Object.entries(middlewares)) {
+    if (Object.keys(middleware ?? {}).length !== 1) problems.push(`Middleware “${name}” must have exactly one type.`);
+  }
   for (const [name, router] of Object.entries(routers)) {
     if (typeof router.rule !== 'string' || !balancedRule(router.rule)) problems.push(`Router “${name}” has an invalid rule.`);
     if (typeof router.service !== 'string') problems.push(`Router “${name}” has no service.`);

@@ -40,6 +40,26 @@ const CASES = [
     requests: ['/old', '/legacy/12', '/legacy/x'],
   },
   {
+    name: 'redirect with location captures',
+    targets: ['caddy'],
+    server: `
+  location ~ ^/old/(\\d+)/(.*)$ { return 301 /new/$2/$1; }
+  location ~ ^/user/(?<id>[^/]+)$ { return 302 https://new.test/u/$id; }
+  location / { return 200 root; }`,
+    requests: ['/old/1/a', '/old/1/a/b?x=1', '/user/ann', '/old/x'],
+  },
+  {
+    name: 'several middleware types',
+    targets: ['caddy', 'traefik'],
+    server: `
+  add_header X-Site a;
+  gzip on;
+  client_max_body_size 1m;
+  location /api/ { proxy_pass http://127.0.0.1:9000/; proxy_set_header X-Up b; }
+  location / { proxy_pass http://127.0.0.1:9000; }`,
+    requests: ['/api/users?id=1', '/other'],
+  },
+  {
     name: 'proxy_pass',
     targets: ['caddy', 'traefik'],
     server: `

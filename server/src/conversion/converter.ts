@@ -195,7 +195,7 @@ function emitCaddyScope(
         break;
       }
       case 'return':
-        emitCaddyReturn(directive, context, output, indent);
+        emitCaddyReturn(directive, context, output, indent, id);
         break;
       case 'rewrite':
         emitCaddyRewrite(directive, context, output, indent, matchers, id);
@@ -207,13 +207,17 @@ function emitCaddyScope(
   }
 }
 
-function emitCaddyReturn(directive: Directive, context: ConversionContext, output: string[], indent: string): void {
+function emitCaddyReturn(directive: Directive, context: ConversionContext, output: string[], indent: string, id: string): void {
   const [statusToken, ...rest] = directive.args;
   if (!statusToken) return;
   const status = Number(statusToken.value);
   if ([301, 302, 303, 307, 308].includes(status) && rest[0]) {
     context.mapped.add(directive);
-    const target = caddyVariables(rest.map((arg) => arg.value).join(' '));
+    const target = caddyVariables(caddyCaptures(rest.map((arg) => arg.value).join(' '), directive.parent, id));
+    if (target.includes('$')) {
+      todo(context, directive, 'redirect uses a variable or capture that was not resolved');
+      return;
+    }
     // Without `*`, Caddy reads a target such as /new as the path matcher.
     output.push(`${indent}redir * ${quoteCaddy(target)} ${status}`);
   } else if (Number.isInteger(status) && status >= 100 && status <= 599) {
@@ -401,8 +405,6 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
       const location = scope === server ? undefined : traefikLocation(scope, context);
       const ruleParts = [...traefikHostRules(names, context, children), ...(location ? [location.rule] : [])].filter(Boolean);
       const middleware = traefikMiddleware([...children.filter((child) => child.name !== 'location'), ...scopeChildren], context);
-      if (Object.keys(middleware).length > 0) middlewares[routeName] = middleware;
-      const middlewareNames = Object.keys(middleware).length > 0 ? [routeName] : [];
       const proxy = scopeChildren.find((directive) => directive.name === 'proxy_pass') ?? (scope === server ? children.find((directive) => directive.name === 'proxy_pass') : undefined);
       let serviceName: string = 'noop@internal';
       if (proxy?.args[0]) {
@@ -421,13 +423,16 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
           }
           services[serviceName] = { loadBalancer };
           const prefix = strippedPrefix(scope, context);
-          if (prefix) {
-            middlewares[`${routeName}-strip`] = { stripPrefix: { prefixes: [prefix] } };
-            middlewareNames.push(`${routeName}-strip`);
-          }
+          if (prefix) middleware.stripPrefix = { prefixes: [prefix] };
           if (needsUriReview(proxy, parsed.path)) todo(context, proxy, `verify proxy_pass URI replacement (${parsed.path})`);
         }
       }
+      // Traefik rejects an entry with more than one middleware type and drops its router.
+      const middlewareNames = Object.entries(middleware).map(([type, options]) => {
+        const name = `${routeName}-${type}`;
+        middlewares[name] = { [type]: options };
+        return name;
+      });
       const router: Record<string, YamlValue> = {
         rule: ruleParts.length > 0 ? ruleParts.join(' && ') : 'PathPrefix(`/`)',
         entryPoints: [listen.entryPoint],
@@ -697,6 +702,16 @@ function caddyVariables(value: string): string {
     .replaceAll('$request_uri', '{uri}')
     .replaceAll('$scheme', '{scheme}')
     .replaceAll('$remote_addr', '{remote_host}');
+}
+
+/** Captures of a regex location; its Caddy matcher is named after the location id. */
+function caddyCaptures(value: string, location: Directive | undefined, id: string): string {
+  if (location?.name !== 'location' || !isRegexLocation(location)) return value;
+  const pattern = location.args[1]?.value ?? '';
+  return value.replace(/\$(?:\{(\w+)\}|(\d|[A-Za-z_]\w*))/g, (token, braced: string | undefined, plain: string | undefined) => {
+    const name = braced ?? plain!;
+    return /^\d$/.test(name) || pattern.includes(`?<${name}>`) || pattern.includes(`?P<${name}>`) ? `{re.${id}.${name}}` : token;
+  });
 }
 
 function caddyRegexReplacement(value: string, matcher: string): string {
