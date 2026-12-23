@@ -1,0 +1,34 @@
+setupAgentStartupPolicy: wait-for-setup
+
+scripts:
+  setup: npm ci && npm ci --legacy-peer-deps --prefix client && npm ci --legacy-peer-deps --prefix server
+  archive: rm -rf out client/out server/out test/integration/out .vscode-test coverage test/corpus/files test/corpus/manifest.json docs/images/frames *.vsix *.tsbuildinfo client/*.tsbuildinfo server/*.tsbuildinfo
+
+commands:
+  - name: Build
+    command: npm run build
+    description: Bundle client and server with esbuild
+  - name: Watch
+    command: npm run watch
+    description: Rebuild client and server bundles on file changes
+  - name: Typecheck
+    command: npm run compile
+    description: Type-check client and server with tsc -b
+  - name: Lint
+    command: npm run lint
+    description: Run ESLint and VS Code API type floor checks
+  - name: Unit Tests
+    command: npm run test:unit
+    description: Run the Jest unit test suite
+  - name: Integration Tests
+    command: npm run test:integration
+    description: Run the VS Code extension integration tests
+  - name: Check Docs
+    command: npm run docs:check
+    description: Verify README settings table matches package.json
+  - name: Package
+    command: npm run package
+    description: Package the extension into a VSIX archive
+  - name: Check Package
+    command: npm run package:check
+    description: Verify packaged VSIX contents against the allowlist and size ceiling
