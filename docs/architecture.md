@@ -41,6 +41,8 @@ Each catalog entry is one directive as documented by one module (`server` has fo
 
 `validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-line` / `# gmm-lint-disable-next-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix.
 
+Unknown-directive suggestions are computed only after `ContextResolver` filters catalog variants to the exact family and block. `catalog/directiveSuggestion.ts` then excludes third-party and NGINX Plus-only modules, directives newer than the resolved `nginx.version`, short tokens, candidates outside a length-based Damerau-Levenshtein threshold and tied best matches. Its fix range is the parser's directive-name token, never the full statement.
+
 `nginxShape.ts` turns validation off for files that are not nginx at all (most statements are not nginx directives), because `conf.d/*.conf` also matches Apache, Dovecot or rspamd files.
 
 ## Formatter

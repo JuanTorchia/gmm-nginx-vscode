@@ -208,6 +208,26 @@ suite('nginx extension', () => {
     assert.strictEqual(doc.lineAt(2).text, '  ssl_protocols TLSv1.2 TLSv1.3;');
   });
 
+  test('suggests a misspelled directive and fixes only its name', async () => {
+    const doc = await vscode.workspace.openTextDocument({
+      language: 'nginx',
+      content: 'events {}\nhttp {\n  server {\n    location / {\n      proxy_pas http://backend; # keep\n    }\n  }\n}\n',
+    });
+    await vscode.window.showTextDocument(doc);
+    const diagnostic = await waitFor(
+      () => vscode.languages.getDiagnostics(doc.uri),
+      (items) => items.some((item) => String(item.code) === 'unknown-directive' && item.message.includes('proxy_pass'))
+    ).then((items) => items.find((item) => String(item.code) === 'unknown-directive'));
+    assert.ok(diagnostic, 'no directive typo diagnostic');
+    assert.strictEqual(doc.getText(diagnostic.range), 'proxy_pas');
+
+    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', doc.uri, diagnostic.range);
+    const fix = actions.find((action) => action.title === 'Replace with "proxy_pass"');
+    assert.ok(fix?.edit, 'no directive typo quick fix offered');
+    await vscode.workspace.applyEdit(fix.edit);
+    assert.strictEqual(doc.lineAt(4).text, '      proxy_pass http://backend; # keep');
+  });
+
   test('completes, hovers, outlines and formats', async () => {
     const doc = await open('docker/default.conf');
     const completions = await waitFor(

@@ -12,6 +12,104 @@ describe('unknown directives', () => {
     expect(d!.message).toContain('"lisen"');
   });
 
+  it('suggests and fixes a unique close directive name', () => {
+    const text = main('server { location / { proxy_pas http://backend; # keep\n } }');
+    const [diagnostic] = lint(text);
+    expect(diagnostic).toMatchObject({
+      code: 'unknown-directive',
+      severity: DiagnosticSeverity.Warning,
+      message: expect.stringContaining('Did you mean "proxy_pass"?'),
+      data: {
+        title: 'Replace with "proxy_pass"',
+        newText: 'proxy_pass',
+        range: diagnostic!.range,
+      },
+    });
+
+    const [fix] = provideQuickFixes('file:///nginx.conf', [diagnostic!]);
+    expect(fix).toMatchObject({ title: 'Replace with "proxy_pass"', kind: 'quickfix', isPreferred: true });
+    expect(fix!.edit!.changes!['file:///nginx.conf']).toEqual([{ range: diagnostic!.range, newText: 'proxy_pass' }]);
+  });
+
+  it('recognizes a transposed pair as one typo', () => {
+    const [diagnostic] = lint(main('server { location / { porxy_pass http://backend; } }'));
+    expect(diagnostic).toMatchObject({
+      code: 'unknown-directive',
+      message: expect.stringContaining('Did you mean "proxy_pass"?'),
+      data: { newText: 'proxy_pass' },
+    });
+  });
+
+  it('does not suggest a directive that is valid only in another context', () => {
+    const [diagnostic] = lint(main('proxy_pas http://backend;'));
+    expect(diagnostic).toMatchObject({ code: 'unknown-directive' });
+    expect(diagnostic!.message).not.toContain('Did you mean');
+    expect(diagnostic!.data).toBeUndefined();
+  });
+
+  it('does not guess when the closest valid names are tied', () => {
+    const [diagnostic] = lint(main('server { location / { gnzip_buffers 8 4k; } }'));
+    expect(diagnostic).toMatchObject({ code: 'unknown-directive' });
+    expect(diagnostic!.message).not.toContain('Did you mean');
+    expect(diagnostic!.data).toBeUndefined();
+  });
+
+  it('keeps ignored, custom and third-party directives free of suggestions', () => {
+    expect(lint(main('server { location / { proxy_pas http://backend; } }'), { ignoredDirectives: ['proxy_pas'] })).toEqual([]);
+    for (const name of ['company_gateway', 'content_by_lua_bloc']) {
+      const [diagnostic] = lint(main(`server { location / { ${name} value; } }`));
+      if (diagnostic) {
+        expect(diagnostic.message).not.toContain('Did you mean');
+        expect(diagnostic.data).toBeUndefined();
+      }
+    }
+  });
+
+  it('replaces only the name in envsubst and Jinja templates', () => {
+    for (const [file, argument] of [
+      ['site.conf.template', 'http://${UPSTREAM}'],
+      ['site.conf.j2', 'http://{{ upstream }}'],
+    ]) {
+      const text = main(`server { location / { proxy_pas ${argument}; # keep\n } }`);
+      const [diagnostic] = lint(text, {}, fixturePath(file));
+      expect(diagnostic).toMatchObject({ data: { range: diagnostic!.range, newText: 'proxy_pass' } });
+      const line = text.split('\n')[diagnostic!.range.start.line]!;
+      expect(line.slice(diagnostic!.range.start.character, diagnostic!.range.end.character)).toBe('proxy_pas');
+      expect(line).toContain(`${argument}; # keep`);
+    }
+  });
+
+  it('uses the stream and mail catalogs independently', () => {
+    const [stream] = lint('events {}\nstream { server { listen 443; ssl_prered on; } }');
+    expect(stream).toMatchObject({ message: expect.stringContaining('Did you mean "ssl_preread"?'), data: { newText: 'ssl_preread' } });
+
+    const [mail] = lint('events {}\nmail { server { listen 143; protcol imap; } }');
+    expect(mail).toMatchObject({ message: expect.stringContaining('Did you mean "protocol"?'), data: { newText: 'protocol' } });
+  });
+
+  it('filters candidates by the configured nginx version and module edition', () => {
+    const recentTypo = main('server { location / { add_header_inheri merge; } }');
+    const [oldVersion] = lint(recentTypo, { nginxVersion: '1.26.2' });
+    expect(oldVersion!.message).not.toContain('Did you mean');
+    expect(oldVersion!.data).toBeUndefined();
+
+    const [currentVersion] = lint(recentTypo, { nginxVersion: '1.29.3' });
+    expect(currentVersion).toMatchObject({ data: { newText: 'add_header_inherit' } });
+
+    const [plusOnly] = lint(main('server { location / { auth_jw off; } }'));
+    expect(plusOnly!.message).not.toContain('Did you mean');
+    expect(plusOnly!.data).toBeUndefined();
+  });
+
+  it('does not suggest a distant name or a short token', () => {
+    for (const name of ['elephant_directive', 'rooot']) {
+      const [diagnostic] = lint(main(`server { location / { ${name} value; } }`));
+      expect(diagnostic).toMatchObject({ code: 'unknown-directive' });
+      expect(diagnostic!.message).not.toContain('Did you mean');
+      expect(diagnostic!.data).toBeUndefined();
+    }
+  });
+
   it('honors the switch, the ignore list and third-party modules', () => {
     expect(lint(main('server { lisen 80; }'), { unknownDirectives: false })).toEqual([]);
     expect(lint(main('server { lisen 80; }'), { ignoredDirectives: ['lisen'] })).toEqual([]);
