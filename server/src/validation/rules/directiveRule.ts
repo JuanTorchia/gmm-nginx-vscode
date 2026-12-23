@@ -2,10 +2,11 @@ import { Diagnostic, DiagnosticSeverity } from 'vscode-languageserver-types';
 import { Arity } from '../../catalog/syntax';
 import { DirectiveContext, variantsForContext } from '../../catalog/context';
 import { DirectiveVariant } from '../../catalog/catalog';
+import { suggestDirectiveName } from '../../catalog/directiveSuggestion';
 import { Directive } from '../../parser/ast';
 import { walkDirectives } from '../../parser/parser';
 import { isThirdPartyDirective } from '../thirdParty';
-import { Codes, diagnostic, Rule, RuleContext } from './shared';
+import { Codes, diagnostic, Rule, RuleContext, withQuickFix } from './shared';
 
 /**
  * Checks every directive against the catalog the way `nginx -t` does:
@@ -30,12 +31,16 @@ function checkDirective(context: RuleContext, directive: Directive, where: Direc
   if (variants.length === 0) {
     if (!options.unknownDirectives || !directive.terminated) return undefined;
     if (options.ignoredDirectives.includes(directive.name) || isThirdPartyDirective(directive.name)) return undefined;
-    return diagnostic(
+    const suggestion = suggestDirectiveName(catalog, directive.name, where, options.nginxVersion);
+    const unknown = diagnostic(
       range,
-      `Unknown directive "${directive.name}". It is not part of nginx or its official modules; if it comes from a third-party module, add it to "nginx.validate.ignoredDirectives".`,
+      `Unknown directive "${directive.name}".${suggestion ? ` Did you mean "${suggestion}"?` : ''} It is not part of nginx or its official modules; if it comes from a third-party module, add it to "nginx.validate.ignoredDirectives".`,
       Codes.unknownDirective,
       DiagnosticSeverity.Warning
     );
+    return suggestion
+      ? withQuickFix(unknown, { title: `Replace with "${suggestion}"`, range, newText: suggestion })
+      : unknown;
   }
 
   const allowed = variantsForContext(variants, where);

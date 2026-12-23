@@ -4,6 +4,10 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- Unknown directives now suggest a single high-confidence valid name, such as `proxy_pas` → `proxy_pass`, and offer a quick fix that changes only the directive name. Suggestions use Damerau-Levenshtein distance after filtering by nginx version, official module edition and the exact `main`/`http`/`server`/`location`/`stream`/`mail` context; short, distant, tied, ignored custom, OpenResty and other known third-party names stay silent.
+
 ### Fixed
 
 - Conversions to Caddy keep regex deny rules working. Regex backslashes were written twice, so `location ~ \.php$ { return 403; }` never matched, and Caddy tried `location /` before any regex location; the converted `route` now follows nginx's location precedence.

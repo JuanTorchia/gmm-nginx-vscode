@@ -86,7 +86,7 @@ The report and diagnostics never run `kubectl`, contact a cluster or rewrite man
 
 | Check | Severity | Example |
 | --- | --- | --- |
-| Unknown directive | Warning | `proxy_read_timout 60s;` |
+| Unknown directive | Warning | `proxy_pas http://backend;` suggests `proxy_pass` and can fix only the name |
 | Directive not allowed in this block | Error | `worker_processes` inside `server` |
 | Invalid number of arguments | Error | `root /srv/a /srv/b;`, or a missing `;` that merges two lines |
 | Block directive without `{ }`, or `{ }` on a simple directive | Error | `server;` |
@@ -97,6 +97,8 @@ The report and diagnostics never run `kubectl`, contact a cluster or rewrite man
 Contexts follow the docs exactly, including `http` vs `stream` vs `mail` (`server`, `listen` and `proxy_pass` mean different things in each), `if in location`, `limit_except` and `upstream`. Files meant to be included (`sites-available/*`, `conf.d/*.conf`, snippets) are recognised as fragments: their top level is not checked against the main context, and stream fragments are detected automatically.
 
 Directives of common third-party modules (Lua/OpenResty, headers-more, Brotli, Passenger, ModSecurity, GeoIP2, VTS, set-misc, …) are never reported, Lua blocks are skipped verbatim, and you can add your own module's directives to `nginx.validate.ignoredDirectives`.
+
+For an unknown name, the diagnostic suggests a replacement only when one official directive is a close, unambiguous match after filtering the catalog by the configured nginx version and the current syntactic context. Short or distant names, ties, NGINX Plus-only names, known third-party directives, names in `nginx.validate.ignoredDirectives` and names that would be valid only in another block get no suggestion. The quick fix replaces only the name token, preserving arguments, comments, indentation and template expressions.
 
 ### TLS lint against the TLSRef guidelines
 

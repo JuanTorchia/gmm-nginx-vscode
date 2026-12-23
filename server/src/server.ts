@@ -269,8 +269,10 @@ async function refreshSettings(): Promise<void> {
   if (!hasConfigurationCapability) return;
   try {
     const parsed = parseServerSettings(await connection.workspace.getConfiguration('nginx'));
-    const version = parsed.lint.cve.enabled ? await resolveNginxVersion(parsed.nginxVersion, parsed.nginxExecutable) : undefined;
-    settings = { ...parsed, lint: { ...parsed.lint, cve: { ...parsed.lint.cve, version } } };
+    const version = parsed.lint.cve.enabled || parsed.nginxVersion
+      ? await resolveNginxVersion(parsed.nginxVersion, parsed.nginxExecutable)
+      : undefined;
+    settings = { ...parsed, lint: { ...parsed.lint, ...(version ? { nginxVersion: version } : {}), cve: { ...parsed.lint.cve, version } } };
   } catch {
     connection.console.error('Failed to read nginx settings, using defaults.');
   }

@@ -12,6 +12,8 @@ export const DIAGNOSTIC_SOURCE = 'nginx';
 export interface LintOptions {
   readonly unknownDirectives: boolean;
   readonly ignoredDirectives: readonly string[];
+  /** Resolved `nginx.version`, used to avoid suggesting directives added later. */
+  readonly nginxVersion?: string;
   readonly missingCertificates: boolean;
   readonly tls: TlsLintOptions;
   readonly security: SecurityLintOptions;
