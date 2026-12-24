@@ -80,7 +80,7 @@ server {
       'server {\n  location / { return 200 root; }\n  location /app/ { return 200 app; }\n  location ~ \\.php$ { return 403; }\n  location = /x { return 204; }\n}',
       CONVERT_TO_CADDY
     );
-    const order = ['route {', 'handle /x {', 'handle @s1l3 {', 'handle /app/* {', 'handle /* {'].map((line) => caddy.indexOf(line));
+    const order = ['route {', 'handle @s1l4 {', 'handle @s1l3 {', 'handle @s1l2 {', 'handle {'].map((line) => caddy.indexOf(line));
     expect(order.every((index) => index > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
@@ -149,12 +149,23 @@ server {
 
   describe('regexes that RE2 cannot compile', () => {
     it.each(['/\\.(?!well-known)', '(?<=/a)b', '^/(a)/\\1$', '^/a++b', '(?>a)b'])('leaves location ~ %s as a TODO', (pattern) => {
-      const source = `server {\n  location ~ "${pattern}" { return 403; }\n  location / { proxy_pass http://127.0.0.1:1; }\n}`;
+      const source = `server {\n  location ~ "${pattern}" { return 204; }\n  location / { proxy_pass http://127.0.0.1:1; }\n}`;
       for (const target of [CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] as const) {
         const code = convert(source, target).split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
         expect(code).not.toMatch(/path_regexp|PathRegexp/);
         expect(convert(source, target)).toContain('TODO regex uses lookaround, backreferences or other syntax RE2 does not support: location ~');
       }
+    });
+
+    it('denies every path a location with access rules may match', () => {
+      const source = 'server {\n  location ~ /\\.(?!well-known) { deny all; }\n  location ~ "^/(a)/\\1$" { deny all; }\n  location / { proxy_pass http://127.0.0.1:1; }\n}';
+      const caddy = convert(source, CONVERT_TO_CADDY);
+      expect(caddy).toContain('@s1l1 path_regexp s1l1 `/\\.`');
+      expect(caddy).toMatch(/handle \{\s+respond 403\s+\}\s+handle \{\s+reverse_proxy/);
+      expect(caddy).toContain('access is denied to every path it may match: location ~ /\\.(?!well-known)');
+      const traefik = convert(source, CONVERT_TO_TRAEFIK);
+      expect(traefik).toContain('rule: "PathRegexp(`/\\\\.`)"');
+      expect(traefik).toContain('- "nginx-deny"');
     });
 
     it('leaves a rewrite with lookahead as a TODO', () => {
@@ -168,6 +179,80 @@ server {
       const source = `server {\n  location ~ '${pattern}' { return 403; }\n}`;
       expect(convert(source, CONVERT_TO_CADDY)).toContain('path_regexp');
       expect(convert(source, CONVERT_TO_TRAEFIK)).toContain('PathRegexp');
+    });
+  });
+
+  describe('access rules', () => {
+    const PROXY = 'proxy_pass http://127.0.0.1:1;';
+    const code = (text: string): string => text.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
+
+    it('converts allow and deny before the proxy', () => {
+      const source = `server {\n  server_name a.test;\n  location /private { allow 10.0.0.0/8; deny all; ${PROXY} }\n}`;
+      const caddy = convert(source, CONVERT_TO_CADDY);
+      expect(caddy).toContain('expression `!remote_ip("10.0.0.0/8")`');
+      expect(caddy.indexOf('respond 403')).toBeLessThan(caddy.indexOf('reverse_proxy'));
+      const traefik = convert(source, CONVERT_TO_TRAEFIK);
+      expect(traefik).toContain('rule: "(Host(`a.test`)) && PathPrefix(`/private`) && !ClientIP(`10.0.0.0/8`)"');
+      expect(traefik).toContain('priority: 20017');
+      expect(validateTraefikDynamicConfig(traefik)).toEqual([]);
+    });
+
+    it.each([
+      ['auth_request', `server {\n  auth_request /auth;\n  location /private { ${PROXY} }\n}`],
+      ['auth_jwt', `server {\n  location /private { auth_jwt realm; ${PROXY} }\n}`],
+      ['a client certificate', `server {\n  ssl_verify_client on;\n  location / { ${PROXY} }\n}`],
+      ['rules of the http block', `http {\n  deny all;\n  server {\n    location / { ${PROXY} }\n  }\n}`],
+      ['a replaced client address', `server {\n  set_real_ip_from 10.0.0.1;\n  location / { allow 10.0.0.2; deny all; ${PROXY} }\n}`],
+      ['an unknown condition', `server {\n  if ($blocked) { return 403; }\n  location / { ${PROXY} }\n}`],
+      ['a return of the server', `server {\n  return 403;\n  location / { ${PROXY} }\n}`],
+      ['an internal location', `server {\n  location / { internal; ${PROXY} }\n}`],
+      ['a password file that is not set', `server {\n  location / { auth_basic x; ${PROXY} }\n}`],
+    ])('denies access for %s', (_, source) => {
+      expect(code(convert(source, CONVERT_TO_CADDY))).toMatch(/^ +respond 40[34]$/m);
+      const traefik = convert(source, CONVERT_TO_TRAEFIK);
+      expect(traefik).toContain('      middlewares:\n        - "nginx-deny"');
+      expect(validateTraefikDynamicConfig(traefik)).toEqual([]);
+    });
+
+    it('denies a password-protected location in Caddy and keeps the password in Traefik', () => {
+      const source = `server {\n  auth_basic "A b";\n  auth_basic_user_file /etc/users;\n  location / { ${PROXY} }\n  location /open { auth_basic off; ${PROXY} }\n}`;
+      const caddy = convert(source, CONVERT_TO_CADDY);
+      expect(caddy).toMatch(/handle \{\s+respond 403\s+reverse_proxy/);
+      expect(caddy).toContain('Caddy basic_auth needs inline bcrypt/argon2 hashes and cannot read a password file; access is denied instead: auth_basic "A b";');
+      const traefik = convert(source, CONVERT_TO_TRAEFIK);
+      expect(traefik.match(/usersFile: "\/etc\/users"/g)).toHaveLength(1);
+      expect(traefik).toContain('nginx-1-1-basicAuth');
+      expect(traefik).not.toContain('nginx-deny');
+    });
+
+    it('limits methods', () => {
+      const source = `server {\n  location / { limit_except GET { deny all; } ${PROXY} }\n}`;
+      expect(convert(source, CONVERT_TO_CADDY)).toContain('expression `!{http.request.method}.matches("^(?:GET|HEAD)$")`');
+      expect(convert(source, CONVERT_TO_TRAEFIK)).toContain('!(Method(`GET`) || Method(`HEAD`))');
+    });
+
+    it('converts an if that rejects requests and treats a missing header as empty', () => {
+      const source = `server {\n  if ($http_x_key = "") { return 401; }\n  location / { ${PROXY} }\n}`;
+      const caddy = convert(source, CONVERT_TO_CADDY);
+      expect(caddy).toContain('expression `{http.request.header.X-Key}.matches("^$")`');
+      expect(caddy).toContain('respond @s1denied1 401');
+      expect(convert(source, CONVERT_TO_TRAEFIK)).toContain('(HeaderRegexp(`X-Key`, `^$`) || !HeaderRegexp(`X-Key`, `.*`))');
+    });
+
+    it('checks the location a rewrite leads to', () => {
+      const source = `server {\n  location /private { deny all; }\n  location /old { rewrite ^/old/(.*)$ /private/$1 last; ${PROXY} }\n  location /new { rewrite ^ /index last; ${PROXY} }\n}`;
+      expect(convert(source, CONVERT_TO_CADDY)).toContain('{http.request.uri.path} != {http.request.orig_uri.path} && (path_regexp("^/private"))');
+      const traefik = convert(source, CONVERT_TO_TRAEFIK);
+      expect(traefik).toContain('PathPrefix(`/old`) && PathRegexp(`^/old/(.*)$`)');
+      expect(traefik).toContain('replacement: "/index"');
+      expect(traefik).toContain('TODO the access rules of the rewritten path cannot be checked; access is denied instead');
+    });
+
+    it('leaves a server without access rules as it was', () => {
+      const source = `server {\n  allow all;\n  location / { ${PROXY} }\n  location /app { ${PROXY} }\n}`;
+      expect(convert(source, CONVERT_TO_CADDY)).toContain('handle /app* {');
+      expect(code(convert(source, CONVERT_TO_CADDY))).not.toMatch(/route|respond/);
+      expect(convert(source, CONVERT_TO_TRAEFIK)).not.toContain('nginx-deny');
     });
   });
 

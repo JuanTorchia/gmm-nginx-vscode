@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const childProcess = require('node:child_process');
+const { checkAccess } = require('./conversion-access.cjs');
 const { checkBehavior } = require('./conversion-behavior.cjs');
 const { parseNginx, walkDirectives } = require('../server/out/parser/parser.js');
 const { CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK, convertNginx } = require('../server/out/conversion/converter.js');
@@ -11,7 +12,7 @@ const ROOT = path.join(__dirname, '..');
 const FIXTURES = path.join(ROOT, 'test', 'fixtures');
 const CADDY_IMAGE = 'caddy:2.11.9'; // Matches gmm-caddy-vscode's generated v2.11.9 catalog.
 
-function main() {
+async function main() {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'gmm-nginx-converter-'));
   const sources = new Map();
   let converted = 0;
@@ -36,7 +37,9 @@ function main() {
     fs.rmSync(temporary, { recursive: true, force: true });
   }
   console.log(`Validated Caddy and Traefik output for ${converted} nginx corpus files.`);
-  checkBehavior((text, target) => convertNginx(text, parseNginx(text, 'file:///nginx.conf'), target === 'caddy' ? CONVERT_TO_CADDY : CONVERT_TO_TRAEFIK).content);
+  const convert = (text, target) => convertNginx(text, parseNginx(text, 'file:///nginx.conf'), target === 'caddy' ? CONVERT_TO_CADDY : CONVERT_TO_TRAEFIK).content;
+  checkBehavior(convert);
+  await checkAccess(convert);
 }
 
 function validateCaddyfiles(directory, sources) {
@@ -66,4 +69,7 @@ function fixtureFiles(directory) {
   return files.sort();
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

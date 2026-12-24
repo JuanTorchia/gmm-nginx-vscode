@@ -27,6 +27,7 @@ const DYNAMIC_PATHS = [
     'buffering',
     'compress',
     'headers',
+    'ipallowlist',
     'ratelimit',
     'redirectregex',
     'redirectscheme',

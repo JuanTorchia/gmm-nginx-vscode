@@ -145,4 +145,4 @@ function summarize(response, host) {
   return [status, location && (URL.canParse(location, `http://${host}`) ? new URL(location, `http://${host}`).href : location), body].filter(Boolean).join(' ');
 }
 
-module.exports = { checkBehavior };
+module.exports = { CADDY_IMAGE, CADDY_UPSTREAM, NGINX_IMAGE, NGINX_UPSTREAM, TRAEFIK_IMAGE, checkBehavior };
