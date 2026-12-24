@@ -1,6 +1,8 @@
 import { Position } from 'vscode-languageserver-types';
 import { Directive, NginxDocument } from '../parser/ast';
 import { directiveAt, walkDirectives } from '../parser/parser';
+import { AccessContext, accessDenials, basicAuth, Denial, errorStatus, escapeRegex, locationTest, returnDenials } from './access';
+import { and, bound, caddyExpression, Expr, FALSE, forTarget, not, or, traefikRule, TRUE, withPath } from './expression';
 import { isRe2Compatible } from './re2';
 
 // These LSP command IDs intentionally differ from the VS Code UI command IDs.
@@ -122,30 +124,14 @@ function caddyServer(server: Directive, context: ConversionContext, index: numbe
   const matchers: string[] = [];
   const body: string[] = [];
 
-  emitCaddyScope(children.filter((directive) => directive.name !== 'location'), context, body, '  ', matchers, `s${index + 1}`);
   const locations = children.filter((directive) => directive.name === 'location' && directive.block);
-  // Caddy sorts `handle` by path length and puts regex matchers last; `route` keeps nginx's order instead.
-  const ordered = locations.length > 1 && locations.some(isRegexLocation);
-  const pad = ordered ? '    ' : '  ';
-  if (ordered) body.push('  route {');
-  for (const location of ordered ? inMatchOrder(locations) : locations) {
-    const locationIndex = locations.indexOf(location) + 1;
-    context.mapped.add(location);
-    if (location.args[0]?.value.startsWith('@')) {
-      todo(context, location, 'named locations have no direct Caddy route equivalent');
-      continue;
-    }
-    if (!hasRe2Pattern(location)) {
-      todo(context, location, RE2_REASON);
-      continue;
-    }
-    const matcher = caddyLocationMatcher(location, `s${index + 1}l${locationIndex}`, context);
-    if (matcher.definition) matchers.push(`  ${matcher.definition}`);
-    body.push(`${pad}${strippedPrefix(location, context) ? 'handle_path' : 'handle'} ${matcher.reference} {`);
-    emitCaddyScope(location.block!.children, context, body, `${pad}  `, matchers, `s${index + 1}l${locationIndex}`);
-    body.push(`${pad}}`);
+  const access = readAccess(server, locations, context, 'caddy');
+  if (access) {
+    emitCaddyScope(children.filter((directive) => !['location', 'return', 'rewrite'].includes(directive.name)), context, body, '  ', matchers, `s${index + 1}`);
+    emitCaddyRoute(server, locations, access, context, body, matchers, `s${index + 1}`);
+  } else {
+    emitCaddyLocations(server, locations, context, body, matchers, `s${index + 1}`);
   }
-  if (ordered) body.push('  }');
   if (tls.cert && tls.key) {
     body.unshift(`  tls ${quoteCaddy(tls.cert)} ${quoteCaddy(tls.key)}`);
   } else if (tls.cert || tls.key) {
@@ -161,6 +147,210 @@ function caddyServer(server: Directive, context: ConversionContext, index: numbe
   }
   const inside = [...matchers, ...body].filter((line, lineIndex, lines) => !(line === '' && lines[lineIndex - 1] === ''));
   return `${addresses.join(', ')} {\n${inside.join('\n')}\n}`;
+}
+
+function emitCaddyLocations(server: Directive, locations: readonly Directive[], context: ConversionContext, body: string[], matchers: string[], id: string): void {
+  emitCaddyScope(server.block!.children.filter((directive) => directive.name !== 'location'), context, body, '  ', matchers, id);
+  // Caddy sorts `handle` by path length and puts regex matchers last; `route` keeps nginx's order instead.
+  const ordered = locations.length > 1 && locations.some(isRegexLocation);
+  const pad = ordered ? '    ' : '  ';
+  if (ordered) body.push('  route {');
+  for (const location of ordered ? inMatchOrder(locations) : locations) {
+    const locationIndex = locations.indexOf(location) + 1;
+    context.mapped.add(location);
+    if (location.args[0]?.value.startsWith('@')) {
+      todo(context, location, 'named locations have no direct Caddy route equivalent');
+      continue;
+    }
+    if (!hasRe2Pattern(location)) {
+      todo(context, location, RE2_REASON);
+      continue;
+    }
+    const matcher = caddyLocationMatcher(location, `${id}l${locationIndex}`, context);
+    if (matcher.definition) matchers.push(`  ${matcher.definition}`);
+    body.push(`${pad}${strippedPrefix(location, context) ? 'handle_path' : 'handle'} ${matcher.reference} {`);
+    emitCaddyScope(location.block!.children, context, body, `${pad}  `, matchers, `${id}l${locationIndex}`);
+    body.push(`${pad}}`);
+  }
+  if (ordered) body.push('  }');
+}
+
+/** What a server rejects, when it rejects anything the plain conversion of its locations would not. */
+interface ServerAccess {
+  readonly server: readonly Denial[];
+  /** Requests rejected in each location, with the locations in nginx's match order. */
+  readonly locations: ReadonlyMap<Directive, readonly Denial[]>;
+  /** Requests that no location takes. */
+  readonly rest: readonly Denial[];
+}
+
+function readAccess(server: Directive, locations: readonly Directive[], context: ConversionContext, target: 'caddy' | 'traefik'): ServerAccess | undefined {
+  const access: AccessContext = {
+    target,
+    addressReplaced: [...walkDirectives(context.document.directives)].some((directive) => ['set_real_ip_from', 'real_ip_header'].includes(directive.name)),
+    map: (directive) => context.mapped.add(directive),
+    todo: (directive, reason) => {
+      context.mapped.add(directive);
+      todo(context, directive, reason);
+    },
+  };
+  const own = returnDenials(server, access);
+  const served = locations.filter((location) => !location.args[0]?.value.startsWith('@'));
+  const byLocation = new Map(inMatchOrder(served).map((location) => [location, [...returnDenials(location, access), ...accessDenials(location, access)]] as const));
+  const returns = server.block!.children.some((directive) => directive.name === 'return');
+  const rest = returns ? [] : accessDenials(withoutLocations(server), access);
+  const conditional = own.length > 0 && server.block!.children.some(hasErrorReturn);
+  const restricted = rest.length > 0 || conditional || (returns && locations.length > 0) || [...byLocation.values()].some((denials) => denials.length > 0);
+  return restricted ? { server: own, locations: byLocation, rest } : undefined;
+}
+
+function withoutLocations(server: Directive): Directive {
+  return { ...server, block: { ...server.block!, children: server.block!.children.filter((directive) => directive.name !== 'location') } };
+}
+
+/** The requests nginx sends to a location once the locations tried before it are out of the way. */
+function matchTest(location: Directive, locations: Iterable<Directive>, target: 'caddy' | 'traefik'): Expr {
+  const test = locationTest(location, target);
+  if (location.args[0]?.value !== '^~') return test;
+  // A longer plain prefix wins over `^~`.
+  const prefix = location.args[1]?.value ?? '/';
+  const longer = [...locations].filter((other) => {
+    const path = other.args[0]?.value ?? '';
+    return other.args.length === 1 && path.length > prefix.length && path.startsWith(prefix);
+  });
+  return and(test, ...longer.map((other) => not(locationTest(other, target))));
+}
+
+/** The rejected requests of the whole server, for a path that changed after a location was picked. */
+function relocationDenial(access: ServerAccess, target: 'caddy' | 'traefik'): Expr {
+  const denied = (denials: readonly Denial[]): Expr => or(...denials.map((denial) => denial.when));
+  let result = denied(access.rest);
+  for (const [location, denials] of [...access.locations].reverse()) {
+    const matches = matchTest(location, access.locations.keys(), target);
+    result = or(and(matches, denied(denials)), and(not(matches), result));
+  }
+  return bound(result, 'upper');
+}
+
+/**
+ * Convert a server that rejects requests. `route` keeps nginx's order, where Caddy would sort `handle` before
+ * `respond`, and regex matchers compare the case of a path, which Caddy's `path` ignores.
+ */
+function emitCaddyRoute(
+  server: Directive,
+  locations: readonly Directive[],
+  access: ServerAccess,
+  context: ConversionContext,
+  output: string[],
+  matchers: string[],
+  id: string
+): void {
+  const denials = [...access.server];
+  const relocated = relocationDenial(access, 'caddy');
+  output.push('  route {');
+  for (const directive of server.block!.children) {
+    const denial = rewriteDenial(directive, relocated, 'caddy', context);
+    if (denial) emitCaddyDenial(denial, `${id}rewrite${directive.range.start.line}_${directive.range.start.character}`, output, '    ');
+    else if (directive.name === 'rewrite') emitCaddyRewrite(directive, context, output, '    ', matchers, id);
+    else if (hasErrorReturn(directive)) {
+      const next = denials.shift();
+      if (next) emitCaddyDenial(next, `${id}denied${access.server.length - denials.length}`, output, '    ');
+    } else if (directive.name === 'return') {
+      emitCaddyReturn(directive, context, output, '    ', id);
+      break;
+    }
+  }
+  for (const [location, rejected] of access.locations) {
+    const name = `${id}l${locations.indexOf(location) + 1}`;
+    context.mapped.add(location);
+    if (!hasRe2Pattern(location)) {
+      todo(context, location, rejected.length > 0 ? `${RE2_REASON}; access is denied to every path it may match` : RE2_REASON);
+      if (rejected.length === 0) continue;
+    }
+    const matches = bound(matchTest(location, access.locations.keys(), 'caddy'), 'upper');
+    if (matches !== TRUE) output.push(`    @${name} ${caddyMatcher(matches, name)}`);
+    output.push(`    handle ${matches === TRUE ? '' : `@${name} `}{`);
+    emitCaddyLocation(location, rejected, relocated, context, output, matchers, name);
+    output.push('    }');
+  }
+  if (access.rest.length > 0 && ![...access.locations.keys()].some((location) => locationTest(location, 'caddy') === TRUE)) {
+    output.push('    handle {');
+    access.rest.forEach((denial, index) => emitCaddyDenial(denial, `${id}rest${index + 1}`, output, '      '));
+    output.push('    }');
+  }
+  output.push('  }');
+}
+
+function hasErrorReturn(directive: Directive): boolean {
+  return directive.name === 'if' && (directive.block?.children.some((child) => child.name === 'return' && errorStatus(child) !== undefined) ?? false);
+}
+
+function emitCaddyLocation(
+  location: Directive,
+  denials: readonly Denial[],
+  relocated: Expr,
+  context: ConversionContext,
+  output: string[],
+  matchers: string[],
+  name: string
+): void {
+  const children = location.block!.children;
+  const rejected = [...denials, ...children.flatMap((directive) => rewriteDenial(directive, relocated, 'caddy', context) ?? [])];
+  const always = rejected.find((denial) => denial.when === TRUE);
+  const conditional = rejected.filter((denial) => denial.when !== TRUE);
+  // Each check gets its own `handle`, because Caddy runs redirects and rewrites before `respond`.
+  conditional.forEach((denial, index) => {
+    const matcher = `${name}denied${index + 1}`;
+    output.push(`      @${matcher} ${caddyMatcher(denial.when)}`, `      handle @${matcher} {`, `        respond ${denial.status}`, '      }');
+  });
+  const pad = conditional.length > 0 ? '        ' : '      ';
+  if (conditional.length > 0) output.push('      handle {');
+  const returns = children.some((directive) => directive.name === 'return');
+  if (always && !(returns && children.some((directive) => directive.name === 'return' && errorStatus(directive) === always.status))) {
+    output.push(`${pad}respond ${always.status}`);
+  }
+  const prefix = strippedPrefix(location, context);
+  if (prefix) output.push(`${pad}uri strip_prefix ${quoteCaddy(prefix)}`);
+  emitCaddyScope(always && returns ? children.filter((directive) => directive.name !== 'return' || errorStatus(directive) !== undefined) : children, context, output, pad, matchers, name);
+  if (relocated !== FALSE && children.some(relocates)) {
+    // After a rewrite nginx picks a location again, with its access rules.
+    const changed = '{http.request.uri.path} != {http.request.orig_uri.path}';
+    output.push(`${pad}@${name}relocated expression \`${changed}${relocated === TRUE ? '' : ` && (${caddyExpression(relocated)})`}\``, `${pad}respond @${name}relocated 403`);
+  }
+  if (conditional.length > 0) output.push('      }');
+}
+
+/** Whether nginx picks a location again after the rewrite, with its access rules. */
+function relocates(directive: Directive): boolean {
+  const [, replacement, flag] = directive.args.map((arg) => arg.value);
+  return directive.name === 'rewrite' && replacement !== undefined && (flag === undefined || flag === 'last') && !/^(?:https?:|\$scheme)/.test(replacement);
+}
+
+/**
+ * Reject what a rewrite the target cannot follow would send to a location with access rules.
+ * Undefined when its new path is known to be open.
+ */
+function rewriteDenial(rewrite: Directive, relocated: Expr, target: 'caddy' | 'traefik', context: ConversionContext): Denial | undefined {
+  if (relocated === FALSE || !relocates(rewrite)) return undefined;
+  const [pattern, replacement] = rewrite.args.map((arg) => arg.value);
+  if (target === 'caddy' && isRe2Compatible(pattern)) return undefined;
+  const path = replacement.split('?')[0];
+  const denied = path.includes('$') ? TRUE : withPath(relocated, path);
+  const when = bound(and(forTarget({ kind: 'path', pattern }, target), denied), 'upper');
+  if (when === FALSE) return undefined;
+  context.mapped.add(rewrite);
+  todo(context, rewrite, 'the access rules of the rewritten path cannot be checked; access is denied instead');
+  return { when, status: 403 };
+}
+
+function emitCaddyDenial({ when, status }: Denial, name: string, output: string[], indent: string): void {
+  if (when === TRUE) output.push(`${indent}respond ${status}`);
+  else output.push(`${indent}@${name} ${caddyMatcher(when)}`, `${indent}respond @${name} ${status}`);
+}
+
+function caddyMatcher(test: Expr, name?: string): string {
+  if (test.kind === 'path') return `path_regexp ${name ? `${name} ` : ''}${quoteCaddy(test.pattern)}`;
+  return `expression \`${caddyExpression(test)}\``;
 }
 
 function emitCaddyScope(
@@ -355,6 +545,10 @@ function tlsInfo(children: readonly Directive[], context: ConversionContext): { 
   return { enabled, cert: cert?.args[0]?.value, key: key?.args[0]?.value };
 }
 
+const DENY_MIDDLEWARE = 'nginx-deny';
+/** Traefik has no deny middleware; no client has the broadcast address, so this answers 403 to everyone. */
+const DENY_ALL: YamlValue = { ipAllowList: { sourceRange: ['255.255.255.255/32'] } };
+
 function traefikServers(servers: readonly Directive[], context: ConversionContext): string {
   const routers: Record<string, YamlValue> = {};
   const services: Record<string, YamlValue> = {};
@@ -385,6 +579,8 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
       todo(context, directive, 'Traefik needs both certificate and key paths');
     }
     const serverBase = `nginx-${serverIndex + 1}`;
+    const access = readAccess(server, children.filter((directive) => directive.name === 'location' && directive.block), context, 'traefik');
+    const relocated = access ? relocationDenial(access, 'traefik') : FALSE;
     const locations = children.filter((directive) => {
       if (directive.name !== 'location' || !directive.block) return false;
       if (!directive.args[0]?.value.startsWith('@')) return true;
@@ -394,6 +590,10 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
     }).filter((directive) => {
       if (hasRe2Pattern(directive)) return true;
       context.mapped.add(directive);
+      if (access?.locations.get(directive)?.length) {
+        todo(context, directive, `${RE2_REASON}; access is denied to every path it may match`);
+        return true;
+      }
       todo(context, directive, RE2_REASON);
       return false;
     });
@@ -402,9 +602,20 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
       if (scope !== server) context.mapped.add(scope);
       const routeName = `${serverBase}-${routeIndex + 1}`;
       const scopeChildren = scope.block!.children;
-      const location = scope === server ? undefined : traefikLocation(scope, context);
+      const location = scope === server ? undefined : traefikLocation(scope, context, access);
+      const directives = [...children.filter((child) => child.name !== 'location'), ...(scope === server ? [] : scopeChildren)];
+      const refused = new Map(directives.map((directive) => [directive, rewriteDenial(directive, relocated, 'traefik', context)] as const));
+      const denials = access
+        ? [...access.server, ...(scope === server ? access.rest : access.locations.get(scope) ?? []), ...[...refused.values()].filter((denial) => denial !== undefined)]
+        : [];
+      const denied = or(...denials.map((denial) => denial.when));
       const ruleParts = [...traefikHostRules(names, context, children), ...(location ? [location.rule] : [])].filter(Boolean);
-      const middleware = traefikMiddleware([...children.filter((child) => child.name !== 'location'), ...scopeChildren], context);
+      const middleware = traefikMiddleware(directives.filter((directive) => !refused.get(directive)), context);
+      const auth = basicAuth(scope);
+      if (auth?.file) {
+        auth.directives.forEach((directive) => context.mapped.add(directive));
+        middleware.basicAuth = { usersFile: auth.file, realm: auth.realm };
+      }
       const proxy = scopeChildren.find((directive) => directive.name === 'proxy_pass') ?? (scope === server ? children.find((directive) => directive.name === 'proxy_pass') : undefined);
       let serviceName: string = 'noop@internal';
       if (proxy?.args[0]) {
@@ -433,6 +644,9 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
         middlewares[name] = { [type]: options };
         return name;
       });
+      if (denied !== FALSE) middlewares[DENY_MIDDLEWARE] = DENY_ALL;
+      if (denied === TRUE) middlewareNames.unshift(DENY_MIDDLEWARE);
+      const priority = location ? location.priority * (access ? 2 : 1) : undefined;
       const router: Record<string, YamlValue> = {
         rule: ruleParts.length > 0 ? ruleParts.join(' && ') : 'PathPrefix(`/`)',
         entryPoints: [listen.entryPoint],
@@ -440,8 +654,19 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
       };
       if (middlewareNames.length > 0) router.middlewares = middlewareNames;
       if (tls.enabled) router.tls = {};
-      if (location) router.priority = location.priority;
+      if (priority) router.priority = priority;
       routers[routeName] = router;
+      if (denied !== FALSE && denied !== TRUE) {
+        // One step above the router of the location, and below those of the locations nginx tries before it.
+        routers[`${routeName}-deny`] = {
+          rule: [...ruleParts, traefikRule(denied)].join(' && '),
+          entryPoints: [listen.entryPoint],
+          service: 'noop@internal',
+          middlewares: [DENY_MIDDLEWARE],
+          ...(tls.enabled ? { tls: {} } : {}),
+          priority: priority ? priority + 1 : 100_000,
+        };
+      }
     });
     addUnmappedTodos(server, context);
   });
@@ -469,8 +694,14 @@ function traefikHostRules(names: string[], context: ConversionContext, directive
   return rules.length > 0 ? [`(${rules.join(' || ')})`] : [];
 }
 
-function traefikLocation(location: Directive, context: ConversionContext): { rule: string; priority: number } {
+function traefikLocation(location: Directive, context: ConversionContext, access?: ServerAccess): { rule: string; priority: number } {
   const args = location.args.map((arg) => arg.value);
+  if (access) {
+    const { priority } = traefikLocation(location, context);
+    const matches = bound(matchTest(location, access.locations.keys(), 'traefik'), 'upper');
+    const plain = isRegexLocation(location) || matches.kind === 'and' || matches === TRUE;
+    return { rule: plain ? matches === TRUE ? 'PathPrefix(`/`)' : traefikRule(matches) : traefikLocation(location, context).rule, priority };
+  }
   if (args[0] === '=') return { rule: `Path(\`${args[1] ?? '/'}\`)`, priority: 30_000 + (args[1]?.length ?? 1) };
   if (args[0] === '~' || args[0] === '~*') {
     return { rule: `PathRegexp(\`${args[0] === '~*' ? '(?i)' : ''}${args[1] ?? '.*'}\`)`, priority: Math.max(1, 20_000 - location.range.start.line) };
@@ -506,15 +737,6 @@ function traefikMiddleware(directives: readonly Directive[], context: Conversion
       if (bytes !== undefined) {
         context.mapped.add(directive);
         middleware.buffering = { maxRequestBodyBytes: bytes };
-      }
-    }
-    if (directive.name === 'auth_basic_user_file' && directive.args[0]) {
-      context.mapped.add(directive);
-      middleware.basicAuth = { usersFile: directive.args[0].value };
-      const realm = directives.find((candidate) => candidate.name === 'auth_basic' && candidate.args[0]?.value !== 'off');
-      if (realm?.args[0]) {
-        context.mapped.add(realm);
-        (middleware.basicAuth as Record<string, YamlValue>).realm = realm.args[0].value;
       }
     }
     if (directive.name === 'limit_req') {
@@ -736,10 +958,6 @@ function sizeBytes(value: string): number | undefined {
   if (!match) return undefined;
   const multiplier = match[2] ? ({ k: 1024, m: 1024 ** 2, g: 1024 ** 3 } as const)[match[2].toLowerCase() as 'k' | 'm' | 'g'] : 1;
   return Number(match[1]) * multiplier;
-}
-
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function toYaml(value: YamlValue): string {

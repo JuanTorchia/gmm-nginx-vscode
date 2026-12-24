@@ -10,6 +10,9 @@ All notable changes to this extension are documented here. The format follows [K
 
 ### Fixed
 
+- Conversions to Caddy and Traefik no longer open locations nginx blocks. `allow`/`deny`, `limit_except`, `internal`, `satisfy`, `if (...) { return 403; }` and a `return` in the server are converted, also when a location inherits them from `server` or `http`, and are checked before the request reaches `reverse_proxy`.
+- An access rule the target cannot express, such as `auth_request`, `auth_jwt`, `ssl_verify_client`, a password file in Caddy or an `if` on a variable set elsewhere, now denies the requests it covers and leaves a `TODO`. Before, only the `TODO` was left and the location was proxied to anyone.
+- In servers with access rules, a `location` with a regex RE2 rejects denies every path it may match, a longer prefix wins over `^~` as in nginx, paths compare case in Caddy, restricted nested locations are honored, and a `rewrite` cannot skip the rules of the location it leads to.
 - Conversions to Caddy keep regex deny rules working. Regex backslashes were written twice, so `location ~ \.php$ { return 403; }` never matched, and Caddy tried `location /` before any regex location; the converted `route` now follows nginx's location precedence.
 - `proxy_pass http://backend/;` in a prefix location now removes the prefix after conversion, with `handle_path` in Caddy and `stripPrefix` in Traefik. A location that also rewrites the URI gets a `TODO`, and `$request_uri` in proxy headers stays the original URI.
 - A `location` or `rewrite` regex with lookaround, backreferences or other syntax RE2 rejects becomes a `TODO` instead of a Caddyfile or Traefik rule that does not load.
@@ -20,6 +23,7 @@ All notable changes to this extension are documented here. The format follows [K
 
 ### Tests
 
+- `npm run converter:validate` serves about 30 access control cases with nginx, Caddy and Traefik, and fails when a converted config answers a request nginx rejects.
 - `npm run converter:validate` loads every converted Caddyfile with `caddy validate` instead of `caddy adapt`, and compares live responses of nginx with the converted Caddy and Traefik configs for deny, redirect and `proxy_pass` cases.
 
 ### Changed
