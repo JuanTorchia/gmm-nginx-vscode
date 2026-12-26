@@ -32,6 +32,7 @@ npm audit --audit-level=high --prefix server
 npm run test:unit
 npm run corpus:check
 npm run converter:validate
+npm run refactor:validate
 npm run build
 xvfb-run -a npm run test:integration
 npx vsce package --no-dependencies

@@ -75,8 +75,12 @@ export class PathResolver {
 
   /** The directory nginx would most likely treat as its prefix. */
   prefixDirectory(): string {
-    const ancestors = this.ancestors();
-    return ancestors.find((dir) => this.fileSystem.isFile(path.join(dir, 'nginx.conf'))) ?? path.dirname(this.documentPath);
+    return path.dirname(this.nearestNginxConf() ?? this.documentPath);
+  }
+
+  /** The `nginx.conf` closest to the document, in its folder or an ancestor. */
+  nearestNginxConf(): string | undefined {
+    return this.ancestors().map((dir) => path.join(dir, 'nginx.conf')).find((file) => this.fileSystem.isFile(file));
   }
 
   private candidates(reference: string): string[] {

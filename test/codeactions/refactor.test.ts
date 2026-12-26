@@ -61,7 +61,7 @@ describe('refactorings', () => {
     it('extracts selected sibling directives to snippets/', () => {
       const site = path.join(root, 'site.conf');
       const text = 'server {\n    listen 80;\n    gzip on;\n    gzip_types text/css;\n}\n';
-      const action = titled(actions(text, range(2, 3), site, [root]), 'Extract 2 directives');
+      const action = titled(actions(text, range(2, 4), site, [root]), 'Extract 2 directives');
       const changes = action?.edit?.documentChanges ?? [];
       expect(changes[0]).toMatchObject({ kind: 'create', uri: pathToFileURL(path.join(root, 'snippets', 'server-3.conf')).toString() });
       expect(((changes[1] as TextDocumentEdit).edits[0] as TextEdit).newText).toBe('gzip on;\ngzip_types text/css;\n');
@@ -79,6 +79,61 @@ describe('refactorings', () => {
       const action = titled(actions(text, range(1), site, [root]), 'Inline snippets/headers.conf');
       expect(apply(text, editsOf(action))).toBe('server {\n    add_header X-Frame-Options DENY;\n    add_header X-Content-Type-Options nosniff;\n}\n');
       expect(titled(actions('server {\n    include snippets/*.conf;\n}\n', range(1), site, [root]), 'Inline')).toBeUndefined();
+    });
+
+    const extract = (text: string, at: Range, file = 'site.conf'): string[] | undefined => {
+      const changes = titled(actions(text, at, path.join(root, file), [root]), 'Extract')?.edit?.documentChanges;
+      const edits = (index: number): TextEdit[] => (changes?.[index] as TextDocumentEdit).edits as TextEdit[];
+      return changes && [edits(1)[0].newText, apply(text, edits(2))];
+    };
+
+    it('extracts only the lines the selection covers', () => {
+      const text = 'server {\n    listen 80;\n    gzip on;\n    deny all;\n}\n';
+      expect(extract(text, range(2, 3))).toEqual(['gzip on;\n', 'server {\n    listen 80;\n    include snippets/server-3.conf;\n    deny all;\n}\n']);
+      // From the end of line 1 to the indentation of line 3.
+      const loose: Range = { start: { line: 1, character: 14 }, end: { line: 3, character: 4 } };
+      expect(extract(text, loose)).toEqual(extract(text, range(2, 3)));
+    });
+
+    it('does not extract when the nginx prefix is unknown', () => {
+      const text = 'server {\n    gzip on;\n    deny all;\n}\n';
+      expect(extract(text, range(1, 3))).toBeDefined();
+      // A server block saved as nginx.conf is mounted in conf.d, so its folder is not the prefix.
+      fs.writeFileSync(path.join(root, 'nginx.conf'), text);
+      expect(extract(text, range(1, 3))).toBeUndefined();
+      expect(extract(text, range(1, 3), 'nginx.conf')).toBeUndefined();
+      fs.rmSync(path.join(root, 'nginx.conf'));
+      expect(extract(text, range(1, 3))).toBeUndefined();
+    });
+
+    it('does not extract where nginx would not load the include', () => {
+      expect(extract('split_clients $uri $v {\n    10% a;\n    * b;\n}\n', range(1, 3))).toBeUndefined();
+      // The new file would keep its placeholders: only the template is rendered.
+      expect(extract('server {\n    listen ${PORT};\n    gzip on;\n}\n', range(1, 3), 'site.conf.template')).toBeUndefined();
+    });
+
+    it('keeps multi-line strings and Lua code as they are when extracting', () => {
+      const text = 'server {\n    return 200 "a\n      b\n    c";\n    content_by_lua_block {\n        ngx.say([[\n      x]])\n    }\n}\n';
+      expect(extract(text, range(1, 8))?.[0]).toBe('return 200 "a\n      b\n    c";\ncontent_by_lua_block {\n        ngx.say([[\n      x]])\n}\n');
+    });
+
+    const inline = (text: string, content: string): string => {
+      fs.writeFileSync(path.join(root, 'snippets', 'x.conf'), content);
+      return apply(text, editsOf(titled(actions(text, range(1), path.join(root, 'site.conf'), [root]), 'Inline')));
+    };
+
+    it('keeps what shares the line with the include', () => {
+      expect(inline('server {\n    gzip on; include snippets/x.conf; deny all; # why\n}\n', 'etag off; # last\n')).toBe(
+        'server {\n    gzip on;\n    etag off; # last\n    deny all; # why\n}\n'
+      );
+      expect(inline('server {\r\n    include snippets/x.conf; # note\r\n}\r\n', 'etag off;\r\n')).toBe('server {\r\n    etag off;\n    # note\r\n}\r\n');
+      expect(inline('http {\nserver { include snippets/x.conf; }\n}\n', 'etag off;\n')).toBe('http {\nserver {\netag off;\n}\n}\n');
+    });
+
+    it('keeps multi-line strings and Lua code as they are when inlining', () => {
+      expect(inline('server {\n    include snippets/x.conf;\n}\n', 'return 200 "a\n  b\n\nc";\ncontent_by_lua_block {\n  ngx.say([[\nx]])\n}\n')).toBe(
+        'server {\n    return 200 "a\n  b\n\nc";\n    content_by_lua_block {\n  ngx.say([[\nx]])\n    }\n}\n'
+      );
     });
   });
 });

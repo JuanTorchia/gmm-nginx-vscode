@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { provideCompletions } from '../../server/src/completion/completionProvider';
@@ -115,6 +117,89 @@ describe('references and rename', () => {
     ]);
     const completed = provideCompletions(luaDoc, getCatalog(), at(4, 24), '            return 200 $');
     expect(completed.find((i) => i.label === 'res')?.sortText).toBe('0res');
+  });
+});
+
+describe('renaming an upstream', () => {
+  const URI = 'file:///tmp/nginx.conf';
+
+  function rename(text: string, from: string, to: string, search = noWorkspace): string {
+    const lines = text.split('\n');
+    const line = lines.findIndex((l) => l.includes(`upstream ${from} `));
+    const edits = provideRename(parseNginx(text, URI), at(line, 'upstream '.length), to, search)?.changes?.[URI] ?? [];
+    for (const edit of [...edits].sort((a, b) => b.range.start.character - a.range.start.character)) {
+      const { start, end } = edit.range;
+      lines[start.line] = lines[start.line].slice(0, start.character) + edit.newText + lines[start.line].slice(end.character);
+    }
+    return lines.join('\n');
+  }
+
+  it.each([
+    ['map values', 'map $arg_v $b { default app; ~^2 "app"; 3 other; }\nserver { location / { proxy_pass http://$b; } }', 'map $arg_v $b { default web; ~^2 "web"; 3 other; }\nserver { location / { proxy_pass http://$b; } }'],
+    ['set values', 'server { set $b app; location / { proxy_pass http://${b}/x; } }', 'server { set $b web; location / { proxy_pass http://${b}/x; } }'],
+    ['values with a scheme', 'server { set $b http://app; location / { proxy_pass $b; } }', 'server { set $b http://web; location / { proxy_pass $b; } }'],
+    ['geo and split_clients values', 'geo $b { default app; 10.0.0.0/8 other; }\nsplit_clients $remote_addr $c { 10% other; * app; }\nserver { location /b { fastcgi_pass $b; } location /c { grpc_pass grpc://$c; } }', 'geo $b { default web; 10.0.0.0/8 other; }\nsplit_clients $remote_addr $c { 10% other; * web; }\nserver { location /b { fastcgi_pass $b; } location /c { grpc_pass grpc://$c; } }'],
+    ['variables assigned from other variables', 'map $arg_v $a { default app; }\nserver { set $b $a; location / { proxy_pass http://$b$request_uri; } }', 'map $arg_v $a { default web; }\nserver { set $b $a; location / { proxy_pass http://$b$request_uri; } }'],
+    ['a literal upstream followed by a URI variable', 'server { location / { proxy_pass http://app$request_uri; } location /x { proxy_pass http://app/$uri; } location ~ ^/y(/.*) { proxy_pass http://app$1; } }', 'server { location / { proxy_pass http://web$request_uri; } location /x { proxy_pass http://web/$uri; } location ~ ^/y(/.*) { proxy_pass http://web$1; } }'],
+    ['comparisons with the renamed value', 'map $b $ttl { app 1; default 0; }\nserver { set $b app; if ($b = app) { return 204; } if ($b != "app") { return 205; } location / { proxy_pass http://$b; } }', 'map $b $ttl { web 1; default 0; }\nserver { set $b web; if ($b = web) { return 204; } if ($b != "web") { return 205; } location / { proxy_pass http://$b; } }'],
+  ])('follows %s', (_name, rest, expected) => {
+    expect(rename(`upstream app { server 127.0.0.1; }\n${rest}`, 'app', 'web')).toBe(`upstream web { server 127.0.0.1; }\n${expected}`);
+  });
+
+  it('leaves the same word alone when it does not name the upstream', () => {
+    const rest = 'map $arg_v $title { default app; }\nserver { server_name app; if ($host = app) { return 204; } add_header X-Title $title; location / { proxy_pass http://$host; } location /app { proxy_pass http://app; } }';
+    expect(rename(`upstream app { server 127.0.0.1; }\n${rest}`, 'app', 'web')).toBe(
+      `upstream web { server 127.0.0.1; }\n${rest.replace('http://app', 'http://web')}`
+    );
+  });
+
+  it('does not confuse the name with the URL scheme', () => {
+    expect(rename('upstream p { server 127.0.0.1; }\nserver { location / { proxy_pass http://p; } }', 'p', 'web')).toContain('proxy_pass http://web;');
+  });
+
+  it('starts from a value in a map', () => {
+    const text = 'upstream app { server 127.0.0.1; }\nmap $arg_v $b { default app; }\nserver { location / { proxy_pass http://$b; } }';
+    const document = parseNginx(text, URI);
+    const position = at(1, text.split('\n')[1].indexOf('app') + 1);
+    expect(prepareRename(document, position, noWorkspace)?.placeholder).toBe('app');
+    expect(provideRename(document, position, 'web', noWorkspace)?.changes?.[URI]).toHaveLength(2);
+  });
+
+  it('refuses when a proxy_pass builds the name from parts', () => {
+    const text = 'upstream app_blue { server 127.0.0.1; }\nupstream api { server 127.0.0.1; }\nserver { location / { proxy_pass http://app_$color; } }';
+    expect(() => rename(text, 'app_blue', 'web')).toThrow(/nginx\.conf:3.*app_\$color/);
+    expect(rename(text, 'api', 'web')).toContain('upstream web {');
+  });
+
+  describe('across files', () => {
+    let root: string;
+    const write = (name: string, text: string): string => {
+      const file = path.join(root, name);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, text);
+      return pathToFileURL(file).toString();
+    };
+    beforeEach(() => (root = fs.mkdtempSync(path.join(os.tmpdir(), 'nginx-rename-'))));
+    afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+    it('updates closed files, templates and map includes', () => {
+      const upstreams = 'upstream app { server 127.0.0.1; }\n';
+      const uris = [
+        write('conf.d/upstreams.conf', upstreams),
+        write('conf.d/maps.conf', 'map $arg_v $b { default app; include maps/tenants.map; }\n'),
+        write('maps/tenants.map', 'acme app;\nother api;\n'),
+        write('sites/site.conf', 'server { location / { proxy_pass http://$b; } }\n'),
+        write('templates/default.conf.template', 'server { location / { proxy_pass http://app; } }\n'),
+        write('roles/web/vhost.conf.j2', 'server { location / { proxy_pass http://app; } }\n'),
+      ];
+      const search: SymbolSearch = { openDocuments: new Map(), workspaceRoots: [root] };
+      const edit = provideRename(parseNginx(upstreams, uris[0]), at(0, 10), 'web', search);
+      const counts = Object.fromEntries(Object.entries(edit?.changes ?? {}).map(([uri, edits]) => [uri, edits.length]));
+      expect(counts).toEqual({ [uris[0]]: 1, [uris[1]]: 1, [uris[2]]: 1, [uris[4]]: 1, [uris[5]]: 1 });
+
+      const maps = parseNginx(fs.readFileSync(path.join(root, 'conf.d/maps.conf'), 'utf8'), uris[1]);
+      expect(provideRename(maps, at(0, 25), 'web', search)).toEqual(edit);
+    });
   });
 });
 

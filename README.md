@@ -169,8 +169,8 @@ From the light bulb or *Refactor…*:
 
 - **Add IPv6 listen** next to `listen 443 ssl;` (`listen [::]:443 ssl;`).
 - **Add HTTP to HTTPS redirect server** for an HTTPS-only server.
-- **Extract to include**: move the selected directives to `snippets/<block>-<line>.conf` under the nginx prefix and replace them with `include`.
-- **Inline include**: replace `include file;` (one file, not a mask) with its content.
+- **Extract to include**: move the selected lines to `snippets/<block>-<line>.conf` under the nginx prefix and replace them with `include`. It needs the main `nginx.conf` (the one with `events`) in the file's folder or a parent inside the workspace, because nginx resolves the `include` against that folder. Templates (`*.template`, `*.j2`) are left out: the new file would not be rendered.
+- **Inline include**: replace `include file;` (one file, not a mask) with its content. Other directives and comments on the same line are kept.
 
 ### Convert a server block to Caddy or Traefik
 
@@ -208,6 +208,7 @@ Only the directives valid in the current block (`http`, `server`, `location`, `u
 - **Follow `include`**: Ctrl/Cmd+click opens the file; go to definition on a glob (`include conf.d/*.conf;`) lists every match. Relative paths resolve against the nginx prefix (the folder holding `nginx.conf`), and absolute production paths such as `/etc/nginx/sites-enabled/*` are also looked up inside your workspace.
 - `error_page … @fallback` and `try_files … @app` jump to the named location.
 - **Find all references** and **rename** for upstreams (across workspace files), named locations and variables you define with `set`, `map`, `geo`, `split_clients`, `js_set` or `perl_set`; go to definition on `$var` jumps to where it is set. Built-in variables cannot be renamed.
+- Renaming an upstream also updates the values that reach a `*_pass` through a variable (`set $backend app;`, `map … { default app; }`, `geo`, `split_clients`, and files a `map` includes), comparisons with those values, and closed files including `*.conf.template` and `*.conf.j2`. When a `proxy_pass` builds the name from parts, such as `http://app_$color`, the rename is refused and names that line. Names set from Lua or njs and regular expressions that match the name are not updated.
 - **Outline** and breadcrumbs for every block, with `server_name` and `listen` shown next to each `server`.
 - **Folding** for blocks and comment runs.
 
@@ -215,7 +216,7 @@ Only the directives valid in the current block (`http`, `server`, `location`, `u
 
 ![Formatting](docs/images/formatting.png)
 
-**Format Document** re-indents by block depth and trims trailing whitespace. It never joins, splits, adds or removes lines, never touches the text of comments, multi-line strings or Lua code, and running it twice changes nothing. It is tested for exactly that on every checked-in fixture, while the full language server runs over the pinned corpus in CI.
+**Format Document** re-indents by block depth and trims trailing whitespace. Lines that continue a directive move with it, so a `log_format` aligned by hand stays aligned. It never joins, splits, adds or removes lines, never touches the text of comments, multi-line strings or Lua code, and running it twice changes nothing. It is tested for exactly that on every checked-in fixture, while the full language server runs over the pinned corpus in CI.
 
 With `nginx.format.alignValues` (on by default) the values of `map`, `geo`, `types` and `split_clients` entries are lined up in one column; keys longer than 40 characters keep a single space.
 

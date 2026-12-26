@@ -54,6 +54,28 @@ describe('formatter', () => {
     expect(formatText(input, SPACES)).toBe("http {\n    log_format main '$a'\n        '$b'\n        '$c';\n}");
   });
 
+  it('keeps aligned continuation lines aligned', () => {
+    const input = "http {\n  log_format  main  '$remote_addr - $remote_user '\n                    '\"$request\" $status';\n}";
+    const expected = "http {\n    log_format  main  '$remote_addr - $remote_user '\n                      '\"$request\" $status';\n}";
+    expect(formatText(input, SPACES)).toBe(expected);
+    expect(formatText(expected, SPACES)).toBe(expected);
+    expect(formatText(expected, { tabSize: 4, insertSpaces: false })).toBe(expected.replace(/^ {4}/gm, '\t'));
+  });
+
+  it('keeps the alignment of tab-indented files', () => {
+    const tabs = { tabSize: 4, insertSpaces: false };
+    const input = "http {\n\tlog_format main '$a'\n\t                '$b';\n\tset $x\n\t\t\t\ty;\n}";
+    expect(formatText(input, tabs)).toBe(input);
+    expect(formatText(input, SPACES)).toBe(input.replace(/\t/g, '    '));
+  });
+
+  it('keeps a continuation aligned with a short directive', () => {
+    const input = 'server {\n    if ($a =\n        b) {\n        return 204;\n    }\n    root\n    /x;\n}';
+    const wide = { tabSize: 8, insertSpaces: true };
+    expect(formatText('allow all\n      ;\nlisten 80\n       ssl;', wide)).toBe('allow all\n      ;\nlisten 80\n       ssl;');
+    expect(formatText(input, SPACES)).toBe(input.replace('    /x', '        /x'));
+  });
+
   it('leaves multi-line strings untouched', () => {
     const input = 'location / {\nreturn 200 "line one   \n   line two";\n}';
     expect(formatText(input, SPACES)).toBe('location / {\n    return 200 "line one   \n   line two";\n}');

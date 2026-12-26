@@ -9,10 +9,14 @@ const MAX_FILE_BYTES = 1024 * 1024;
 const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', '.hg', '.svn', 'dist', 'build', 'out', 'vendor', '.vscode-test']);
 const UPSTREAM = /^[ \t]*upstream[ \t]+([^\s{;]+)[ \t]*\{/gm;
 
+/** Templates that render to a config: the official image's `*.conf.template` and Ansible's `*.conf.j2`. */
+const TEMPLATE = /\.conf\.template$|\.(?:conf|nginx)\.j2$|[\\/]nginx[\\/].*\.template$/;
+
 /** True for file names the extension treats as nginx configuration. */
 export function isNginxFileName(filePath: string): boolean {
   const base = path.basename(filePath);
   if (/\.(?:conf|nginx|nginxconf)$/.test(base) || base === 'nginx.conf') return true;
+  if (TEMPLATE.test(filePath)) return true;
   return /[\\/]sites-(?:available|enabled)[\\/][^\\/]+$/.test(filePath);
 }
 

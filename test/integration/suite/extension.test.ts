@@ -271,6 +271,20 @@ suite('nginx extension', () => {
     assert.strictEqual(target && path.basename(target.fsPath), 'upstreams.conf');
   });
 
+  test('renames an upstream used through a variable and explains when it cannot', async () => {
+    const content = 'upstream rename_v1 { server 127.0.0.1; }\nmap $arg_v $rename_target { default rename_v1; }\nserver { location / { proxy_pass http://$rename_target; } }\n';
+    const doc = await vscode.workspace.openTextDocument({ language: 'nginx', content });
+    await vscode.window.showTextDocument(doc);
+    const rename = () => vscode.commands.executeCommand<vscode.WorkspaceEdit>('vscode.executeDocumentRenameProvider', doc.uri, new vscode.Position(0, 12), 'rename_v2');
+    await vscode.workspace.applyEdit(await rename());
+    assert.strictEqual(doc.getText(), content.replace(/rename_v1/g, 'rename_v2'));
+
+    const composed = new vscode.WorkspaceEdit();
+    composed.insert(doc.uri, new vscode.Position(3, 0), 'server { location / { proxy_pass http://rename_$arg_v; } }\n');
+    await vscode.workspace.applyEdit(composed);
+    await assert.rejects(async () => rename(), /Cannot rename upstream "rename_v2": .*:4 /);
+  });
+
   test('opens Caddy and Traefik conversions beside the nginx source', async () => {
     const source = await open('debian/sites-available/app.example.com');
     const sourceEditor = vscode.window.activeTextEditor!;

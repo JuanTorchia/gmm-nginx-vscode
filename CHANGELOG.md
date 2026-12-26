@@ -10,6 +10,10 @@ All notable changes to this extension are documented here. The format follows [K
 
 ### Fixed
 
+- Renaming an upstream no longer leaves requests answering 502. It now updates the values that reach a `*_pass` through `set`, `map`, `geo` or `split_clients`, comparisons with those values, targets such as `http://app$request_uri`, and closed `*.conf.template`, `*.conf.j2` and `map` include files. A name built from parts, such as `http://app_$color`, refuses the rename and says where it is.
+- **Inline include** keeps the directives and comments that share the line with the `include`, and no longer changes multi-line strings or Lua code.
+- **Extract to include** moves only the selected lines, keeps multi-line strings and Lua code as they are, and is no longer offered where nginx would not load the new file: without the main `nginx.conf` in the workspace, in templates, and inside `split_clients` or `charset_map`.
+- **Format Document** keeps continuation lines aligned, as in the usual multi-line `log_format`, instead of moving them to one indentation level.
 - Conversions to Caddy and Traefik no longer open locations nginx blocks. `allow`/`deny`, `limit_except`, `internal`, `satisfy`, `if (...) { return 403; }` and a `return` in the server are converted, also when a location inherits them from `server` or `http`, and are checked before the request reaches `reverse_proxy`.
 - An access rule the target cannot express, such as `auth_request`, `auth_jwt`, `ssl_verify_client`, a password file in Caddy or an `if` on a variable set elsewhere, now denies the requests it covers and leaves a `TODO`. Before, only the `TODO` was left and the location was proxied to anyone.
 - In servers with access rules, a `location` with a regex RE2 rejects denies every path it may match, a longer prefix wins over `^~` as in nginx, paths compare case in Caddy, restricted nested locations are honored, and a `rewrite` cannot skip the rules of the location it leads to.
@@ -25,6 +29,7 @@ All notable changes to this extension are documented here. The format follows [K
 
 ### Tests
 
+- `npm run refactor:validate` compares `nginx -t` and live responses before and after renaming, inlining, extracting and formatting.
 - `npm run converter:validate` serves about 30 access control cases with nginx, Caddy and Traefik, and fails when a converted config answers a request nginx rejects.
 - `npm run converter:validate` loads every converted Caddyfile with `caddy validate` instead of `caddy adapt`, and compares live responses of nginx with the converted Caddy and Traefik configs for deny, redirect and `proxy_pass` cases.
 

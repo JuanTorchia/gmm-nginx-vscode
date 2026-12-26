@@ -72,6 +72,10 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: npm run converter:validate
 
+      - name: Validate rename, refactorings and formatting with nginx
+        if: matrix.os == 'ubuntu-latest'
+        run: npm run refactor:validate
+
       - name: Build bundles
         run: npm run build
 
