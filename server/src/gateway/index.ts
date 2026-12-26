@@ -195,8 +195,14 @@ function validateGateway(resource: GatewayResource, grants: readonly GatewayReso
     const tls = recordValue(listener.tls);
     const mode = stringValue(tls.mode) ?? 'Terminate';
     const certificateRefs = arrayValue(tls.certificateRefs);
-    if ((protocol === 'HTTPS' || protocol === 'TLS') && mode !== 'Passthrough' && certificateRefs.length === 0 && Object.keys(recordValue(tls.options)).length === 0) {
-      diagnostics.push(diagnostic(resource, ['spec', 'listeners', String(index), 'tls'], DiagnosticSeverity.Error, 'gateway-tls-certificate-required', `TLS listener ${JSON.stringify(stringValue(listener.name) ?? index)} must define certificateRefs or options.`));
+    if ((protocol === 'HTTPS' || protocol === 'TLS') && mode !== 'Passthrough' && certificateRefs.length === 0) {
+      const name = JSON.stringify(stringValue(listener.name) ?? index);
+      const path = ['spec', 'listeners', String(index), 'tls'];
+      if (Object.keys(recordValue(tls.options)).length > 0) {
+        diagnostics.push(diagnostic(resource, path, DiagnosticSeverity.Warning, 'gateway-tls-options-only', `TLS listener ${name} sets options but no certificateRefs. The Gateway API schema allows this, but Traefik 3.8 and NGINX Gateway Fabric 2.9 reject the listener at runtime.`));
+      } else {
+        diagnostics.push(diagnostic(resource, path, DiagnosticSeverity.Error, 'gateway-tls-certificate-required', `TLS listener ${name} must define certificateRefs or options.`));
+      }
     }
     for (const [refIndex, value] of certificateRefs.entries()) {
       const reference = recordValue(value);

@@ -229,19 +229,23 @@ spec:
     }
   });
 
-  it('accepts certificateRefs or options on listeners that terminate TLS', () => {
+  it('requires certificates and warns about options alone on listeners that terminate TLS', () => {
     // https://github.com/kubernetes-sigs/gateway-api/blob/v1.7.1/apis/v1/gateway_types.go#L672
-    const cases: readonly (readonly [protocol: string, tls: string, valid: boolean])[] = [
-      ['HTTPS', '{ options: { example.com/certificate: edge } }', true],
-      ['HTTPS', '{ mode: Terminate, options: { example.com/certificate: edge } }', true],
-      ['TLS', '{ mode: Terminate, options: { example.com/certificate: edge } }', true],
-      ['HTTPS', '{ certificateRefs: [{ name: edge }] }', true],
-      ['TLS', '{ mode: Passthrough }', true],
-      ['HTTPS', '{ options: {} }', false],
-      ['HTTPS', '{ certificateRefs: [], options: {} }', false],
-      ['TLS', '{ mode: Terminate }', false],
+    const warning = ['2 gateway-tls-options-only'];
+    const error = ['1 gateway-tls-certificate-required'];
+    const cases: readonly (readonly [protocol: string, tls: string, expected: readonly string[]])[] = [
+      ['HTTPS', '{ options: { example.com/certificate: edge } }', warning],
+      ['HTTPS', '{ mode: Terminate, options: { example.com/certificate: edge } }', warning],
+      ['TLS', '{ mode: Terminate, options: { example.com/certificate: edge } }', warning],
+      ['HTTPS', '{ certificateRefs: [{ name: edge }] }', []],
+      ['HTTPS', '{ certificateRefs: [{ name: edge }], options: { example.com/certificate: edge } }', []],
+      ['TLS', '{ mode: Passthrough }', []],
+      ['TLS', '{ mode: Passthrough, options: { example.com/certificate: edge } }', []],
+      ['HTTPS', '{ options: {} }', error],
+      ['HTTPS', '{ certificateRefs: [], options: {} }', error],
+      ['TLS', '{ mode: Terminate }', error],
     ];
-    for (const [protocol, tls, valid] of cases) {
+    for (const [protocol, tls, expected] of cases) {
       const state = scan(`apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata: { name: edge }
@@ -253,8 +257,8 @@ spec:
       port: 443
       tls: ${tls}
 `).state;
-      const codes = validateGatewayDocument(state, [state]).map((item) => String(item.code));
-      expect({ case: `${protocol} ${tls}`, codes: codes }).toEqual({ case: `${protocol} ${tls}`, codes: valid ? [] : ['gateway-tls-certificate-required'] });
+      const codes = validateGatewayDocument(state, [state]).map((item) => `${item.severity} ${item.code}`);
+      expect({ case: `${protocol} ${tls}`, codes: codes }).toEqual({ case: `${protocol} ${tls}`, codes: expected });
     }
   });
 });
