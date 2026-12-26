@@ -195,8 +195,8 @@ function validateGateway(resource: GatewayResource, grants: readonly GatewayReso
     const tls = recordValue(listener.tls);
     const mode = stringValue(tls.mode) ?? 'Terminate';
     const certificateRefs = arrayValue(tls.certificateRefs);
-    if ((protocol === 'HTTPS' || protocol === 'TLS') && mode !== 'Passthrough' && certificateRefs.length === 0) {
-      diagnostics.push(diagnostic(resource, ['spec', 'listeners', String(index), 'tls'], DiagnosticSeverity.Error, 'gateway-tls-certificate-required', `TLS listener ${JSON.stringify(stringValue(listener.name) ?? index)} must define at least one certificateRef.`));
+    if ((protocol === 'HTTPS' || protocol === 'TLS') && mode !== 'Passthrough' && certificateRefs.length === 0 && Object.keys(recordValue(tls.options)).length === 0) {
+      diagnostics.push(diagnostic(resource, ['spec', 'listeners', String(index), 'tls'], DiagnosticSeverity.Error, 'gateway-tls-certificate-required', `TLS listener ${JSON.stringify(stringValue(listener.name) ?? index)} must define certificateRefs or options.`));
     }
     for (const [refIndex, value] of certificateRefs.entries()) {
       const reference = recordValue(value);
@@ -367,15 +367,11 @@ function hostnamesIntersect(left: string, right: string): boolean {
   const normalize = (value: string): string => value.toLowerCase().replace(/\.$/, '');
   const a = normalize(left);
   const b = normalize(right);
-  if (a === b) return true;
-  if (a.startsWith('*.')) return wildcardMatches(a, b) || (b.startsWith('*.') && a === b);
-  if (b.startsWith('*.')) return wildcardMatches(b, a);
-  return false;
+  return a === b || wildcardMatches(a, b) || wildcardMatches(b, a);
 }
 
 function wildcardMatches(pattern: string, hostname: string): boolean {
-  const suffix = pattern.slice(2);
-  return hostname.endsWith(`.${suffix}`) && hostname.split('.').length === suffix.split('.').length + 1;
+  return pattern.startsWith('*.') && hostname.endsWith(pattern.slice(1));
 }
 
 function closestResource(from: GatewayResource, candidates: readonly GatewayResource[]): GatewayResource | undefined {
