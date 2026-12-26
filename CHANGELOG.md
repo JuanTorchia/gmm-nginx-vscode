@@ -37,6 +37,7 @@ All notable changes to this extension are documented here. The format follows [K
 
 - Refresh the bundled nginx.org directive documentation with its current OpenSSL links and expanded `ssl_ecdh_curve` guidance for finite-field and hybrid groups, TLS 1.3 tuples and HelloRetryRequest.
 - Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. The pre-release channel is explicitly not configured.
+- New extension icon, part of the shared GMM icon set.
 
 ### Security
 
