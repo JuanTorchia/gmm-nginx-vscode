@@ -20,6 +20,7 @@ Press F5 in VS Code with the repository open, or package with `npm run package`.
 | `npm run test:unit` | Jest: parser, catalog, every rule, providers, formatter safety, real-world configs |
 | `npm run test:integration` | VS Code integration tests (`xvfb-run -a` on Linux) |
 | `npm run corpus:check` | Fetch 139 checksum-pinned nginx/YAML files and run the bundled LSP over all of them, including startup and large-file budgets |
+| `npm run refactor:validate` | Applies rename, extract, inline and format edits and compares `nginx -t` and responses before and after (Docker) |
 | `npm run package:check` | Inspects the VSIX against an allowlist and size ceiling |
 | `npm run ingress:check` | Rebuilds the pinned final ingress-nginx annotation catalog and mapping and fails on drift |
 

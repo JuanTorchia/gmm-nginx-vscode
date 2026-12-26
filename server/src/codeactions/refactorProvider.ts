@@ -3,8 +3,9 @@ import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { CodeAction, CodeActionKind, Range, TextEdit } from 'vscode-languageserver-types';
 import { Directive, NginxDocument } from '../parser/ast';
-import { walkDirectives } from '../parser/parser';
-import { PathResolver } from '../navigation/pathResolver';
+import { frozenLines } from '../formatting/formatter';
+import { isJinjaTemplate, parseNginx, walkDirectives } from '../parser/parser';
+import { PathResolver, uriToPath } from '../navigation/pathResolver';
 import { isInsideWorkspace } from '../navigation/workspaceFiles';
 import { readNginxFile } from '../navigation/upstreamIndex';
 
@@ -20,6 +21,8 @@ export interface RefactorContext {
 
 const INDENT = '    ';
 const GLOB = /[*?[]/;
+/** Blocks whose entries nginx reads one by one, without `include`. */
+const NO_INCLUDE = new Set(['split_clients', 'charset_map']);
 
 /** Refactorings offered at the cursor or selection. */
 export function provideRefactorings(context: RefactorContext): CodeAction[] {
@@ -81,14 +84,21 @@ function addHttpsRedirect({ document, text, range }: RefactorContext): CodeActio
 /** Moves the selected directives to a new file under `snippets/` and includes it. */
 function extractToInclude({ document, text, range, paths, canCreateFiles }: RefactorContext): CodeAction[] {
   if (!paths || !canCreateFiles || range.start.line === range.end.line) return [];
-  const selected = selectedSiblings(document, range);
-  if (selected.length === 0) return [];
+  // Only the template is rendered: the extracted file would keep its placeholders.
+  if (/\.(?:template|j2)$/i.test(document.uri)) return [];
+  const prefix = nginxPrefix(document, paths);
+  if (!prefix) return [];
+  const lines = text.split('\n');
+  const selected = selectedSiblings(document, coveredLines(lines, range));
+  if (selected.length === 0 || NO_INCLUDE.has(selected[0].parent?.name ?? '')) return [];
   const first = selected[0].range.start.line;
   const last = selected[selected.length - 1].range.end.line;
-  const lines = text.split('\n');
   const indent = indentOf(text, first);
-  const body = lines.slice(first, last + 1).map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line.trimStart()));
-  const prefix = paths.prefixDirectory();
+  const frozen = frozenLines(text, false);
+  const body = lines.slice(first, last + 1).map((line, index) => {
+    if (frozen[first + index]) return line;
+    return line.startsWith(indent) ? line.slice(indent.length) : line.trimStart();
+  });
   const directory = path.join(prefix, 'snippets');
   const target = freeFileName(directory, `${selected[0].parent?.name ?? 'main'}-${first + 1}`);
   const reference = path.relative(prefix, target).split(path.sep).join('/');
@@ -116,7 +126,7 @@ function extractToInclude({ document, text, range, paths, canCreateFiles }: Refa
   ];
 }
 
-/** Replaces `include file;` (one file, not a mask) with the file's content. */
+/** Replaces `include file;` (one file, not a mask) with the file's content, on lines of its own. */
 function inlineInclude({ document, text, range, paths }: RefactorContext): CodeAction[] {
   const include = directiveOnLine(document, range.start.line, 'include');
   const reference = include?.args[0]?.value;
@@ -125,18 +135,47 @@ function inlineInclude({ document, text, range, paths }: RefactorContext): CodeA
   if (files.length !== 1 || !isInsideWorkspace(files[0], paths.workspaceRoots)) return [];
   const content = readNginxFile(files[0]);
   if (content === undefined) return [];
-  const indent = indentOf(text, include.range.start.line);
+  const { start, end } = include.range;
+  const lines = text.split('\n');
+  const indent = indentOf(text, start.line);
+  const frozen = frozenLines(content, isJinjaTemplate(files[0]));
   const inlined = content
     .replace(/\s+$/, '')
     .split('\n')
-    .map((line) => (line.trim() === '' ? '' : indent + line.replace(/\r$/, '')))
+    .map((line) => line.replace(/\r$/, ''))
+    .map((line, index) => (frozen[index] ? line : line.trim() === '' ? '' : indent + line))
     .join('\n');
-  const lineText = text.split('\n')[include.range.end.line].replace(/\r$/, '');
+  // The file may end in a comment, so whatever shares the line with the include moves to its own.
+  const before = lines[start.line].slice(0, start.character).trimEnd();
+  const after = lines[end.line].slice(end.character).replace(/\r$/, '');
+  const rest = after.trimStart();
   return [
     action(`Inline ${reference}`, CodeActionKind.RefactorInline, document.uri, [
-      { range: { start: { line: include.range.start.line, character: 0 }, end: { line: include.range.end.line, character: lineText.length } }, newText: inlined },
+      {
+        range: { start: { line: start.line, character: before.length }, end: { line: end.line, character: end.character + after.length - rest.length } },
+        newText: `${before ? '\n' : ''}${inlined}${rest ? `\n${indent}` : ''}`,
+      },
     ]),
   ];
+}
+
+/**
+ * The folder nginx resolves relative includes against: the one of the main
+ * config. An `nginx.conf` without `events`, which nginx requires, is a server
+ * block that gets mounted somewhere else.
+ */
+function nginxPrefix(document: NginxDocument, paths: PathResolver): string | undefined {
+  const file = paths.nearestNginxConf();
+  if (!file) return undefined;
+  const main = file === uriToPath(document.uri) ? document : parseNginx(readNginxFile(file) ?? '', pathToFileURL(file).toString());
+  return main.directives.some((d) => d.name === 'events') ? path.dirname(file) : undefined;
+}
+
+/** The range without a first or last line of which only the line break or the indentation is selected. */
+function coveredLines(lines: readonly string[], { start, end }: Range): Range {
+  const first = lines[start.line].slice(start.character).trim() === '' ? start.line + 1 : start.line;
+  const last = lines[end.line].slice(0, end.character).trim() === '' ? end.line - 1 : end.line;
+  return { start: { line: first, character: 0 }, end: { line: last, character: 0 } };
 }
 
 function selectedSiblings(document: NginxDocument, range: Range): Directive[] {

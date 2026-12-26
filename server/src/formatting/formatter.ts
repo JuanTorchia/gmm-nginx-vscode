@@ -29,6 +29,8 @@ interface LineLayout {
   depth?: number;
   /** Lines inside a multi-line string or a Lua block are left exactly as they are. */
   frozen: boolean;
+  /** For a line that continues a directive: where the directive starts, and whether they line up on purpose. */
+  continues?: { readonly line: number; readonly aligned: boolean };
   /** Trailing whitespace belongs to a string that continues on the next line. */
   keepTrailing: boolean;
 }
@@ -37,7 +39,8 @@ interface LineLayout {
  * Re-indents nginx configuration by block depth. It only ever changes the
  * whitespace at the start and end of a line: it never joins, splits, adds or
  * removes lines, never touches comments' text, multi-line strings or Lua code,
- * so a formatted file always has the same lines and the same tokens.
+ * so a formatted file always has the same lines and the same tokens. Lines that
+ * continue a directive move with it, so columns aligned by hand stay aligned.
  */
 export function formatText(text: string, options: FormatOptions): string {
   const lines = text.split('\n');
@@ -45,7 +48,19 @@ export function formatText(text: string, options: FormatOptions): string {
   const layout = analyze(source, lines);
   const unit = options.insertSpaces ? ' '.repeat(options.tabSize) : '\t';
   const alignments = options.alignValues ? alignmentsOf(source) : new Map<number, Alignment>();
-  return lines.map((line, index) => formatLine(alignLine(line, alignments.get(index)), layout[index], unit)).join('\n');
+  const formatted: string[] = [];
+  lines.forEach((line, index) => {
+    const base = layout[index].continues?.line;
+    const hanging = base === undefined ? undefined : hangingIndent(line, lines[base], layout[index], options);
+    const indent = hanging === undefined ? unit.repeat(layout[index].depth ?? 0) : indentOf(formatted[base!]) + hanging;
+    formatted.push(formatLine(alignLine(line, alignments.get(index)), layout[index], indent));
+  });
+  return formatted.join('\n');
+}
+
+/** For each line, whether it is inside a multi-line string or a Lua block, where its indentation is content. */
+export function frozenLines(text: string, jinja: boolean): boolean[] {
+  return analyze(jinja ? maskJinja(text) : text, text.split('\n')).map((line) => line.frozen);
 }
 
 /** The same result as {@link formatText}, as one edit per changed line. */
@@ -64,13 +79,33 @@ export function formatEdits(text: string, options: FormatOptions): TextEdit[] {
   return edits;
 }
 
-function formatLine(line: string, layout: LineLayout, unit: string): string {
+/**
+ * What a continuation line adds to the indentation of its directive when it is
+ * aligned by hand, as in a `log_format`. Undefined when one level is enough.
+ */
+function hangingIndent(line: string, base: string, layout: LineLayout, options: FormatOptions): string | undefined {
+  const own = indentOf(line);
+  const baseIndent = indentOf(base);
+  const extra = columns(own, options.tabSize) - columns(baseIndent, options.tabSize);
+  if (extra <= 0 || (extra <= options.tabSize && !layout.continues?.aligned)) return undefined;
+  return !options.insertSpaces && own.startsWith(baseIndent) ? own.slice(baseIndent.length) : ' '.repeat(extra);
+}
+
+function columns(indent: string, tabSize: number): number {
+  return [...indent].reduce((column, ch) => (ch === '\t' ? column + tabSize - (column % tabSize) : column + 1), 0);
+}
+
+function indentOf(line: string): string {
+  return /^[ \t]*/.exec(line)![0];
+}
+
+function formatLine(line: string, layout: LineLayout, indent: string): string {
   if (layout.frozen) return line;
   const carriageReturn = line.endsWith('\r') ? '\r' : '';
   const body = carriageReturn ? line.slice(0, -1) : line;
   const content = layout.keepTrailing ? body.trimStart() : body.trim();
   if (content === '' || layout.depth === undefined) return content + carriageReturn;
-  return unit.repeat(layout.depth) + content + carriageReturn;
+  return indent + content + carriageReturn;
 }
 
 function analyze(text: string, lines: readonly string[]): LineLayout[] {
@@ -87,6 +122,11 @@ function analyze(text: string, lines: readonly string[]): LineLayout[] {
       const continuation = pending.length > 0 && lexeme.kind !== 'open' && lexeme.kind !== 'close';
       const level = lexeme.kind === 'close' ? depth - 1 : depth;
       layout[line].depth = Math.max(0, level + (continuation ? 1 : 0));
+      if (continuation) {
+        const base = pending[0].range.start.line;
+        const aligned = pending.some((word, index) => index > 0 && word.range.start.line === base && word.range.start.character === lexeme.range.start.character);
+        layout[line].continues = { line: base, aligned };
+      }
     }
     lastLine = lexeme.range.end.line;
     if (lexeme.range.end.line > line) freezeMultiLineWord(layout, lexeme);

@@ -1,10 +1,14 @@
+import * as path from 'path';
 import { pathToFileURL } from 'url';
+import { LSPErrorCodes, ResponseError } from 'vscode-languageserver/node';
 import { Location, Position, TextEdit, WorkspaceEdit } from 'vscode-languageserver-types';
 import { NginxDocument } from '../parser/ast';
 import { parseNginx } from '../parser/parser';
-import { uriToPath } from './pathResolver';
-import { symbolAt, SymbolKind, SymbolOccurrence, symbolOccurrences } from './symbols';
+import { createPathResolver, uriToPath } from './pathResolver';
+import { containsInclusive, symbolAt, SymbolOccurrence, symbolOccurrences } from './symbols';
 import { nginxFilesIn, readNginxFile } from './upstreamIndex';
+import { ambiguousTarget, IncludeResolver, UpstreamUsage, upstreamUsage } from './upstreamUsage';
+import { isInsideWorkspace } from './workspaceFiles';
 
 export interface SymbolSearch {
   /** Parsed open documents, which win over their files on disk. */
@@ -16,18 +20,51 @@ interface Found extends SymbolOccurrence {
   readonly uri: string;
 }
 
+interface SymbolLookup {
+  readonly symbol: SymbolOccurrence;
+  readonly occurrences: readonly Found[];
+  /** Set for upstreams. */
+  readonly usage?: UpstreamUsage;
+}
+
 /**
- * Occurrences of a name across the documents it can be used from. Named
- * locations belong to one file; upstreams and variables are shared by every
- * file nginx loads, so the workspace is searched too.
+ * The name under the cursor and its occurrences across the documents it can be
+ * used from. Named locations belong to one file; upstreams and variables are
+ * shared by every file nginx loads, so the workspace is searched too.
  */
-function occurrencesOf(kind: SymbolKind, name: string, document: NginxDocument, search: SymbolSearch): Found[] {
-  const documents = kind === 'location' ? [document] : workspaceDocuments(document, search);
-  return documents.flatMap((doc) =>
-    symbolOccurrences(doc)
-      .filter((o) => o.kind === kind && o.name === name)
-      .map((o) => ({ ...o, uri: doc.uri }))
-  );
+function lookup(document: NginxDocument, position: Position, search: SymbolSearch): SymbolLookup | undefined {
+  const local = symbolAt(document, position);
+  const occurrencesIn = (documents: readonly NginxDocument[], symbol: SymbolOccurrence): Found[] =>
+    documents.flatMap((doc) =>
+      symbolOccurrences(doc)
+        .filter((o) => o.kind === symbol.kind && o.name === symbol.name)
+        .map((o) => ({ ...o, uri: doc.uri }))
+    );
+  if (local?.kind === 'location') return { symbol: local, occurrences: occurrencesIn([document], local) };
+  const documents = workspaceDocuments(document, search);
+  if (local?.kind === 'variable') return { symbol: local, occurrences: occurrencesIn(documents, local) };
+
+  const usage = upstreamUsage(documents, includeResolver(documents, search));
+  // The variable that holds the name may reach its proxy_pass in another file.
+  const used = usage.references.find((o) => o.uri === document.uri && containsInclusive(o.range, position));
+  const symbol = local ?? (used && { kind: 'upstream', name: used.name, range: used.range, definition: false });
+  if (!symbol) return undefined;
+  const definitions = occurrencesIn(documents, symbol).filter((o) => o.definition);
+  const references = usage.references.filter((o) => o.name === symbol.name).map((o): Found => ({ ...o, kind: 'upstream', definition: false }));
+  return { symbol, occurrences: [...definitions, ...references], usage };
+}
+
+/** Files a `map` or `geo` includes often have names of their own, such as `tenants.map`. */
+function includeResolver(documents: readonly NginxDocument[], search: SymbolSearch): IncludeResolver {
+  const known = new Map<string, NginxDocument | undefined>(documents.map((doc) => [uriToPath(doc.uri) ?? doc.uri, doc]));
+  return (document, pattern) =>
+    (createPathResolver(document.uri, search.workspaceRoots)?.resolve(pattern) ?? []).flatMap((file) => {
+      if (!known.has(file)) {
+        const text = isInsideWorkspace(file, search.workspaceRoots) ? readNginxFile(file) : undefined;
+        known.set(file, text === undefined ? undefined : parseNginx(text, pathToFileURL(file).toString()));
+      }
+      return known.get(file) ?? [];
+    });
 }
 
 function workspaceDocuments(current: NginxDocument, search: SymbolSearch): NginxDocument[] {
@@ -48,18 +85,15 @@ export function provideReferences(
   includeDeclaration: boolean,
   search: SymbolSearch
 ): Location[] {
-  const symbol = symbolAt(document, position);
-  if (!symbol) return [];
-  return occurrencesOf(symbol.kind, symbol.name, document, search)
+  return (lookup(document, position, search)?.occurrences ?? [])
     .filter((o) => includeDeclaration || !o.definition)
     .map((o) => ({ uri: o.uri, range: o.range }));
 }
 
 /** Definitions of the variable under the cursor (`set`, `map`, `geo`, …). */
 export function provideVariableDefinition(document: NginxDocument, position: Position, search: SymbolSearch): Location[] {
-  const symbol = symbolAt(document, position);
-  if (symbol?.kind !== 'variable') return [];
-  return occurrencesOf('variable', symbol.name, document, search)
+  if (symbolAt(document, position)?.kind !== 'variable') return [];
+  return (lookup(document, position, search)?.occurrences ?? [])
     .filter((o) => o.definition)
     .map((o) => ({ uri: o.uri, range: o.range }));
 }
@@ -70,22 +104,32 @@ export function prepareRename(
   position: Position,
   search: SymbolSearch
 ): { range: SymbolOccurrence['range']; placeholder: string } | undefined {
-  const symbol = symbolAt(document, position);
-  if (!symbol) return undefined;
-  if (!occurrencesOf(symbol.kind, symbol.name, document, search).some((o) => o.definition)) return undefined;
-  return { range: symbol.range, placeholder: symbol.name };
+  const found = lookup(document, position, search);
+  if (!found?.occurrences.some((o) => o.definition)) return undefined;
+  return { range: found.symbol.range, placeholder: found.symbol.name };
 }
 
 const VALID_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
 const VALID_VARIABLE = /^[A-Za-z0-9_]+$/;
 
 export function provideRename(document: NginxDocument, position: Position, newName: string, search: SymbolSearch): WorkspaceEdit | undefined {
-  const symbol = symbolAt(document, position);
+  const found = lookup(document, position, search);
   const name = newName.replace(/^[$@]/, '');
-  if (!symbol || !(symbol.kind === 'variable' ? VALID_VARIABLE : VALID_NAME).test(name)) return undefined;
-  const occurrences = occurrencesOf(symbol.kind, symbol.name, document, search);
-  if (!occurrences.some((o) => o.definition)) return undefined;
+  if (!found || !(found.symbol.kind === 'variable' ? VALID_VARIABLE : VALID_NAME).test(name)) return undefined;
+  if (!found.occurrences.some((o) => o.definition)) return undefined;
+  if (found.usage) rejectAmbiguousRename(found.symbol.name, found.usage);
   const changes: Record<string, TextEdit[]> = {};
-  for (const o of occurrences) (changes[o.uri] ??= []).push({ range: o.range, newText: name });
+  for (const o of found.occurrences) (changes[o.uri] ??= []).push({ range: o.range, newText: name });
   return { changes };
+}
+
+/** `proxy_pass http://app_$color` still passes `nginx -t` when `app_blue` is renamed, but every request gets a 502. */
+function rejectAmbiguousRename(name: string, usage: UpstreamUsage): void {
+  const target = ambiguousTarget(usage, name);
+  if (!target) return;
+  const where = `${path.basename(uriToPath(target.uri) ?? target.uri)}:${target.token.range.start.line + 1}`;
+  throw new ResponseError(
+    LSPErrorCodes.RequestFailed,
+    `Cannot rename upstream "${name}": ${where} builds the upstream name from variables (${target.token.text}) and may refer to it.`
+  );
 }
