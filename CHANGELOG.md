@@ -20,6 +20,8 @@ All notable changes to this extension are documented here. The format follows [K
 - `return 301 /new/$1` inside a regex location uses the location's numbered or named captures in Caddy instead of sending a literal `$1`. A redirect with a variable the converter cannot resolve becomes a `TODO`.
 - A route that needs several Traefik middleware types, such as `add_header` with `gzip`, gets one middleware per type. Traefik rejected the mixed entry and answered 404 for the whole route.
 - **Format Document** leaves files that are not nginx alone, such as Apache, Dovecot, supervisor or Logstash files in `conf.d`, as diagnostics already did. Dovecot's `ssl = required` no longer makes its file look like nginx.
+- Gateway API: stop reporting `gateway-hostname-not-covered` when a wildcard hostname matches more than one label. A listener with `*.example.com` accepts a route for `foo.test.example.com`, and two wildcards such as `*.example.com` and `*.test.example.com` intersect, as the Gateway API v1.7.1 spec defines.
+- Gateway API: stop reporting `gateway-tls-certificate-required` on a listener that terminates TLS with `tls.options` and no `certificateRefs`. The Gateway API CRD accepts either one; some controllers still require `certificateRefs`.
 
 ### Tests
 
