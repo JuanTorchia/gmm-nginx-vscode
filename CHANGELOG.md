@@ -10,6 +10,7 @@ All notable changes to this extension are documented here. The format follows [K
 
 ### Fixed
 
+- **Add HTTP to HTTPS redirect server** is no longer offered for a `server` in `stream` or `mail`, also in files included there. nginx rejects the redirect in both.
 - Renaming an upstream no longer leaves requests answering 502. It now updates the values that reach a `*_pass` through `set`, `map`, `geo` or `split_clients`, comparisons with those values, targets such as `http://app$request_uri`, and closed `*.conf.template`, `*.conf.j2` and `map` include files. A name built from parts, such as `http://app_$color`, refuses the rename and says where it is.
 - **Inline include** keeps the directives and comments that share the line with the `include`, and no longer changes multi-line strings or Lua code.
 - **Extract to include** moves only the selected lines, keeps multi-line strings and Lua code as they are, and is no longer offered where nginx would not load the new file: without the main `nginx.conf` in the workspace, in templates, and inside `split_clients` or `charset_map`.
