@@ -78,10 +78,12 @@ const CASES = [
   },
 ];
 
-/** Without a main nginx.conf the include would resolve against another folder, so nothing may be offered. */
+/** Without a main nginx.conf the include would resolve against another folder, and `stream` and `mail` have no HTTP redirects, so nothing may be offered. */
 const NOT_OFFERED = [
   { name: 'extract without nginx.conf', files: { 'conf.d/site.conf': site('    gzip on;\n    etag off;') }, edit: refactor('Extract', 'conf.d/site.conf', 'gzip', 2), main: null },
   { name: 'extract next to an nginx.conf that is only a server', files: { 'conf.d/site.conf': site('    gzip on;\n    etag off;') }, edit: refactor('Extract', 'conf.d/site.conf', 'gzip', 2), main: site('    return 204;') },
+  { name: 'HTTPS redirect in stream', files: { 'stream.conf': 'server {\n    listen 443 ssl;\n    server_name a.test;\n    proxy_pass 127.0.0.1:9001;\n}\n' }, edit: refactor('Add HTTP to HTTPS', 'stream.conf', 'listen'), main: 'events {}\nstream {\n    include stream.conf;\n}\n' },
+  { name: 'HTTPS redirect in mail', files: { 'mail.conf': 'server {\n    listen 993 ssl;\n    server_name a.test;\n    protocol imap;\n}\n' }, edit: refactor('Add HTTP to HTTPS', 'mail.conf', 'listen'), main: 'events {}\nmail {\n    include mail.conf;\n}\n' },
 ];
 
 async function main() {

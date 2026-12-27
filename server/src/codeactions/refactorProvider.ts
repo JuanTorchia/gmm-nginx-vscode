@@ -2,6 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { CodeAction, CodeActionKind, Range, TextEdit } from 'vscode-languageserver-types';
+import { getCatalog } from '../catalog/catalog';
+import { ContextResolver } from '../catalog/context';
 import { Directive, NginxDocument } from '../parser/ast';
 import { frozenLines } from '../formatting/formatter';
 import { isJinjaTemplate, parseNginx, walkDirectives } from '../parser/parser';
@@ -52,6 +54,8 @@ function addIpv6Listen({ document, text, range }: RefactorContext): CodeAction[]
 function addHttpsRedirect({ document, text, range }: RefactorContext): CodeAction[] {
   const server = enclosing(document, range, 'server');
   if (!server?.block) return [];
+  const { family } = new ContextResolver(getCatalog(), document).contextOf(server);
+  if (family === 'stream' || family === 'mail') return [];
   const children = server.block.children;
   const tls = children.some((d) => d.name === 'listen' && d.args.some((arg) => arg.value === 'ssl' || arg.value === 'quic'));
   const plain = children.some((d) => d.name === 'listen' && !d.args.some((arg) => arg.value === 'ssl' || arg.value === 'quic'));

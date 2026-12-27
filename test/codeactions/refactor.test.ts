@@ -48,6 +48,22 @@ describe('refactorings', () => {
     expect(titled(actions(result, range(9)), 'Add HTTP to HTTPS redirect')).toBeUndefined();
   });
 
+  it.each([
+    ['stream', 'stream {\n    server {\n        listen 443 ssl;\n        server_name example.com;\n        proxy_pass backend;\n    }\n}\n'],
+    ['mail', 'mail {\n    server {\n        listen 993 ssl;\n        server_name example.com;\n        protocol imap;\n    }\n}\n'],
+    ['a stream include', '\nserver {\n    listen 443 ssl;\n    server_name example.com;\n    proxy_pass backend;\n}\n'],
+    ['a mail include', '\nserver {\n    listen 993 ssl;\n    server_name example.com;\n    protocol imap;\n}\n'],
+  ])('does not add an HTTP redirect server in %s', (_context, text) => {
+    const offered = actions(text, range(2));
+    expect(titled(offered, 'Add HTTP to HTTPS redirect')).toBeUndefined();
+    expect(titled(offered, 'Add IPv6 listen')).toBeDefined();
+  });
+
+  it('adds an HTTP redirect server in an http include', () => {
+    const text = 'server {\n    listen 443 ssl;\n    server_name example.com;\n    location / {\n        proxy_pass http://backend;\n    }\n}\n';
+    expect(titled(actions(text, range(1)), 'Add HTTP to HTTPS redirect')).toBeDefined();
+  });
+
   describe('includes', () => {
     let root: string;
     beforeEach(() => {
