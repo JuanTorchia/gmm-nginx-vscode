@@ -4,46 +4,46 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-28
+
 ### Added
 
-- Unknown directives now suggest a single high-confidence valid name, such as `proxy_pas` → `proxy_pass`, and offer a quick fix that changes only the directive name. Suggestions use Damerau-Levenshtein distance after filtering by nginx version, official module edition and the exact `main`/`http`/`server`/`location`/`stream`/`mail` context; short, distant, tied, ignored custom, OpenResty and other known third-party names stay silent.
-
-### Fixed
-
-- **ingress-nginx Migration Report**: the `HTTPRoute` drafts no longer send one host to the backend of another. Each host gets its own route, a named port becomes the number declared by the Service in the workspace, and `defaultBackend` is included. Every ingress-nginx annotation, TLS block and port the draft does not translate is listed in comments at the top of its YAML, with access control such as `auth-url` and `whitelist-source-range` first.
-- **Add HTTP to HTTPS redirect server** is no longer offered for a `server` in `stream` or `mail`, also in files included there. nginx rejects the redirect in both.
-- Renaming an upstream no longer leaves requests answering 502. It now updates the values that reach a `*_pass` through `set`, `map`, `geo` or `split_clients`, comparisons with those values, targets such as `http://app$request_uri`, and closed `*.conf.template`, `*.conf.j2` and `map` include files. A name built from parts, such as `http://app_$color`, refuses the rename and says where it is.
-- **Inline include** keeps the directives and comments that share the line with the `include`, and no longer changes multi-line strings or Lua code.
-- **Extract to include** moves only the selected lines, keeps multi-line strings and Lua code as they are, and is no longer offered where nginx would not load the new file: without the main `nginx.conf` in the workspace, in templates, and inside `split_clients` or `charset_map`.
-- **Format Document** keeps continuation lines aligned, as in the usual multi-line `log_format`, instead of moving them to one indentation level.
-- Conversions to Caddy and Traefik no longer open locations nginx blocks. `allow`/`deny`, `limit_except`, `internal`, `satisfy`, `if (...) { return 403; }` and a `return` in the server are converted, also when a location inherits them from `server` or `http`, and are checked before the request reaches `reverse_proxy`.
-- An access rule the target cannot express, such as `auth_request`, `auth_jwt`, `ssl_verify_client`, a password file in Caddy or an `if` on a variable set elsewhere, now denies the requests it covers and leaves a `TODO`. Before, only the `TODO` was left and the location was proxied to anyone.
-- In servers with access rules, a `location` with a regex RE2 rejects denies every path it may match, a longer prefix wins over `^~` as in nginx, paths compare case in Caddy, restricted nested locations are honored, and a `rewrite` cannot skip the rules of the location it leads to.
-- Conversions to Caddy keep regex deny rules working. Regex backslashes were written twice, so `location ~ \.php$ { return 403; }` never matched, and Caddy tried `location /` before any regex location; the converted `route` now follows nginx's location precedence.
-- `proxy_pass http://backend/;` in a prefix location now removes the prefix after conversion, with `handle_path` in Caddy and `stripPrefix` in Traefik. A location that also rewrites the URI gets a `TODO`, and `$request_uri` in proxy headers stays the original URI.
-- A `location` or `rewrite` regex with lookaround, backreferences or other syntax RE2 rejects becomes a `TODO` instead of a Caddyfile or Traefik rule that does not load.
-- `return 302 /path` converts to a Caddy redirect instead of a path matcher that did nothing, and 303, 307 and 308 keep their status.
-- `return 301 /new/$1` inside a regex location uses the location's numbered or named captures in Caddy instead of sending a literal `$1`. A redirect with a variable the converter cannot resolve becomes a `TODO`.
-- A route that needs several Traefik middleware types, such as `add_header` with `gzip`, gets one middleware per type. Traefik rejected the mixed entry and answered 404 for the whole route.
-- **Format Document** leaves files that are not nginx alone, such as Apache, Dovecot, supervisor or Logstash files in `conf.d`, as diagnostics already did. Dovecot's `ssl = required` no longer makes its file look like nginx.
-- Gateway API: stop reporting `gateway-hostname-not-covered` when a wildcard hostname matches more than one label. A listener with `*.example.com` accepts a route for `foo.test.example.com`, and two wildcards such as `*.example.com` and `*.test.example.com` intersect, as the Gateway API v1.7.1 spec defines.
-- Gateway API: a listener that terminates TLS with `tls.options` and no `certificateRefs` now gets the warning `gateway-tls-options-only` instead of the error `gateway-tls-certificate-required`. The Gateway API CRD accepts it, but Traefik 3.8 and NGINX Gateway Fabric 2.9 reject the listener at runtime.
-
-### Tests
-
-- `npm run refactor:validate` compares `nginx -t` and live responses before and after renaming, inlining, extracting and formatting.
-- `npm run converter:validate` serves about 30 access control cases with nginx, Caddy and Traefik, and fails when a converted config answers a request nginx rejects.
-- `npm run converter:validate` loads every converted Caddyfile with `caddy validate` instead of `caddy adapt`, and compares live responses of nginx with the converted Caddy and Traefik configs for deny, redirect and `proxy_pass` cases.
+- Unknown directives suggest the closest valid name, such as `proxy_pas` → `proxy_pass`, with a quick fix that changes only the name. There is no suggestion when the match is distant or ambiguous, or when the name is not valid in the current block or nginx version.
 
 ### Changed
 
-- Refresh the bundled nginx.org directive documentation with its current OpenSSL links and expanded `ssl_ecdh_curve` guidance for finite-field and hybrid groups, TLS 1.3 tuples and HelloRetryRequest.
-- Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. The pre-release channel is explicitly not configured.
-- New extension icon, part of the shared GMM icon set.
+- Conversions to Caddy and Traefik now deny the requests covered by an access rule they cannot express, and leave a `TODO`. This applies to `auth_request`, `auth_jwt`, `ssl_verify_client`, a password file in Caddy and an `if` on a variable set elsewhere. Before, the location was proxied without the rule.
+- Updated the nginx.org directive documentation, with more detail on `ssl_ecdh_curve`.
+- New extension icon.
 
-### Security
+### Fixed
 
-- Update the transitive development resolutions for `parse5` and `semver` to versions that address the current npm audit advisories. Runtime dependencies are unchanged.
+#### Conversions to Caddy and Traefik
+
+If you deployed a converted config that relies on access rules, convert it again and review the result.
+
+- Locations nginx blocks no longer end up open. `allow`/`deny`, `limit_except`, `internal`, `satisfy`, `if (...) { return 403; }` and a `return` in the server are converted, including rules inherited from `server` or `http`.
+- Regex deny rules such as `location ~ \.php$ { return 403; }` now work in Caddy, and converted locations follow nginx's precedence.
+- In servers with access rules, nested locations and `rewrite` no longer bypass a restriction, and Caddy compares paths case-sensitively.
+- A regex that RE2 rejects, such as one with lookaround or backreferences, becomes a `TODO` instead of a config that does not load. If the server has access rules, the paths it may match are denied.
+- `proxy_pass http://backend/;` in a prefix location removes the prefix, and `$request_uri` in proxy headers stays the original URI. A location that also rewrites the URI gets a `TODO`.
+- `return 302 /path` becomes a working Caddy redirect, and 303, 307 and 308 keep their status.
+- `return 301 /new/$1` uses the captures of the location's regex in Caddy instead of a literal `$1`. Redirects with a variable that cannot be resolved become a `TODO`.
+- Traefik routes that combine middleware types, such as `add_header` with `gzip`, no longer answer 404.
+
+#### Rename, refactorings and formatting
+
+- Renaming an upstream also updates names that reach a `*_pass` through `set`, `map`, `geo` or `split_clients`, targets such as `http://app$request_uri`, and closed `*.conf.template`, `*.conf.j2` and `map` include files. If a name is built from parts, such as `http://app_$color`, the rename is refused and the message says where.
+- **Inline include** keeps the directives and comments on the same line, and leaves multi-line strings and Lua code unchanged.
+- **Extract to include** moves only the selected lines, leaves multi-line strings and Lua code unchanged, and is offered only where nginx would load the new file.
+- **Add HTTP to HTTPS redirect server** is no longer offered in `stream` or `mail`, where nginx rejects the redirect.
+- **Format Document** keeps the alignment of continuation lines, as in a multi-line `log_format`, and leaves files that are not nginx alone, such as Apache, Dovecot, supervisor or Logstash files in `conf.d`.
+
+#### Kubernetes
+
+- **ingress-nginx Migration Report**: `HTTPRoute` drafts no longer send one host to the backend of another. Each host gets its own route, named ports resolve to the number in the workspace's Service, and `defaultBackend` is included. Comments at the top of each draft list the annotations, TLS blocks and ports it does not translate, with access control first.
+- Gateway API: a wildcard hostname such as `*.example.com` now covers names with more than one extra label, such as `foo.test.example.com`, so valid routes no longer report `gateway-hostname-not-covered`.
+- Gateway API: a TLS listener with `tls.options` and no `certificateRefs` gets the warning `gateway-tls-options-only` instead of an error. The CRD accepts it, but Traefik 3.8 and NGINX Gateway Fabric 2.9 reject it at runtime.
 
 ## [0.10.9] - 2026-12-21
 
@@ -298,7 +298,8 @@ All notable changes to this extension are documented here. The format follows [K
 - **Open in CertView** CodeLens on `ssl_certificate` and related directives when CertView is installed.
 - Snippets for common server, location, upstream and map blocks.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.9...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.9...v0.11.0
 [0.10.9]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/JuanTorchia/gmm-nginx-vscode/compare/v0.10.6...v0.10.7
