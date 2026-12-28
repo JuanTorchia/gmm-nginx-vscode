@@ -2,9 +2,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { parseAllDocuments, stringify } from 'yaml';
 import { GatewayDocument, scanGatewayDocument, validateGatewayDocument } from '../gateway';
 import { findIngressAnnotation, MigrationTarget } from './catalog';
+import { createHttpRouteDrafts, HttpRouteDraft } from './httpRouteDrafts';
 import { IngressResource, scanIngressYaml } from './scanner';
 
 const MAX_FILES = 5_000;
@@ -28,7 +28,7 @@ export function createIngressMigrationReport(workspaceRoots: readonly string[], 
   for (const file of open.keys()) if (!files.includes(file)) files.push(file);
   const found: FoundIngress[] = [];
   const gatewayWorkspace: GatewayDocument[] = [];
-  const httpRouteDrafts: { file: string; yaml: string; validation: readonly string[] }[] = [];
+  const manifests: { file: string; text: string }[] = [];
   for (const file of files.slice(0, MAX_FILES)) {
     const text = open.get(file) ?? readSmallFile(file);
     if (text === undefined) continue;
@@ -37,8 +37,11 @@ export function createIngressMigrationReport(workspaceRoots: readonly string[], 
     const yamlDocument = TextDocument.create(pathToFileURL(file).toString(), 'yaml', 0, text);
     const gateway = scanGatewayDocument(yamlDocument);
     if (gateway.resources.length > 0) gatewayWorkspace.push(gateway);
-    for (const draft of createHttpRouteDrafts(text)) httpRouteDrafts.push({ file, yaml: draft, validation: [] });
+    manifests.push({ file, text });
   }
+  const services = gatewayWorkspace.flatMap((document) => document.resources).filter((resource) => resource.kind === 'Service');
+  const httpRouteDrafts: (HttpRouteDraft & { file: string; validation: readonly string[] })[] = manifests.flatMap(({ file, text }) =>
+    createHttpRouteDrafts(text, services).map((draft) => ({ ...draft, file, validation: [] })));
   const draftDocuments = httpRouteDrafts.map((draft, index) => scanGatewayDocument(TextDocument.create(`file:///generated/httproute-${index}.yaml`, 'yaml', 0, draft.yaml)));
   const validationWorkspace = [...gatewayWorkspace, ...draftDocuments];
   for (const [index, draft] of httpRouteDrafts.entries()) {
@@ -103,6 +106,7 @@ export function createIngressMigrationReport(workspaceRoots: readonly string[], 
   if (httpRouteDrafts.length === 0) lines.push('No HTTPRoute draft could be generated from the discovered Ingress resources.');
   for (const draft of httpRouteDrafts) {
     lines.push(`### \`${escapeCell(relative(draft.file))}\``, '', '```yaml', draft.yaml.trimEnd(), '```', '');
+    if (draft.untranslated.length > 0) lines.push(`**Not translated: ${draft.untranslated.length}.** This draft does not behave like the Ingress until you resolve the items in its comments.`, '');
     if (draft.validation.length === 0) lines.push('Gateway API semantic validation: **passed** against resources found in this workspace.', '');
     else {
       lines.push('Gateway API semantic validation notices (review before applying):', '');
@@ -128,62 +132,6 @@ export function createIngressMigrationReport(workspaceRoots: readonly string[], 
     ''
   );
   return lines.join('\n');
-}
-
-function createHttpRouteDrafts(text: string): string[] {
-  const result: string[] = [];
-  for (const document of parseAllDocuments(text)) {
-    const ingress = document.toJS() as unknown;
-    if (!isRecord(ingress) || ingress.kind !== 'Ingress' || typeof ingress.apiVersion !== 'string' || !/^(?:networking\.k8s\.io|extensions)\/v(?:1|1beta1)$/.test(ingress.apiVersion)) continue;
-    const metadata = recordValue(ingress.metadata);
-    const spec = recordValue(ingress.spec);
-    const rules = arrayValue(spec.rules).map(recordValue);
-    const httpRules: unknown[] = [];
-    for (const rule of rules) {
-      for (const pathValue of arrayValue(recordValue(rule.http).paths)) {
-        const ingressPath = recordValue(pathValue);
-        const service = recordValue(recordValue(ingressPath.backend).service);
-        const serviceName = typeof service.name === 'string' ? service.name : undefined;
-        if (!serviceName) continue;
-        const port = recordValue(service.port);
-        const backendRef: Record<string, unknown> = { name: serviceName };
-        if (typeof port.number === 'number') backendRef.port = port.number;
-        const routeRule: Record<string, unknown> = { backendRefs: [backendRef] };
-        if (typeof ingressPath.path === 'string') {
-          routeRule.matches = [{ path: { type: ingressPath.pathType === 'Exact' ? 'Exact' : 'PathPrefix', value: ingressPath.path } }];
-        }
-        httpRules.push(routeRule);
-      }
-    }
-    if (httpRules.length === 0) continue;
-    const name = typeof metadata.name === 'string' ? metadata.name : 'migrated-ingress';
-    const namespace = typeof metadata.namespace === 'string' ? metadata.namespace : undefined;
-    const route: Record<string, unknown> = {
-      apiVersion: 'gateway.networking.k8s.io/v1',
-      kind: 'HTTPRoute',
-      metadata: { name: `${name}-route`, ...(namespace ? { namespace } : {}) },
-      spec: {
-        ...(rules.map((rule) => rule.host).filter((host): host is string => typeof host === 'string').length > 0
-          ? { hostnames: rules.map((rule) => rule.host).filter((host): host is string => typeof host === 'string') }
-          : {}),
-        rules: httpRules,
-      },
-    };
-    result.push(stringify(route, { lineWidth: 0 }));
-  }
-  return result;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function recordValue(value: unknown): Readonly<Record<string, unknown>> {
-  return isRecord(value) ? value : {};
-}
-
-function arrayValue(value: unknown): readonly unknown[] {
-  return Array.isArray(value) ? value : [];
 }
 
 function suggestTarget(resource: IngressResource): string {

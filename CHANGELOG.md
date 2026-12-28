@@ -10,6 +10,7 @@ All notable changes to this extension are documented here. The format follows [K
 
 ### Fixed
 
+- **ingress-nginx Migration Report**: the `HTTPRoute` drafts no longer send one host to the backend of another. Each host gets its own route, a named port becomes the number declared by the Service in the workspace, and `defaultBackend` is included. Every ingress-nginx annotation, TLS block and port the draft does not translate is listed in comments at the top of its YAML, with access control such as `auth-url` and `whitelist-source-range` first.
 - **Add HTTP to HTTPS redirect server** is no longer offered for a `server` in `stream` or `mail`, also in files included there. nginx rejects the redirect in both.
 - Renaming an upstream no longer leaves requests answering 502. It now updates the values that reach a `*_pass` through `set`, `map`, `geo` or `split_clients`, comparisons with those values, targets such as `http://app$request_uri`, and closed `*.conf.template`, `*.conf.j2` and `map` include files. A name built from parts, such as `http://app_$color`, refuses the rename and says where it is.
 - **Inline include** keeps the directives and comments that share the line with the `include`, and no longer changes multi-line strings or Lua code.
