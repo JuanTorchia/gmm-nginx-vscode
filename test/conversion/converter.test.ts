@@ -147,6 +147,59 @@ server {
     });
   });
 
+  describe('Unix sockets', () => {
+    const active = (text: string): string => text.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
+    const direct = (url: string): string => `server {\n  location /api/ {\n    proxy_pass ${url};\n  }\n}`;
+    const upstream = (servers: string, scheme = 'http'): string => `upstream app {\n${servers}\n}\nserver {\n  location / {\n    proxy_pass ${scheme}://app;\n  }\n}`;
+
+    it.each([
+      ['http://unix:/run/app.sock', 'handle /api/* {\n    reverse_proxy unix//run/app.sock\n'],
+      ['http://unix:/run/app.sock:', 'handle /api/* {\n    reverse_proxy unix//run/app.sock\n'],
+      ['http://unix:/run/app.sock:/', 'handle_path /api/* {\n    reverse_proxy unix//run/app.sock\n'],
+      ['"http://unix:/run/my app.sock"', 'reverse_proxy "unix//run/my app.sock"\n'],
+    ])('keeps the path of %s in Caddy', (url, expected) => {
+      const caddy = convert(direct(url), CONVERT_TO_CADDY);
+      expect(caddy).toContain(expected);
+      expect(caddy).not.toContain('TODO');
+    });
+
+    it('leaves a TODO only for the URI after the socket path', () => {
+      const caddy = convert(direct('http://unix:/run/app.sock:/v2/'), CONVERT_TO_CADDY);
+      expect(caddy).toContain('reverse_proxy unix//run/app.sock\n');
+      expect(caddy).toContain('TODO verify proxy_pass URI replacement (/v2/)');
+    });
+
+    it('converts the sockets of an upstream in Caddy', () => {
+      expect(convert(upstream('  server unix:/run/a.sock fail_timeout=0;\n  server 10.0.0.1:80;'), CONVERT_TO_CADDY)).toContain('reverse_proxy unix//run/a.sock 10.0.0.1:80 {');
+    });
+
+    it('checks the certificate of a TLS socket against the name nginx uses', () => {
+      const tls = (name: string): string => `transport http {\n        tls\n        tls_server_name ${name}\n      }`;
+      expect(convert(direct('https://unix:/run/app.sock'), CONVERT_TO_CADDY)).toContain(`reverse_proxy unix//run/app.sock {\n      ${tls('localhost')}`);
+      const mixed = convert(upstream('  server unix:/run/a.sock;\n  server 10.0.0.1:8443;', 'https'), CONVERT_TO_CADDY);
+      expect(mixed).toContain(`reverse_proxy unix//run/a.sock 10.0.0.1:8443 {\n      ${tls('app')}`);
+    });
+
+    it.each([
+      ['a socket', direct('http://unix:/run/app.sock')],
+      ['a socket with a URI', direct('http://unix:/run/app.sock:/')],
+      ['an upstream of sockets', upstream('  server unix:/run/a.sock;\n  server unix:/run/b.sock;')],
+    ])('denies the route of %s in Traefik', (_, source) => {
+      const traefik = convert(source, CONVERT_TO_TRAEFIK);
+      expect(active(traefik)).not.toMatch(/unix|services:|url:|stripPrefix/);
+      expect(traefik).toContain('service: "noop@internal"\n      middlewares:\n        - "nginx-deny"');
+      expect(traefik).toContain('TODO Traefik cannot proxy to a Unix socket; access is denied instead: proxy_pass');
+      expect(validateTraefikDynamicConfig(traefik)).toEqual([]);
+    });
+
+    it('keeps the network servers of a mixed upstream in Traefik', () => {
+      const traefik = convert(upstream('  server unix:/run/a.sock;\n  server 10.0.0.1:80;'), CONVERT_TO_TRAEFIK);
+      expect(active(traefik).match(/url: .*/g)).toEqual(['url: "http://10.0.0.1:80"']);
+      expect(active(traefik)).not.toContain('nginx-deny');
+      expect(traefik).toContain('TODO Traefik cannot proxy to a Unix socket; upstream server omitted: server unix:/run/a.sock;');
+    });
+  });
+
   describe('regexes that RE2 cannot compile', () => {
     it.each(['/\\.(?!well-known)', '(?<=/a)b', '^/(a)/\\1$', '^/a++b', '(?>a)b'])('leaves location ~ %s as a TODO', (pattern) => {
       const source = `server {\n  location ~ "${pattern}" { return 204; }\n  location / { proxy_pass http://127.0.0.1:1; }\n}`;

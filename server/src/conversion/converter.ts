@@ -38,6 +38,7 @@ interface RateZone {
 }
 
 interface Backend {
+  /** Empty when the target cannot reach any server of the backend. */
   readonly targets: string[];
   readonly caddyOptions: string[];
   readonly health?: { path?: string; interval?: string; timeout?: string };
@@ -608,7 +609,6 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
       const denials = access
         ? [...access.server, ...(scope === server ? access.rest : access.locations.get(scope) ?? []), ...[...refused.values()].filter((denial) => denial !== undefined)]
         : [];
-      const denied = or(...denials.map((denial) => denial.when));
       const ruleParts = [...traefikHostRules(names, context, children), ...(location ? [location.rule] : [])].filter(Boolean);
       const middleware = traefikMiddleware(directives.filter((directive) => !refused.get(directive)), context);
       const auth = basicAuth(scope);
@@ -622,22 +622,28 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
         const parsed = parseProxyUrl(proxy.args[0].value);
         if (parsed && !parsed.host.includes('$')) {
           context.mapped.add(proxy);
-          serviceName = routeName;
           const backend = resolveBackend(parsed, context, 'traefik');
-          const loadBalancer: Record<string, YamlValue> = { servers: backend.targets.map((url) => ({ url })) };
-          if (backend.health?.path) {
-            loadBalancer.healthCheck = {
-              path: backend.health.path,
-              ...(backend.health.interval ? { interval: backend.health.interval } : {}),
-              ...(backend.health.timeout ? { timeout: backend.health.timeout } : {}),
-            };
+          if (backend.targets.length === 0) {
+            todo(context, proxy, 'Traefik cannot proxy to a Unix socket; access is denied instead');
+            denials.push({ when: TRUE, status: 403 });
+          } else {
+            serviceName = routeName;
+            const loadBalancer: Record<string, YamlValue> = { servers: backend.targets.map((url) => ({ url })) };
+            if (backend.health?.path) {
+              loadBalancer.healthCheck = {
+                path: backend.health.path,
+                ...(backend.health.interval ? { interval: backend.health.interval } : {}),
+                ...(backend.health.timeout ? { timeout: backend.health.timeout } : {}),
+              };
+            }
+            services[serviceName] = { loadBalancer };
+            const prefix = strippedPrefix(scope, context);
+            if (prefix) middleware.stripPrefix = { prefixes: [prefix] };
+            if (needsUriReview(proxy, parsed.path)) todo(context, proxy, `verify proxy_pass URI replacement (${parsed.path})`);
           }
-          services[serviceName] = { loadBalancer };
-          const prefix = strippedPrefix(scope, context);
-          if (prefix) middleware.stripPrefix = { prefixes: [prefix] };
-          if (needsUriReview(proxy, parsed.path)) todo(context, proxy, `verify proxy_pass URI replacement (${parsed.path})`);
         }
       }
+      const denied = or(...denials.map((denial) => denial.when));
       // Traefik rejects an entry with more than one middleware type and drops its router.
       const middlewareNames = Object.entries(middleware).map(([type, options]) => {
         const name = `${routeName}-${type}`;
@@ -786,12 +792,21 @@ function emitTraefikReturn(directive: Directive, context: ConversionContext, mid
 function resolveBackend(parsed: ReturnType<typeof parseProxyUrl> & {}, context: ConversionContext, target: 'caddy' | 'traefik'): Backend {
   const upstream = context.upstreams.get(parsed.host);
   if (!upstream?.block) {
+    const socket = socketPath(parsed.host);
+    if (socket !== undefined) {
+      return target === 'caddy'
+        ? { targets: [caddySocket(socket)], caddyOptions: parsed.scheme === 'https' ? caddySocketTls('localhost') : [] }
+        : { targets: [], caddyOptions: [] };
+    }
     const rendered = target === 'caddy' && parsed.scheme === 'http' ? parsed.host : `${parsed.scheme}://${parsed.host}`;
     return { targets: [rendered], caddyOptions: [] };
   }
   context.mapped.add(upstream);
   const targets: string[] = [];
   const caddyOptions: string[] = [];
+  const hasSocket = upstream.block.children.some((directive) => directive.name === 'server' && socketPath(directive.args[0]?.value ?? '') !== undefined);
+  // Caddy rejects a socket next to https:// addresses, so TLS goes in the transport of all of them.
+  const socketTls = hasSocket && target === 'caddy' && parsed.scheme === 'https';
   let health: Backend['health'];
   let failDuration: string | undefined;
   let maxFails: string | undefined;
@@ -812,7 +827,13 @@ function resolveBackend(parsed: ReturnType<typeof parseProxyUrl> & {}, context: 
       }
       context.mapped.add(directive);
       const address = directive.args[0].value;
-      targets.push(target === 'caddy' && parsed.scheme === 'http' ? address : `${parsed.scheme}://${address}`);
+      const socket = socketPath(address);
+      if (socket !== undefined && target === 'traefik') {
+        todo(context, directive, 'Traefik cannot proxy to a Unix socket; upstream server omitted');
+        continue;
+      }
+      if (socket !== undefined) targets.push(caddySocket(socket));
+      else targets.push(target === 'caddy' && (parsed.scheme === 'http' || socketTls) ? address : `${parsed.scheme}://${address}`);
       const fail = options.find((option) => option.startsWith('fail_timeout='))?.slice(13);
       const failures = options.find((option) => option.startsWith('max_fails='))?.slice(10);
       failDuration ??= fail;
@@ -845,12 +866,27 @@ function resolveBackend(parsed: ReturnType<typeof parseProxyUrl> & {}, context: 
   if (target === 'caddy') {
     if (failDuration) caddyOptions.push(`fail_duration ${failDuration}`);
     if (maxFails) caddyOptions.push(`max_fails ${maxFails}`);
+    if (socketTls) caddyOptions.push(...caddySocketTls(parsed.host));
   }
-  if (targets.length === 0) targets.push(target === 'caddy' ? parsed.host : `${parsed.scheme}://${parsed.host}`);
+  if (targets.length === 0 && !(hasSocket && target === 'traefik')) targets.push(target === 'caddy' ? parsed.host : `${parsed.scheme}://${parsed.host}`);
   for (const directive of upstream.block.children) {
     if (!context.mapped.has(directive)) todo(context, directive, 'upstream directive not mapped');
   }
   return { targets, caddyOptions, health };
+}
+
+/** The path in nginx's `unix:/path`, or undefined for a network address. */
+function socketPath(address: string): string | undefined {
+  return /^unix:(.+)$/i.exec(address)?.[1];
+}
+
+function caddySocket(path: string): string {
+  return quoteCaddy(`unix/${path}`);
+}
+
+/** Without a name, Caddy checks the certificate against the socket path; nginx uses `$proxy_host`. */
+function caddySocketTls(serverName: string): string[] {
+  return ['transport http {', '  tls', `  tls_server_name ${quoteCaddy(serverName)}`, '}'];
 }
 
 function addUnmappedTodos(server: Directive, context: ConversionContext): void {
@@ -898,6 +934,13 @@ function parseProxyUrl(value: string): { scheme: string; host: string; path?: st
   const scheme = value.slice(0, separator);
   if (!/^[a-z][a-z0-9+.-]*$/i.test(scheme)) return undefined;
   const remainder = value.slice(separator + 3);
+  if (/^unix:/i.test(remainder)) {
+    // The URI of a socket starts after a second colon: http://unix:/run/app.sock:/uri/
+    const end = remainder.indexOf(':', 5);
+    const host = end < 0 ? remainder : remainder.slice(0, end);
+    const path = end < 0 ? '' : remainder.slice(end + 1);
+    return host.length > 5 ? { scheme, host, ...(path ? { path } : {}) } : undefined;
+  }
   const slash = remainder.indexOf('/');
   const host = slash < 0 ? remainder : remainder.slice(0, slash);
   if (!host) return undefined;

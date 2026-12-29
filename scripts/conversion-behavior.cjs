@@ -8,8 +8,8 @@ const CADDY_IMAGE = 'caddy:2.11.9';
 const TRAEFIK_IMAGE = 'traefik:v3.8';
 
 /** Answers every request with the URI the upstream received, so a lost or extra prefix shows up in the body. */
-const NGINX_UPSTREAM = 'server { listen 9000; location / { return 200 $request_uri; } }';
-const CADDY_UPSTREAM = 'http://:9000 {\n  respond "{uri}"\n}\n';
+const NGINX_UPSTREAM = 'server { listen 9000; listen unix:/tmp/upstream.sock; location / { return 200 $request_uri; } }';
+const CADDY_UPSTREAM = 'http://:9000 {\n  respond "{uri}"\n}\nhttp://:9001 {\n  bind unix//tmp/upstream.sock\n  respond "{uri}"\n}\n';
 const TRAEFIK_UPSTREAM = 'read -r method uri version; printf "HTTP/1.1 200 OK\\r\\nContent-Length: ${#uri}\\r\\nConnection: close\\r\\n\\r\\n%s" "$uri"';
 
 const CASES = [
@@ -69,6 +69,16 @@ const CASES = [
   location / { proxy_pass http://127.0.0.1:9000/; }`,
     requests: ['/api/users?id=1', '/api/', '/keep/users', '/exact', '/other?x=1'],
   },
+  {
+    name: 'Unix socket',
+    targets: ['caddy'],
+    http: 'upstream socket { server unix:/tmp/upstream.sock fail_timeout=0; }\n',
+    server: `
+  location /api/ { proxy_pass http://unix:/tmp/upstream.sock:/; }
+  location /named/ { proxy_pass http://socket/; }
+  location / { proxy_pass http://unix:/tmp/upstream.sock; }`,
+    requests: ['/api/users?id=1', '/named/users', '/other?x=1'],
+  },
 ];
 
 /** Serve each case with nginx and with every converted config, and compare status, Location and body. */
@@ -79,7 +89,7 @@ function checkBehavior(convert) {
   try {
     CASES.forEach((testCase, index) => {
       testCase.host = `case${index}.test`;
-      testCase.source = `server {\n  listen 80;\n  server_name ${testCase.host};${testCase.server}\n}\n`;
+      testCase.source = `${testCase.http ?? ''}server {\n  listen 80;\n  server_name ${testCase.host};${testCase.server}\n}\n`;
     });
     const nginx = `events {}\nhttp {\n${NGINX_UPSTREAM}\n${CASES.map((testCase) => testCase.source).join('')}}\n`;
     const expected = serve(directory, 'nginx.conf', nginx, NGINX_IMAGE, 'nginx -c /configs/nginx.conf', CASES);

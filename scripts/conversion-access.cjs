@@ -49,6 +49,7 @@ const BOTH = ['caddy', 'traefik'];
  */
 const CASES = [
   { name: 'denied location', server: `location / { ${proxy} }\nlocation /private { deny all; ${proxy} }` },
+  { name: 'Unix socket', loose: ['traefik'], server: `location / { ${proxy} }\nlocation /open { proxy_pass http://unix:/tmp/upstream.sock; }\nlocation /private { deny all; proxy_pass http://unix:/tmp/upstream.sock; }` },
   { name: 'address denied', server: `location / { ${proxy} }\nlocation /private { allow 10.0.0.0/8; allow 2001:db8::/32; deny all; ${proxy} }` },
   { name: 'address allowed', server: `location / { ${proxy} }\nlocation /private { allow 10.0.0.1; allow 127.0.0.0/8; deny all; ${proxy} }\nlocation /api { deny 127.0.0.1; allow all; ${proxy} }` },
   { name: 'rules of the server', server: `allow 10.0.0.0/8;\ndeny all;\nlocation / { ${proxy} }\nlocation /open { allow all; ${proxy} }` },
