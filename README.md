@@ -180,6 +180,7 @@ The converter uses this extension's fault-tolerant nginx parser and the directiv
 
 - `listen`, `server_name`, certificate/key paths and locations with prefix, exact or regular-expression matches;
 - `proxy_pass` and same-file `upstream` blocks, including multiple servers, Caddy load-balancing policies and active health-check fields that have an equivalent;
+- Unix sockets in `proxy_pass` and `upstream`, for Caddy; Traefik cannot proxy to one, so the route is denied and marked with a `TODO`;
 - response/request headers, HTTP redirects and status responses, and simple `rewrite … last|break` rules;
 - access rules: `allow`/`deny`, `limit_except`, `internal`, and `return` or `if (...) { return 403; }` on headers, method, host or path;
 - gzip, request-body limits, Traefik basic-auth user files and Traefik request-rate limits.

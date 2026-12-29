@@ -4,6 +4,11 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- Conversions to Caddy keep the path of a Unix socket, in `proxy_pass http://unix:/run/app.sock;` and in the `server` lines of an upstream. Before, the converted proxy had no usable address.
+- Conversions to Traefik, which cannot proxy to a Unix socket, deny the route and leave a `TODO`. In an upstream that also has network servers, only the socket is left out.
+
 ## [0.11.0] - 2026-12-28
 
 ### Added
