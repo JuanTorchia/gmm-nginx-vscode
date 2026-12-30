@@ -153,10 +153,10 @@ server {
     const upstream = (servers: string, scheme = 'http'): string => `upstream app {\n${servers}\n}\nserver {\n  location / {\n    proxy_pass ${scheme}://app;\n  }\n}`;
 
     it.each([
-      ['http://unix:/run/app.sock', 'handle /api/* {\n    reverse_proxy unix//run/app.sock\n'],
-      ['http://unix:/run/app.sock:', 'handle /api/* {\n    reverse_proxy unix//run/app.sock\n'],
-      ['http://unix:/run/app.sock:/', 'handle_path /api/* {\n    reverse_proxy unix//run/app.sock\n'],
-      ['"http://unix:/run/my app.sock"', 'reverse_proxy "unix//run/my app.sock"\n'],
+      ['http://unix:/run/app.sock', 'handle /api/* {\n    reverse_proxy unix//run/app.sock {\n'],
+      ['http://unix:/run/app.sock:', 'handle /api/* {\n    reverse_proxy unix//run/app.sock {\n'],
+      ['http://unix:/run/app.sock:/', 'handle_path /api/* {\n    reverse_proxy unix//run/app.sock {\n'],
+      ['"http://unix:/run/my app.sock"', 'reverse_proxy "unix//run/my app.sock" {\n'],
     ])('keeps the path of %s in Caddy', (url, expected) => {
       const caddy = convert(direct(url), CONVERT_TO_CADDY);
       expect(caddy).toContain(expected);
@@ -165,7 +165,7 @@ server {
 
     it('leaves a TODO only for the URI after the socket path', () => {
       const caddy = convert(direct('http://unix:/run/app.sock:/v2/'), CONVERT_TO_CADDY);
-      expect(caddy).toContain('reverse_proxy unix//run/app.sock\n');
+      expect(caddy).toContain('reverse_proxy unix//run/app.sock {\n');
       expect(caddy).toContain('TODO verify proxy_pass URI replacement (/v2/)');
     });
 
@@ -197,6 +197,120 @@ server {
       expect(active(traefik).match(/url: .*/g)).toEqual(['url: "http://10.0.0.1:80"']);
       expect(active(traefik)).not.toContain('nginx-deny');
       expect(traefik).toContain('TODO Traefik cannot proxy to a Unix socket; upstream server omitted: server unix:/run/a.sock;');
+    });
+  });
+
+  describe('requests nothing converted answers', () => {
+    const PROXY = 'proxy_pass http://127.0.0.1:1;';
+
+    it.each([
+      ['try_files', 'try_files $uri $uri/ /index.html;'],
+      ['alias', 'alias /srv/assets/;'],
+      ['fastcgi_pass', 'fastcgi_pass unix:/run/php.sock;'],
+      ['a proxy to a variable', 'proxy_pass http://$backend;'],
+      ['a redirect to a variable', 'return 301 https://$server_name$request_uri;'],
+    ])('responds 501 in Caddy for a location with only %s', (_, directive) => {
+      const caddy = convert(`server {\n  location /a/ {\n    ${directive}\n  }\n  location / { ${PROXY} }\n}`, CONVERT_TO_CADDY);
+      expect(caddy).toContain('handle /a/* {\n    respond 501\n  }');
+      expect(caddy).toContain('TODO nothing converted answers this location; it responds 501: location /a/ {');
+      expect(caddy).toContain(`: ${directive}`);
+      expect(caddy.match(/respond 501$/gm)).toHaveLength(1);
+    });
+
+    it('responds 501 in a location with access rules', () => {
+      const caddy = convert('server {\n  location / { allow 10.0.0.0/8; deny all; try_files $uri =404; }\n}', CONVERT_TO_CADDY);
+      expect(caddy).toMatch(/respond 403\s+\}\s+handle \{\s+respond 501/);
+    });
+
+    it('responds to the paths outside the locations', () => {
+      const source = (root: string): string => `${root}\nserver {\n  location /api/ { ${PROXY} }\n  location ~ ^/x { ${PROXY} }\n}`;
+      expect(convert(source(''), CONVERT_TO_CADDY)).toMatch(/handle \{\s+respond 404\s+\}/);
+      const files = convert(source('root /srv;'), CONVERT_TO_CADDY);
+      expect(files).toMatch(/handle \{\s+respond 501\s+\}/);
+      expect(files).toContain('TODO not mapped; paths without a converted location respond 501: root /srv;');
+    });
+
+    it('does not reach the locations of a server whose redirect is not converted', () => {
+      const caddy = convert(`server {\n  return 301 https://$server_name$request_uri;\n  location / { ${PROXY} }\n}`, CONVERT_TO_CADDY);
+      expect(caddy.indexOf('respond 501')).toBeGreaterThan(0);
+      expect(caddy.indexOf('respond 501')).toBeLessThan(caddy.indexOf('reverse_proxy'));
+    });
+  });
+
+  describe('conditional redirects of the server', () => {
+    const certbot = 'server {\n  if ($host = a.test) {\n    return 301 https://$host$request_uri;\n  }\n  server_name a.test;\n  return 404;\n}';
+
+    it('keeps the redirect Certbot adds', () => {
+      const caddy = convert(certbot, CONVERT_TO_CADDY);
+      expect(caddy).toMatch(/@(\w+) expression `\{http\.request\.host\}\.matches\("\(\?i\)\^a\\\\\.test\$"\)`\n +redir @\1 https:\/\/\{host\}\{uri\} 301\n +respond 404/);
+      expect(caddy).not.toContain('TODO');
+      const traefik = convert(certbot, CONVERT_TO_TRAEFIK);
+      expect(traefik).toContain('nginx-1-redirect-2:\n      redirectScheme:\n        scheme: "https"');
+      expect(traefik).toContain('priority: 200000');
+      expect(validateTraefikDynamicConfig(traefik)).toEqual([]);
+    });
+
+    it('does not redirect what an earlier condition rejects', () => {
+      const source = 'server {\n  if ($http_x_key = bad) { return 403; }\n  if ($host = a.test) { return 302 https://b.test/; }\n  location / { proxy_pass http://127.0.0.1:1; }\n}';
+      const caddy = convert(source, CONVERT_TO_CADDY);
+      expect(caddy.indexOf('respond @s1denied1 403')).toBeLessThan(caddy.indexOf('redir @'));
+      expect(convert(source, CONVERT_TO_TRAEFIK)).toContain('HostRegexp(`(?i)^a\\\\.test$`) && !HeaderRegexp(`X-Key`, `^bad$`)');
+    });
+
+    it.each([CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] as const)('leaves a condition it cannot test as a TODO (%s)', (target) => {
+      const result = convert('server {\n  if ($moved) { return 301 https://b.test/; }\n  location / { proxy_pass http://127.0.0.1:1; }\n}', target);
+      expect(result).not.toMatch(/redir |redirectRegex/);
+      expect(result).toContain('TODO not mapped: if ($moved)');
+    });
+  });
+
+  describe('inherited headers', () => {
+    const PROXY = 'proxy_pass http://app:8080;';
+    const targets = [CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] as const;
+    const line = (target: string, name: string, value: string): string => target === CONVERT_TO_CADDY ? `${name} ${value}\n` : `${name}: "${value}"\n`;
+
+    it.each(targets)('converts the headers of http, in a block or around the server (%s)', (target) => {
+      const body = `add_header X-Frame-Options DENY always;\nproxy_set_header X-Secret s;\nserver {\n  location / { ${PROXY} }\n}`;
+      for (const source of [body, `http {\n${body}\n}`]) {
+        const result = convert(source, target);
+        expect(result).toContain(line(target, 'X-Frame-Options', 'DENY'));
+        expect(result).toContain(line(target, 'X-Secret', 's'));
+        expect(result).not.toContain('TODO');
+      }
+    });
+
+    it.each(targets)('inherits headers only where nginx does (%s)', (target) => {
+      const source = `add_header X-Http h;\nserver {\n  add_header X-Server s;\n  proxy_set_header X-Up s;\n  location / { ${PROXY} }\n  location /own { add_header X-Own o; proxy_set_header X-Up2 o; ${PROXY} }\n}`;
+      const result = convert(source, target);
+      expect(result).not.toContain('X-Http');
+      for (const [name, value] of [['X-Server', 's'], ['X-Up', 's'], ['X-Own', 'o'], ['X-Up2', 'o']]) {
+        expect(result.split(line(target, name, value))).toHaveLength(2);
+      }
+      if (target === CONVERT_TO_CADDY) expect(result.indexOf('header X-Server')).toBeGreaterThan(result.indexOf('handle /*'));
+    });
+
+    it.each(targets)('leaves the rest of http that changes answers as a TODO (%s)', (target) => {
+      const source = `http {\n  include /etc/nginx/mime.types;\n  include headers.conf;\n  sendfile on;\n  add_header X-Id $request_id;\n  error_page 404 /404.html;\n  server {\n    location / { ${PROXY} }\n  }\n}`;
+      expect(convert(source, target).match(/# TODO not mapped: .*/g)).toEqual(
+        ['include headers.conf;', 'add_header X-Id $request_id;', 'error_page 404 /404.html;'].map((text) => `# TODO not mapped: ${text}`));
+    });
+
+    it.each(targets)('sends the Host nginx sends (%s)', (target) => {
+      const server = (directives: string, url = 'http://app:8080'): string => convert(`server {\n  ${directives}\n  location / { proxy_pass ${url}; }\n}`, target);
+      expect(server('')).toContain(line(target, 'Host', 'app:8080'));
+      expect(server('', 'http://app:80')).toContain(line(target, 'Host', 'app'));
+      expect(server('', 'https://app:443/')).toContain(line(target, 'Host', 'app'));
+      expect(server('proxy_set_header Host $proxy_host;')).toContain(line(target, 'Host', 'app:8080'));
+      expect(server('proxy_set_header Host fixed.test;')).toContain(line(target, 'Host', 'fixed.test'));
+      for (const variable of ['$host', '$http_host']) {
+        const kept = server(`proxy_set_header Host ${variable};`);
+        expect(kept).not.toMatch(/TODO|Host:? "?app/);
+      }
+    });
+
+    it('lets Caddy add the client address to X-Forwarded-For', () => {
+      const caddy = convert(`server {\n  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n  location / { ${PROXY} }\n}`, CONVERT_TO_CADDY);
+      expect(caddy).not.toMatch(/X-Forwarded-For|TODO/);
     });
   });
 
