@@ -7,10 +7,16 @@ const NGINX_IMAGE = 'nginx:1.31-alpine';
 const CADDY_IMAGE = 'caddy:2.11.9';
 const TRAEFIK_IMAGE = 'traefik:v3.8';
 
-/** Answers every request with the URI the upstream received, so a lost or extra prefix shows up in the body. */
-const NGINX_UPSTREAM = 'server { listen 9000; listen unix:/tmp/upstream.sock; location / { return 200 $request_uri; } }';
-const CADDY_UPSTREAM = 'http://:9000 {\n  respond "{uri}"\n}\nhttp://:9001 {\n  bind unix//tmp/upstream.sock\n  respond "{uri}"\n}\n';
-const TRAEFIK_UPSTREAM = 'read -r method uri version; printf "HTTP/1.1 200 OK\\r\\nContent-Length: ${#uri}\\r\\nConnection: close\\r\\n\\r\\n%s" "$uri"';
+/** Answers every request with the URI, `Host` and `X-Up` the upstream received, so a lost or extra prefix or header shows up in the body. */
+const NGINX_UPSTREAM = 'server { listen 9000; listen unix:/tmp/upstream.sock; location / { return 200 "$request_uri $http_host $http_x_up"; } }';
+const CADDY_UPSTREAM = 'http://:9000 {\n  respond "{uri} {hostport} {header.X-Up}"\n}\nhttp://:9001 {\n  bind unix//tmp/upstream.sock\n  respond "{uri} {hostport} {header.X-Up}"\n}\n';
+const TRAEFIK_UPSTREAM = `read -r method uri version
+while read -r name value; do
+  value=$(printf %s "$value" | tr -d '\\r')
+  case "$name" in [Hh]ost:) host=$value ;; [Xx]-[Uu]p:) up=$value ;; ''|"$(printf '\\r')") break ;; esac
+done
+body="$uri $host $up"
+printf 'HTTP/1.1 200 OK\\r\\nContent-Length: %s\\r\\nConnection: close\\r\\n\\r\\n%s' "\${#body}" "$body"`;
 
 const CASES = [
   {
@@ -79,9 +85,41 @@ const CASES = [
   location / { proxy_pass http://unix:/tmp/upstream.sock; }`,
     requests: ['/api/users?id=1', '/named/users', '/other?x=1'],
   },
+  {
+    name: 'redirect of Certbot',
+    targets: ['caddy', 'traefik'],
+    server: `
+  if ($host = HOST) {
+    return 301 https://$host$request_uri;
+  }
+  return 404;`,
+    requests: ['/', '/a/b?x=1'],
+  },
+  {
+    name: 'inherited headers',
+    targets: ['caddy', 'traefik'],
+    server: `
+  add_header X-Site server;
+  proxy_set_header Host $host;
+  proxy_set_header X-Up server;
+  location / { proxy_pass http://127.0.0.1:9000; }
+  location /own/ { add_header X-Own location; proxy_set_header X-Up location; proxy_pass http://127.0.0.1:9000; }`,
+    requests: ['/', '/own/x'],
+  },
+  {
+    name: 'static files and FastCGI',
+    targets: ['caddy', 'traefik'],
+    refused: true,
+    server: `
+  root /usr/share/nginx/html;
+  location /spa/ { try_files $uri /index.html; }
+  location /assets/ { alias /usr/share/nginx/html/; }
+  location ~ \\.php$ { fastcgi_pass unix:/run/php.sock; }`,
+    requests: ['/spa/x', '/assets/index.html', '/x.php', '/index.html'],
+  },
 ];
 
-/** Serve each case with nginx and with every converted config, and compare status, Location and body. */
+/** Serve each case with nginx and with every converted config, and compare status, added headers, Location and body. */
 function checkBehavior(convert) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'gmm-nginx-behavior-'));
   const failures = [];
@@ -89,7 +127,7 @@ function checkBehavior(convert) {
   try {
     CASES.forEach((testCase, index) => {
       testCase.host = `case${index}.test`;
-      testCase.source = `${testCase.http ?? ''}server {\n  listen 80;\n  server_name ${testCase.host};${testCase.server}\n}\n`;
+      testCase.source = `${testCase.http ?? ''}server {\n  listen 80;\n  server_name ${testCase.host};${testCase.server.replaceAll('HOST', testCase.host)}\n}\n`;
     });
     const nginx = `events {}\nhttp {\n${NGINX_UPSTREAM}\n${CASES.map((testCase) => testCase.source).join('')}}\n`;
     const expected = serve(directory, 'nginx.conf', nginx, NGINX_IMAGE, 'nginx -c /configs/nginx.conf', CASES);
@@ -97,7 +135,9 @@ function checkBehavior(convert) {
     const compare = (target, actual) => {
       for (const [key, response] of Object.entries(actual)) {
         compared += 1;
-        if (response !== expected[key]) failures.push(`${target} ${key}\n  nginx:     ${expected[key]}\n  converted: ${response}`);
+        const refused = CASES.some((testCase) => testCase.refused && key.startsWith(`${testCase.host}/`));
+        // What is not converted must fail instead of answering with an empty 200.
+        if (refused ? Number(response.split(' ')[0]) < 400 : response !== expected[key]) failures.push(`${target} ${key}\n  nginx:     ${expected[key]}\n  converted: ${response}`);
       }
     };
     const caddyCases = CASES.filter((testCase) => testCase.targets.includes('caddy'));
@@ -152,7 +192,8 @@ function summarize(response, host) {
   const location = /^location: (.*)$/im.exec(head)?.[1];
   // Error and redirect pages are each server's own HTML; only a 200 body carries the handler's answer.
   const body = status === '200' ? rest.join('\n\n').trim() : '';
-  return [status, location && (URL.canParse(location, `http://${host}`) ? new URL(location, `http://${host}`).href : location), body].filter(Boolean).join(' ');
+  const headers = [...head.matchAll(/^(x-(?:site|own): .*)$/gim)].map((match) => match[1].toLowerCase()).sort().join(' ');
+  return [status, headers, location && (URL.canParse(location, `http://${host}`) ? new URL(location, `http://${host}`).href : location), body].filter(Boolean).join(' ');
 }
 
 module.exports = { CADDY_IMAGE, CADDY_UPSTREAM, NGINX_IMAGE, NGINX_UPSTREAM, TRAEFIK_IMAGE, checkBehavior };

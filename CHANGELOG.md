@@ -4,8 +4,18 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- Conversions to Caddy and Traefik send the upstream the same `Host` as nginx: the address in `proxy_pass`, unless `proxy_set_header Host` sets another. Before, they sent the client's `Host` without saying so.
+
 ### Fixed
 
+- Conversions to Caddy respond 501 where nothing was converted, such as a location with only `try_files`, `alias` or `fastcgi_pass`, and leave a `TODO`. Before, those requests got an empty 200. In a server without a `/` location, the other paths respond 501 or 404.
+- Conversions keep the HTTPS redirect Certbot adds, `if ($host = example.com) { return 301 ...; }`, and other redirects under an `if` of the server whose condition the target can test.
+- `add_header`, `proxy_set_header`, `gzip` and `client_max_body_size` in `http`, or around the server in an included file, are converted. Other `http` directives that change what the server answers leave a `TODO`.
+- Conversions follow nginx's inheritance of `add_header` and `proxy_set_header`: Caddy gets the `proxy_set_header` of the server, and a location with its own headers no longer gets those of the server as well.
+- An `add_header` with a variable Caddy cannot resolve stays a `TODO` instead of sending the variable's name.
+- `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for` no longer drops the client address in Caddy.
 - Conversions to Caddy keep the path of a Unix socket, in `proxy_pass http://unix:/run/app.sock;` and in the `server` lines of an upstream. Before, the converted proxy had no usable address.
 - Conversions to Traefik, which cannot proxy to a Unix socket, deny the route and leave a `TODO`. In an upstream that also has network servers, only the socket is left out.
 

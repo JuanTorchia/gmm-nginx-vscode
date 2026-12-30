@@ -1,8 +1,8 @@
 import { Position } from 'vscode-languageserver-types';
 import { Directive, NginxDocument } from '../parser/ast';
 import { directiveAt, walkDirectives } from '../parser/parser';
-import { AccessContext, accessDenials, basicAuth, Denial, errorStatus, escapeRegex, locationTest, returnDenials } from './access';
-import { and, bound, caddyExpression, Expr, FALSE, forTarget, not, or, traefikRule, TRUE, withPath } from './expression';
+import { AccessContext, accessDenials, basicAuth, Denial, errorStatus, escapeRegex, locationTest, parseCondition, returnDenials } from './access';
+import { and, bound, caddyExpression, Expr, FALSE, forTarget, isExact, not, or, traefikRule, TRUE, withPath } from './expression';
 import { isRe2Compatible } from './re2';
 
 // These LSP command IDs intentionally differ from the VS Code UI command IDs.
@@ -43,6 +43,11 @@ interface Backend {
   readonly caddyOptions: string[];
   readonly health?: { path?: string; interval?: string; timeout?: string };
 }
+
+/** What Caddy answers where nothing was converted; without a handler it would send an empty 200. */
+const NOT_CONVERTED = 501;
+/** Directives of `http` that do not change what a server answers. */
+const OPERATIONAL = /^(?:access_log|error_log|log_format|log_not_found|open_log_file_cache|sendfile|tcp_nopush|tcp_nodelay|default_type|keepalive_\w+|\w+_hash_\w*size|\w+_zone|\w+_cache_path)$/;
 
 const RE2_REASON = 'regex uses lookaround, backreferences or other syntax RE2 does not support';
 
@@ -128,7 +133,7 @@ function caddyServer(server: Directive, context: ConversionContext, index: numbe
   const locations = children.filter((directive) => directive.name === 'location' && directive.block);
   const access = readAccess(server, locations, context, 'caddy');
   if (access) {
-    emitCaddyScope(children.filter((directive) => !['location', 'return', 'rewrite'].includes(directive.name)), context, body, '  ', matchers, `s${index + 1}`);
+    emitCaddyScope(caddyServerScope(server, context).filter((directive) => !['if', 'return', 'rewrite'].includes(directive.name)), context, body, '  ', matchers, `s${index + 1}`);
     emitCaddyRoute(server, locations, access, context, body, matchers, `s${index + 1}`);
   } else {
     emitCaddyLocations(server, locations, context, body, matchers, `s${index + 1}`);
@@ -151,7 +156,7 @@ function caddyServer(server: Directive, context: ConversionContext, index: numbe
 }
 
 function emitCaddyLocations(server: Directive, locations: readonly Directive[], context: ConversionContext, body: string[], matchers: string[], id: string): void {
-  emitCaddyScope(server.block!.children.filter((directive) => directive.name !== 'location'), context, body, '  ', matchers, id);
+  const answered = emitCaddyScope(caddyServerScope(server, context), context, body, '  ', matchers, id);
   // Caddy sorts `handle` by path length and puts regex matchers last; `route` keeps nginx's order instead.
   const ordered = locations.length > 1 && locations.some(isRegexLocation);
   const pad = ordered ? '    ' : '  ';
@@ -170,10 +175,74 @@ function emitCaddyLocations(server: Directive, locations: readonly Directive[], 
     const matcher = caddyLocationMatcher(location, `${id}l${locationIndex}`, context);
     if (matcher.definition) matchers.push(`  ${matcher.definition}`);
     body.push(`${pad}${strippedPrefix(location, context) ? 'handle_path' : 'handle'} ${matcher.reference} {`);
-    emitCaddyScope(location.block!.children, context, body, `${pad}  `, matchers, `${id}l${locationIndex}`);
+    if (!emitCaddyScope(caddyLocationScope(location, context), context, body, `${pad}  `, matchers, `${id}l${locationIndex}`)) {
+      emitCaddyNotConverted(location, context, body, `${pad}  `);
+    }
     body.push(`${pad}}`);
   }
+  if (!answered && !takesEveryPath(locations)) {
+    if (locations.length > 0) body.push(`${pad}handle {`);
+    emitCaddyRest(server, context, body, locations.length > 0 ? `${pad}  ` : pad);
+    if (locations.length > 0) body.push(`${pad}}`);
+  }
   if (ordered) body.push('  }');
+}
+
+/** The directives of `http`, or of the file around a lone server, that the server inherits. */
+function inheritedByServer(server: Directive, context: ConversionContext): Directive[] {
+  const own = new Set(server.block!.children.map((directive) => directive.name));
+  return (server.parent?.block?.children ?? context.document.directives).filter((directive) =>
+    !directive.block && !own.has(directive.name) && !OPERATIONAL.test(directive.name)
+    && !(directive.name === 'include' && /(?:^|\/)mime\.types$/.test(directive.args[0]?.value ?? '')));
+}
+
+/** The directives with this name in force in a scope: nginx inherits them only when the scope has none of its own. */
+function inForce(scope: Directive, name: string, context: ConversionContext): readonly Directive[] {
+  for (let level: Directive | undefined = scope; level; level = level.parent) {
+    const own = level.block?.children.filter((directive) => directive.name === name) ?? [];
+    if (own.length > 0) return own;
+  }
+  return context.document.directives.filter((directive) => directive.name === name);
+}
+
+/** Whether a location replaces the response headers of the server, so Caddy cannot set those for the whole site. */
+function replacesHeaders(server: Directive): boolean {
+  const children = server.block!.children;
+  return !children.some((directive) => directive.name === 'return')
+    && children.some((location) => location.name === 'location' && location.block?.children.some((directive) => directive.name === 'add_header'));
+}
+
+function caddyServerScope(server: Directive, context: ConversionContext): Directive[] {
+  return [...inheritedByServer(server, context), ...server.block!.children]
+    .filter((directive) => directive.name !== 'location' && !(directive.name === 'add_header' && replacesHeaders(server)));
+}
+
+function caddyLocationScope(location: Directive, context: ConversionContext): readonly Directive[] {
+  const children = location.block!.children;
+  return location.parent && replacesHeaders(location.parent)
+    ? [...inForce(location, 'add_header', context), ...children.filter((directive) => directive.name !== 'add_header')]
+    : children;
+}
+
+function takesEveryPath(locations: Iterable<Directive>): boolean {
+  return [...locations].some((location) => locationTest(location, 'caddy') === TRUE);
+}
+
+function emitCaddyNotConverted(location: Directive, context: ConversionContext, output: string[], indent: string): void {
+  todo(context, location, `nothing converted answers this location; it responds ${NOT_CONVERTED}`);
+  output.push(`${indent}respond ${NOT_CONVERTED}`);
+}
+
+/** Answer the paths outside the locations, where nginx looks for a static file. */
+function emitCaddyRest(server: Directive, context: ConversionContext, output: string[], indent: string): void {
+  if (replacesHeaders(server)) emitCaddyScope(inForce(server, 'add_header', context), context, output, indent, [], '');
+  const scope = caddyServerScope(server, context);
+  const source = ['return', 'try_files', 'root', 'include'].map((name) => scope.find((directive) => directive.name === name)).find(Boolean);
+  if (source) {
+    if (!context.mapped.has(source)) todo(context, source, `not mapped; paths without a converted location respond ${NOT_CONVERTED}`);
+    context.mapped.add(source);
+  }
+  output.push(`${indent}respond ${source ? NOT_CONVERTED : 404}`);
 }
 
 /** What a server rejects, when it rejects anything the plain conversion of its locations would not. */
@@ -185,8 +254,8 @@ interface ServerAccess {
   readonly rest: readonly Denial[];
 }
 
-function readAccess(server: Directive, locations: readonly Directive[], context: ConversionContext, target: 'caddy' | 'traefik'): ServerAccess | undefined {
-  const access: AccessContext = {
+function accessContext(context: ConversionContext, target: 'caddy' | 'traefik'): AccessContext {
+  return {
     target,
     addressReplaced: [...walkDirectives(context.document.directives)].some((directive) => ['set_real_ip_from', 'real_ip_header'].includes(directive.name)),
     map: (directive) => context.mapped.add(directive),
@@ -195,6 +264,23 @@ function readAccess(server: Directive, locations: readonly Directive[], context:
       todo(context, directive, reason);
     },
   };
+}
+
+/** An `if` of the server that only redirects, such as the one Certbot adds, when the target can test its condition. */
+function conditionalRedirect(directive: Directive, context: ConversionContext, target: 'caddy' | 'traefik'): { readonly when: Expr; readonly redirect: Directive } | undefined {
+  const [redirect, ...others] = directive.block?.children ?? [];
+  if (directive.name !== 'if' || directive.parent?.name !== 'server' || redirect?.name !== 'return' || others.length > 0 || !redirectStatus(redirect)) return undefined;
+  const when = parseCondition(directive, accessContext(context, target));
+  return isExact(when) ? { when, redirect } : undefined;
+}
+
+function redirectStatus(directive: Directive): number | undefined {
+  const status = Number(directive.args[0]?.value);
+  return [301, 302, 303, 307, 308].includes(status) && directive.args[1] ? status : undefined;
+}
+
+function readAccess(server: Directive, locations: readonly Directive[], context: ConversionContext, target: 'caddy' | 'traefik'): ServerAccess | undefined {
+  const access = accessContext(context, target);
   const own = returnDenials(server, access);
   const served = locations.filter((location) => !location.args[0]?.value.startsWith('@'));
   const byLocation = new Map(inMatchOrder(served).map((location) => [location, [...returnDenials(location, access), ...accessDenials(location, access)]] as const));
@@ -256,8 +342,10 @@ function emitCaddyRoute(
     else if (hasErrorReturn(directive)) {
       const next = denials.shift();
       if (next) emitCaddyDenial(next, `${id}denied${access.server.length - denials.length}`, output, '    ');
+    } else if (directive.name === 'if') {
+      emitCaddyConditionalRedirect(directive, context, output, '    ', id);
     } else if (directive.name === 'return') {
-      emitCaddyReturn(directive, context, output, '    ', id);
+      if (!emitCaddyReturn(directive, context, output, '    ', id)) output.push(`    respond ${NOT_CONVERTED}`);
       break;
     }
   }
@@ -274,9 +362,10 @@ function emitCaddyRoute(
     emitCaddyLocation(location, rejected, relocated, context, output, matchers, name);
     output.push('    }');
   }
-  if (access.rest.length > 0 && ![...access.locations.keys()].some((location) => locationTest(location, 'caddy') === TRUE)) {
+  if (!server.block!.children.some((directive) => directive.name === 'return') && !takesEveryPath(access.locations.keys())) {
     output.push('    handle {');
     access.rest.forEach((denial, index) => emitCaddyDenial(denial, `${id}rest${index + 1}`, output, '      '));
+    if (!access.rest.some((denial) => denial.when === TRUE)) emitCaddyRest(server, context, output, '      ');
     output.push('    }');
   }
   output.push('  }');
@@ -295,7 +384,7 @@ function emitCaddyLocation(
   matchers: string[],
   name: string
 ): void {
-  const children = location.block!.children;
+  const children = caddyLocationScope(location, context);
   const rejected = [...denials, ...children.flatMap((directive) => rewriteDenial(directive, relocated, 'caddy', context) ?? [])];
   const always = rejected.find((denial) => denial.when === TRUE);
   const conditional = rejected.filter((denial) => denial.when !== TRUE);
@@ -312,7 +401,8 @@ function emitCaddyLocation(
   }
   const prefix = strippedPrefix(location, context);
   if (prefix) output.push(`${pad}uri strip_prefix ${quoteCaddy(prefix)}`);
-  emitCaddyScope(always && returns ? children.filter((directive) => directive.name !== 'return' || errorStatus(directive) !== undefined) : children, context, output, pad, matchers, name);
+  const answered = emitCaddyScope(always && returns ? children.filter((directive) => directive.name !== 'return' || errorStatus(directive) !== undefined) : children, context, output, pad, matchers, name);
+  if (!always && !answered) emitCaddyNotConverted(location, context, output, pad);
   if (relocated !== FALSE && children.some(relocates)) {
     // After a rewrite nginx picks a location again, with its access rules.
     const changed = '{http.request.uri.path} != {http.request.orig_uri.path}';
@@ -354,6 +444,7 @@ function caddyMatcher(test: Expr, name?: string): string {
   return `expression \`${caddyExpression(test)}\``;
 }
 
+/** Returns whether the emitted lines answer every request that reaches them. */
 function emitCaddyScope(
   directives: readonly Directive[],
   context: ConversionContext,
@@ -361,13 +452,15 @@ function emitCaddyScope(
   indent: string,
   matchers: string[],
   id: string
-): void {
+): boolean {
+  let answered = false;
   for (const directive of directives) {
     switch (directive.name) {
       case 'add_header': {
-        if (directive.args.length >= 2) {
+        const value = caddyVariables(directive.args.slice(1).filter((arg) => arg.value !== 'always').map((arg) => arg.value).join(' '));
+        if (directive.args.length >= 2 && !value.includes('$')) {
           context.mapped.add(directive);
-          output.push(`${indent}header ${quoteCaddy(directive.args[0].value)} ${quoteCaddy(directive.args.slice(1).filter((arg) => arg.value !== 'always').map((arg) => arg.value).join(' '))}`);
+          output.push(`${indent}header ${quoteCaddy(directive.args[0].value)} ${quoteCaddy(value)}`);
         }
         break;
       }
@@ -385,37 +478,60 @@ function emitCaddyScope(
         }
         break;
       }
+      case 'if':
+        emitCaddyConditionalRedirect(directive, context, output, indent, id);
+        break;
       case 'return':
-        emitCaddyReturn(directive, context, output, indent, id);
+        answered = emitCaddyReturn(directive, context, output, indent, id) || answered;
         break;
       case 'rewrite':
         emitCaddyRewrite(directive, context, output, indent, matchers, id);
         break;
       case 'proxy_pass':
-        emitCaddyProxy(directive, directives, context, output, indent);
+        answered = emitCaddyProxy(directive, context, output, indent) || answered;
         break;
     }
   }
+  return answered;
 }
 
-function emitCaddyReturn(directive: Directive, context: ConversionContext, output: string[], indent: string, id: string): void {
+function emitCaddyConditionalRedirect(directive: Directive, context: ConversionContext, output: string[], indent: string, id: string): void {
+  const conditional = conditionalRedirect(directive, context, 'caddy');
+  if (!conditional) return;
+  const { when, redirect } = conditional;
+  const target = caddyVariables(redirect.args.slice(1).map((arg) => arg.value).join(' '));
+  if (target.includes('$')) return;
+  context.mapped.add(directive);
+  context.mapped.add(redirect);
+  if (when === FALSE) return;
+  const name = `${id}redirect${directive.range.start.line}_${directive.range.start.character}`;
+  if (when !== TRUE) output.push(`${indent}@${name} ${caddyMatcher(when)}`);
+  output.push(`${indent}redir ${when === TRUE ? '*' : `@${name}`} ${quoteCaddy(target)} ${redirectStatus(redirect)}`);
+}
+
+/** Returns whether the directive was converted. */
+function emitCaddyReturn(directive: Directive, context: ConversionContext, output: string[], indent: string, id: string): boolean {
   const [statusToken, ...rest] = directive.args;
-  if (!statusToken) return;
+  if (!statusToken) return false;
   const status = Number(statusToken.value);
-  if ([301, 302, 303, 307, 308].includes(status) && rest[0]) {
+  if (redirectStatus(directive)) {
     context.mapped.add(directive);
     const target = caddyVariables(caddyCaptures(rest.map((arg) => arg.value).join(' '), directive.parent, id));
     if (target.includes('$')) {
       todo(context, directive, 'redirect uses a variable or capture that was not resolved');
-      return;
+      return false;
     }
     // Without `*`, Caddy reads a target such as /new as the path matcher.
     output.push(`${indent}redir * ${quoteCaddy(target)} ${status}`);
-  } else if (Number.isInteger(status) && status >= 100 && status <= 599) {
+    return true;
+  }
+  if (Number.isInteger(status) && status >= 100 && status <= 599) {
     context.mapped.add(directive);
     const body = rest.length > 0 ? ` ${quoteCaddy(rest.map((arg) => arg.value).join(' '))}` : '';
     output.push(`${indent}respond${body} ${status}`);
+    return true;
   }
+  return false;
 }
 
 function emitCaddyRewrite(
@@ -440,22 +556,30 @@ function emitCaddyRewrite(
   output.push(`${indent}rewrite @${name} ${quoteCaddy(caddyRegexReplacement(replacement, name))}`);
 }
 
+/** Returns whether the directive was converted. */
 function emitCaddyProxy(
   directive: Directive,
-  scope: readonly Directive[],
   context: ConversionContext,
   output: string[],
   indent: string
-): void {
+): boolean {
   const raw = directive.args[0]?.value;
   const parsed = raw && parseProxyUrl(raw);
-  if (!parsed || parsed.host.includes('$')) return;
+  if (!parsed || parsed.host.includes('$')) return false;
   context.mapped.add(directive);
   const backend = resolveBackend(parsed, context, 'caddy');
   const headerLines: string[] = [];
-  for (const header of scope.filter((candidate) => candidate.name === 'proxy_set_header')) {
+  const headers = inForce(directive.parent!, 'proxy_set_header', context);
+  if (!headers.some(setsHost)) headerLines.push(`${indent}  header_up Host ${quoteCaddy(proxyHost(parsed))}`);
+  for (const header of headers) {
     if (header.args.length < 2) continue;
-    const value = caddyHeaderValue(header.args.slice(1).map((arg) => arg.value).join(' '));
+    const source = header.args.slice(1).map((arg) => arg.value).join(' ');
+    if (source === '$proxy_add_x_forwarded_for' && header.args[0].value.toLowerCase() === 'x-forwarded-for') {
+      // Caddy already sends the client address in this header.
+      context.mapped.add(header);
+      continue;
+    }
+    const value = source === '$proxy_host' ? proxyHost(parsed) : caddyHeaderValue(source);
     if (!value) continue;
     context.mapped.add(header);
     headerLines.push(`${indent}  header_up ${quoteCaddy(header.args[0].value)} ${quoteCaddy(value)}`);
@@ -469,6 +593,17 @@ function emitCaddyProxy(
     output.push(...options.map((line) => `${indent}  ${line}`));
     output.push(`${indent}}`);
   }
+  return true;
+}
+
+function setsHost(header: Directive): boolean {
+  return header.args[0]?.value.toLowerCase() === 'host';
+}
+
+/** nginx's `$proxy_host`, the `Host` it sends upstream unless `proxy_set_header` changes it. Both targets keep the client's. */
+function proxyHost({ scheme, host }: { readonly scheme: string; readonly host: string }): string {
+  if (socketPath(host) !== undefined) return 'localhost';
+  return host.replace(scheme === 'https' ? /:443$/ : /:80$/, '');
 }
 
 function caddyLocationMatcher(location: Directive, id: string, context: ConversionContext): { definition?: string; reference: string } {
@@ -599,12 +734,43 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
       return false;
     });
     const scopes = locations.length > 0 ? locations : [server];
+    const serverScope = [...inheritedByServer(server, context), ...children.filter((child) => child.name !== 'location')];
+    let earlier: Expr = FALSE;
+    const rejected = [...access?.server ?? []];
+    children.forEach((directive) => {
+      if (hasErrorReturn(directive)) earlier = or(earlier, rejected.shift()?.when ?? FALSE);
+      const conditional = conditionalRedirect(directive, context, 'traefik');
+      if (!conditional) return;
+      const middleware: Record<string, YamlValue> = {};
+      emitTraefikReturn(conditional.redirect, context, middleware);
+      const [type] = Object.keys(middleware);
+      if (!type) return;
+      context.mapped.add(directive);
+      const when = and(conditional.when, not(earlier));
+      earlier = or(earlier, conditional.when);
+      if (when === FALSE) return;
+      const name = `${serverBase}-redirect-${directive.range.start.line + 1}`;
+      middlewares[name] = middleware;
+      routers[name] = {
+        rule: [...traefikHostRules(names, context, children), ...(when === TRUE ? [] : [traefikRule(when)])].join(' && ') || 'PathPrefix(`/`)',
+        entryPoints: [listen.entryPoint],
+        service: 'noop@internal',
+        middlewares: [name],
+        ...(tls.enabled ? { tls: {} } : {}),
+        // nginx runs the conditions of the server before it picks a location.
+        priority: 200_000,
+      };
+    });
     scopes.forEach((scope, routeIndex) => {
       if (scope !== server) context.mapped.add(scope);
       const routeName = `${serverBase}-${routeIndex + 1}`;
       const scopeChildren = scope.block!.children;
       const location = scope === server ? undefined : traefikLocation(scope, context, access);
-      const directives = [...children.filter((child) => child.name !== 'location'), ...(scope === server ? [] : scopeChildren)];
+      const directives = [
+        ...[...serverScope, ...(scope === server ? [] : scopeChildren)].filter((directive) => !['add_header', 'proxy_set_header'].includes(directive.name)),
+        ...inForce(scope, 'add_header', context),
+        ...inForce(scope, 'proxy_set_header', context),
+      ];
       const refused = new Map(directives.map((directive) => [directive, rewriteDenial(directive, relocated, 'traefik', context)] as const));
       const denials = access
         ? [...access.server, ...(scope === server ? access.rest : access.locations.get(scope) ?? []), ...[...refused.values()].filter((denial) => denial !== undefined)]
@@ -637,6 +803,15 @@ function traefikServers(servers: readonly Directive[], context: ConversionContex
               };
             }
             services[serviceName] = { loadBalancer };
+            const headers = inForce(scope, 'proxy_set_header', context);
+            const host = headers.filter(setsHost).at(-1);
+            const hostValue = host?.args[1]?.value;
+            if (!host || hostValue === '$proxy_host') {
+              const { customRequestHeaders, ...others } = (middleware.headers ?? {}) as { readonly [key: string]: Record<string, YamlValue> };
+              middleware.headers = { ...others, customRequestHeaders: { Host: proxyHost(parsed), ...customRequestHeaders } };
+            }
+            // Traefik keeps the client's Host by itself.
+            if (host && ['$host', '$http_host', '$proxy_host'].includes(hostValue!)) context.mapped.add(host);
             const prefix = strippedPrefix(scope, context);
             if (prefix) middleware.stripPrefix = { prefixes: [prefix] };
             if (needsUriReview(proxy, parsed.path)) todo(context, proxy, `verify proxy_pass URI replacement (${parsed.path})`);
@@ -890,7 +1065,7 @@ function caddySocketTls(serverName: string): string[] {
 }
 
 function addUnmappedTodos(server: Directive, context: ConversionContext): void {
-  for (const directive of walkDirectives(server.block!.children)) {
+  for (const directive of [...inheritedByServer(server, context), ...walkDirectives(server.block!.children)]) {
     if (!context.mapped.has(directive)) todo(context, directive, 'not mapped');
   }
 }
@@ -950,6 +1125,7 @@ function parseProxyUrl(value: string): { scheme: string; host: string; path?: st
 function caddyHeaderValue(value: string): string | undefined {
   const replacements: Record<string, string> = {
     '$host': '{host}',
+    '$http_host': '{hostport}',
     '$remote_addr': '{remote_host}',
     '$scheme': '{scheme}',
     '$request_uri': '{http.request.orig_uri}',
@@ -962,11 +1138,8 @@ function caddyHeaderValue(value: string): string | undefined {
 }
 
 function caddyVariables(value: string): string {
-  return value
-    .replaceAll('$host', '{host}')
-    .replaceAll('$request_uri', '{uri}')
-    .replaceAll('$scheme', '{scheme}')
-    .replaceAll('$remote_addr', '{remote_host}');
+  const placeholders: Readonly<Record<string, string>> = { host: '{host}', request_uri: '{uri}', scheme: '{scheme}', remote_addr: '{remote_host}' };
+  return value.replace(/\$(?:\{(\w+)\}|(\w+))/g, (token, braced: string | undefined, plain: string | undefined) => placeholders[braced ?? plain!] ?? token);
 }
 
 /** Captures of a regex location; its Caddy matcher is named after the location id. */

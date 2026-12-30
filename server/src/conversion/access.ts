@@ -178,7 +178,7 @@ function conditionTest(directive: Directive, context: AccessContext): Expr {
   return test;
 }
 
-function parseCondition(directive: Directive, context: AccessContext): Expr {
+export function parseCondition(directive: Directive, context: AccessContext): Expr {
   const tokens = directive.args.map((arg) => ({ value: arg.value, quoted: arg.quoted }));
   const first = tokens[0];
   const last = tokens.at(-1);
