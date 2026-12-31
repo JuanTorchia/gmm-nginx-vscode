@@ -4,6 +4,10 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- Report a wrong diagnostic from its quick fix menu. **Report false positive** opens a GitHub issue form in the browser with the rule ID, the extension version and the nginx, ingress-nginx or Gateway API version checked against, and nothing from your file. It comes after the other quick fixes and is never the preferred one.
+
 ### Changed
 
 - Conversions to Caddy and Traefik send the upstream the same `Host` as nginx: the address in `proxy_pass`, unless `proxy_set_header Host` sets another. Before, they sent the client's `Host` without saying so.

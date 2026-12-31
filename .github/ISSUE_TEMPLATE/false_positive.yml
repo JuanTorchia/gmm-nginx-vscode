@@ -1,0 +1,45 @@
+name: False positive
+description: A diagnostic is wrong for a configuration that works.
+title: "False positive: "
+labels: ["bug", "needs-triage", "area-validation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Report false positive** in the editor fills in the rule and the versions, and nothing else. Do not include secrets, private keys, certificates, internal host names or full production configs.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: The code shown next to the message in the Problems panel.
+      placeholder: tls-weak-protocol
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      placeholder: "0.11.0"
+    validations:
+      required: true
+  - type: input
+    id: target-version
+    attributes:
+      label: Target version
+      description: The nginx version from `nginx.version` or `nginx -v`. For Kubernetes YAML, the ingress-nginx or Gateway API release the rules check against. If you run another one, correct it.
+      placeholder: nginx 1.28.0
+  - type: textarea
+    id: config
+    attributes:
+      label: Minimal sanitized configuration
+      render: nginx
+      description: Only the lines needed to get the diagnostic, with made-up names and addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Why the diagnostic is wrong
+      description: For example, the output of `nginx -t` or a link to the nginx docs.
+    validations:
+      required: true

@@ -15,7 +15,16 @@ import {
 import { findIngressAnnotation, getIngressCatalog, IngressAnnotationDefinition } from './catalog';
 import { annotationAt, IngressAnnotationUse, IngressYamlDocument } from './scanner';
 
-const SOURCE = 'nginx-ingress';
+export const INGRESS_SOURCE = 'nginx-ingress';
+
+export const INGRESS_RULE_IDS: readonly string[] = [
+  'ingress-nginx-retired',
+  'ingress-nginx-deprecated-annotation',
+  'ingress-nginx-unknown-annotation',
+  'ingress-nginx-risky-snippet',
+  'ingress-nginx-invalid-value',
+];
+
 const RISKY = new Set(['configuration-snippet', 'server-snippet', 'auth-snippet', 'stream-snippet']);
 const DEPRECATED = new Map<string, string>([
   ['nginx.ingress.kubernetes.io/secure-backends', 'Use nginx.ingress.kubernetes.io/backend-protocol: "HTTPS" instead.'],
@@ -28,7 +37,7 @@ export function validateIngressYaml(document: IngressYamlDocument): Diagnostic[]
   const diagnostics: Diagnostic[] = [{
     range: document.ingresses[0].markerRange,
     severity: DiagnosticSeverity.Information,
-    source: SOURCE,
+    source: INGRESS_SOURCE,
     code: 'ingress-nginx-retired',
     message: 'ingress-nginx was retired in March 2026 and no longer receives security fixes. Plan migration to Gateway API, Traefik, or F5 NGINX Ingress.',
   }];
@@ -40,7 +49,7 @@ export function validateIngressYaml(document: IngressYamlDocument): Diagnostic[]
       diagnostics.push({
         range: annotation.keyRange,
         severity: DiagnosticSeverity.Warning,
-        source: SOURCE,
+        source: INGRESS_SOURCE,
         code: 'ingress-nginx-deprecated-annotation',
         message: `Deprecated ingress-nginx annotation. ${deprecated}`,
       });
@@ -51,7 +60,7 @@ export function validateIngressYaml(document: IngressYamlDocument): Diagnostic[]
       diagnostics.push({
         range: annotation.keyRange,
         severity: DiagnosticSeverity.Warning,
-        source: SOURCE,
+        source: INGRESS_SOURCE,
         code: 'ingress-nginx-unknown-annotation',
         message: `Unknown ingress-nginx annotation.${suggestion ? ` Did you mean ${suggestion}?` : ''}`,
       });
@@ -60,7 +69,7 @@ export function validateIngressYaml(document: IngressYamlDocument): Diagnostic[]
       diagnostics.push({
         range: annotation.keyRange,
         severity: DiagnosticSeverity.Warning,
-        source: SOURCE,
+        source: INGRESS_SOURCE,
         code: 'ingress-nginx-risky-snippet',
         message: 'High-risk arbitrary NGINX snippet: it has no portable equivalent and snippet annotations were a source of CVE-2021-25742. Redesign and verify manually.',
       });
@@ -70,7 +79,7 @@ export function validateIngressYaml(document: IngressYamlDocument): Diagnostic[]
       if (issue) diagnostics.push({
         range: annotation.valueRange,
         severity: DiagnosticSeverity.Warning,
-        source: SOURCE,
+        source: INGRESS_SOURCE,
         code: 'ingress-nginx-invalid-value',
         message: issue,
       });

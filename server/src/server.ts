@@ -1,6 +1,7 @@
 import {
   CodeAction,
   CodeActionKind,
+  CodeActionParams,
   CodeLens,
   CompletionItem,
   createConnection,
@@ -24,6 +25,7 @@ import {
 } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCatalog } from './catalog/catalog';
+import { falsePositiveIssueUrl, provideFalsePositiveReports, REPORT_FALSE_POSITIVE_COMMAND } from './codeactions/falsePositiveReport';
 import { provideQuickFixes } from './codeactions/quickFixProvider';
 import { provideRefactorings } from './codeactions/refactorProvider';
 import { provideInlayHints, provideSignatureHelp } from './hints/parameters';
@@ -53,6 +55,9 @@ import { looksLikeNginx } from './validation/nginxShape';
 import { symbolAt, symbolOccurrences } from './navigation/symbols';
 import { prepareRename, provideReferences, provideRename, provideVariableDefinition, SymbolSearch } from './navigation/workspaceSymbols';
 
+/** Replaced by scripts/build-server.cjs. */
+declare const EXTENSION_VERSION: string;
+
 const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments<TextDocument>(TextDocument);
 const documentState = new DocumentState();
@@ -61,6 +66,7 @@ const astCache = documentState.astCache;
 let settings: ServerSettings = DEFAULT_SETTINGS;
 let hasConfigurationCapability = false;
 let canCreateFiles = false;
+let canOpenBrowser = false;
 let workspaceRoots: readonly string[] = [];
 
 const pipeline = new DocumentPipeline(connection, documentState, () => ({ settings, workspaceRoots }));
@@ -68,6 +74,7 @@ const pipeline = new DocumentPipeline(connection, documentState, () => ({ settin
 connection.onInitialize((params: InitializeParams): InitializeResult => {
   hasConfigurationCapability = Boolean(params.capabilities.workspace?.configuration);
   canCreateFiles = params.capabilities.workspace?.workspaceEdit?.resourceOperations?.includes('create') ?? false;
+  canOpenBrowser = params.capabilities.window?.showDocument?.support ?? false;
   workspaceRoots = (params.workspaceFolders ?? [])
     .map((folder) => uriToPath(folder.uri))
     .filter((root): root is string => root !== undefined);
@@ -91,7 +98,7 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
       },
       inlayHintProvider: true,
       signatureHelpProvider: { triggerCharacters: [' '] },
-      executeCommandProvider: { commands: [CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK] },
+      executeCommandProvider: { commands: [CONVERT_TO_CADDY, CONVERT_TO_TRAEFIK, ...(canOpenBrowser ? [REPORT_FALSE_POSITIVE_COMMAND] : [])] },
     },
   };
 });
@@ -209,13 +216,14 @@ connection.onCodeLens((params): CodeLens[] => {
 });
 
 connection.onCodeAction((params): CodeAction[] => {
+  const only = params.context.only;
+  const reports = canOpenBrowser ? provideFalsePositiveReports(params.context.diagnostics) : [];
+  return [...provideFixesAndRefactorings(params), ...reports].filter((action) => !only || only.some((kind) => action.kind?.startsWith(kind)));
+});
+
+function provideFixesAndRefactorings(params: CodeActionParams): CodeAction[] {
   const ingress = documentState.ingressCache.get(params.textDocument.uri);
-  if (ingress) {
-    const only = params.context.only;
-    return provideIngressCodeActions(ingress, params.range).filter(
-      (action) => !only || only.some((kind) => action.kind?.startsWith(kind))
-    );
-  }
+  if (ingress) return provideIngressCodeActions(ingress, params.range);
   const quickFixes = provideQuickFixes(params.textDocument.uri, params.context.diagnostics);
   const ast = astCache.get(params.textDocument.uri);
   const doc = documents.get(params.textDocument.uri);
@@ -227,9 +235,8 @@ connection.onCodeAction((params): CodeAction[] => {
     paths: createPathResolver(params.textDocument.uri, workspaceRoots),
     canCreateFiles,
   });
-  const only = params.context.only;
-  return [...quickFixes, ...refactorings].filter((action) => !only || only.some((kind) => action.kind?.startsWith(kind)));
-});
+  return [...quickFixes, ...refactorings];
+}
 
 connection.languages.inlayHint.on((params): InlayHint[] => {
   const ast = astCache.get(params.textDocument.uri);
@@ -255,7 +262,12 @@ connection.onDocumentFormatting((params): TextEdit[] => {
 
 connection.onRequest('nginx/ingressMigrationReport', (): string => createIngressMigrationReport(workspaceRoots, documents.all()));
 
-connection.onExecuteCommand((params) => {
+connection.onExecuteCommand(async (params) => {
+  if (params.command === REPORT_FALSE_POSITIVE_COMMAND) {
+    const uri = falsePositiveIssueUrl(params.arguments?.[0], { extension: EXTENSION_VERSION, nginx: settings.lint.nginxVersion });
+    if (uri) await connection.window.showDocument({ uri, external: true });
+    return null;
+  }
   if (params.command !== CONVERT_TO_CADDY && params.command !== CONVERT_TO_TRAEFIK) return null;
   const request = params.arguments?.[0] as ConversionRequest | undefined;
   if (!request || typeof request.uri !== 'string') throw new Error('The conversion command needs an nginx document URI.');
