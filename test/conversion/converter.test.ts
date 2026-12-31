@@ -415,6 +415,50 @@ server {
       expect(traefik).toContain('TODO the access rules of the rewritten path cannot be checked; access is denied instead');
     });
 
+    describe('predicate locations', () => {
+      const TODO = 'TODO the variable of a predicate location is not evaluated; access is denied to every path it may match: location $is_bot {';
+      const map = 'map $http_user_agent $is_bot { default 0; ~*bot 1; }\n';
+
+      it.each([
+        ['return 403;', 403],
+        ['return 404;', 404],
+        ['deny all;', 403],
+        [PROXY, 403],
+        ['return 302 /login;', 403],
+      ])('denies the paths a location with %s may match', (rule, status) => {
+        const source = `${map}server {\n  location $is_bot {\n    ${rule}\n  }\n  location / { ${PROXY} }\n  location = /exact { ${PROXY} }\n  location ~ \\.txt$ { ${PROXY} }\n}`;
+        const caddy = convert(source, CONVERT_TO_CADDY);
+        expect(caddy).toContain(TODO);
+        const active = code(caddy);
+        expect(active).not.toMatch(/is_bot|redir/);
+        const denied = active.indexOf(`    handle {\n      respond ${status}\n`);
+        expect(denied).toBeGreaterThan(active.indexOf('handle @s1l3'));
+        expect(denied).toBeGreaterThan(active.indexOf('handle @s1l4'));
+        expect(active.indexOf('handle {')).toBe(denied + 4);
+
+        const traefik = convert(source, CONVERT_TO_TRAEFIK);
+        expect(traefik).toContain(TODO);
+        expect(code(traefik)).not.toContain('is_bot');
+        expect(validateTraefikDynamicConfig(traefik)).toEqual([]);
+        const router = (index: number): string => new RegExp(`^    nginx-1-${index}:\\n(?:      .*\\n)+`, 'm').exec(traefik)![0];
+        const priority = (index: number): number => Number(/priority: (\d+)/.exec(router(index))![1]);
+        expect(router(1)).toMatch(/rule: "PathPrefix\(`\/`\)"[^]*middlewares:\n +- "nginx-deny"/);
+        expect(priority(1)).toBeGreaterThan(priority(2));
+        expect(priority(1)).toBeLessThan(priority(3));
+        expect(priority(1)).toBeLessThan(priority(4));
+      });
+
+      it('denies the location around a nested one', () => {
+        const source = `${map}server {\n  location / { ${PROXY} }\n  location /app {\n    ${PROXY}\n    location $is_bot {\n      deny all;\n    }\n  }\n}`;
+        const caddy = convert(source, CONVERT_TO_CADDY);
+        expect(caddy).toContain(TODO);
+        expect(code(caddy)).toMatch(/@s1l2 path_regexp s1l2 "\^\/app"\n +handle @s1l2 \{\n +respond 403/);
+        const traefik = convert(source, CONVERT_TO_TRAEFIK);
+        expect(traefik).toContain(TODO);
+        expect(traefik).toMatch(/PathPrefix\(`\/app`\)"[^]*?- "nginx-deny"/);
+      });
+    });
+
     it('leaves a server without access rules as it was', () => {
       const source = `server {\n  allow all;\n  location / { ${PROXY} }\n  location /app { ${PROXY} }\n}`;
       expect(convert(source, CONVERT_TO_CADDY)).toContain('handle /app* {');

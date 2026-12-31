@@ -43,6 +43,9 @@ const login = 'auth_basic "Private area"; auth_basic_user_file /configs/users;';
 const BOB = { headers: ['Authorization: Basic Ym9iOnNlY3JldA=='] };
 const BOTH = ['caddy', 'traefik'];
 
+const BOT = { headers: ['User-Agent: BadBot'] };
+const IS_BOT = 'map $http_user_agent $is_bot { default 0; ~*bot 1; }\n';
+
 /**
  * No converted config may answer a request nginx rejects. `loose` names the targets that may also reject
  * requests nginx answers, because they cannot express a restriction and deny instead; every other case must agree.
@@ -72,6 +75,9 @@ const CASES = [
   { name: 'rejected locations', server: `location / { return 403; }\nlocation /open { ${proxy} }\nlocation = /a { ${proxy} }\nlocation = /private.html { return 404; }` },
   { name: 'regex location', server: `location / { ${proxy} }\nlocation ~ /\\.git { deny all; }\nlocation ~* \\.PHP$ { deny all; }\nlocation /private { deny all; }\nlocation ~ \\.txt$ { ${proxy} }` },
   { name: 'regex location with lookahead', loose: BOTH, server: `location / { ${proxy} }\nlocation ~ /\\.(?!well-known) { deny all; }` },
+  ...['return 403;', 'deny all;'].map((rule) => ({ name: `predicate location with ${rule}`, loose: BOTH, http: IS_BOT, server: `location $is_bot { ${rule} }\nlocation / { ${proxy} }\nlocation = /a { ${proxy} }\nlocation ^~ /open { ${proxy} }\nlocation ~ \\.txt$ { ${proxy} }`, variants: [BOT] })),
+  { name: 'predicate location with a proxy', loose: BOTH, http: IS_BOT, server: `location / { ${proxy} }\nlocation /private { deny all; }\nlocation $is_bot { allow 127.0.0.1; deny all; ${proxy} }`, variants: [BOT] },
+  { name: 'nested predicate location', loose: BOTH, http: IS_BOT, server: `location / { ${proxy} }\nlocation /private {\n${proxy}\nlocation $is_bot { deny all; }\n}`, variants: [BOT] },
   { name: 'longer prefix below ^~', server: `location / { ${proxy} }\nlocation ^~ /private { ${proxy} }\nlocation /private/open { deny all; }\nlocation ~ \\.env$ { deny all; }` },
   { name: 'nested locations', server: `location / { ${proxy} }\nlocation /open {\n${proxy}\nlocation ~ \\.env$ { deny all; }\nlocation /open/sub { return 403; }\n}` },
   { name: 'rewrite to a denied location', loose: ['traefik'], server: `location / { ${proxy} }\nlocation /private { deny all; }\nlocation /old {\nrewrite ^/old/(.*\\.txt)$ /private/$1 last;\nrewrite ^/old/(.*)$ /open/$1 last;\n${proxy}\n}` },
@@ -91,7 +97,7 @@ async function checkAccess(convert) {
       loose: [],
       ...testCase,
       host: `case${index}.test`,
-      source: `server {\nlisten 80;\nserver_name case${index}.test;\n${testCase.server}\n}\n`,
+      source: `${testCase.http ?? ''}server {\nlisten 80;\nserver_name case${index}.test;\n${testCase.server}\n}\n`,
     }));
     const nginx = `events {}\nhttp {\n${NGINX_UPSTREAM}\n${cases.map((testCase) => testCase.source).join('')}}\n`;
     const caddy = CADDY_UPSTREAM + cases.map((testCase) => convert(testCase.source, 'caddy')).join('\n');
