@@ -1,7 +1,7 @@
 import { Position } from 'vscode-languageserver-types';
 import { Directive, NginxDocument } from '../parser/ast';
 import { directiveAt, walkDirectives } from '../parser/parser';
-import { AccessContext, accessDenials, basicAuth, Denial, errorStatus, escapeRegex, locationTest, parseCondition, returnDenials } from './access';
+import { AccessContext, accessDenials, basicAuth, Denial, errorStatus, escapeRegex, isPredicateLocation, locationTest, parseCondition, returnDenials } from './access';
 import { and, bound, caddyExpression, Expr, FALSE, forTarget, isExact, not, or, traefikRule, TRUE, withPath } from './expression';
 import { isRe2Compatible } from './re2';
 
@@ -631,15 +631,16 @@ function hasRe2Pattern(location: Directive): boolean {
   return !isRegexLocation(location) || isRe2Compatible(location.args[1]?.value ?? '');
 }
 
-/** nginx tries exact locations, then `^~` prefixes, regexes in file order and the longest plain prefix. */
+/** nginx tries exact locations, then `^~` prefixes, regexes in file order, predicates in file order and the longest plain prefix. */
 function inMatchOrder(locations: readonly Directive[]): Directive[] {
   const rank = (location: Directive): number => {
     const modifier = location.args[0]?.value;
     if (modifier === '=') return 0;
     if (modifier === '^~') return 1;
-    return isRegexLocation(location) ? 2 : 3;
+    if (isRegexLocation(location)) return 2;
+    return isPredicateLocation(location) ? 3 : 4;
   };
-  const prefixLength = (location: Directive): number => isRegexLocation(location) ? 0 : location.args.at(-1)?.value.length ?? 0;
+  const prefixLength = (location: Directive): number => isRegexLocation(location) || isPredicateLocation(location) ? 0 : location.args.at(-1)?.value.length ?? 0;
   return [...locations].sort((a, b) => rank(a) - rank(b) || prefixLength(b) - prefixLength(a));
 }
 
@@ -891,6 +892,8 @@ function traefikLocation(location: Directive, context: ConversionContext, access
     todo(context, location, 'named locations have no direct Traefik router equivalent');
     return { rule: 'PathPrefix(`/`)', priority: 1 };
   }
+  // Between the regexes and the plain prefixes.
+  if (isPredicateLocation(location)) return { rule: 'PathPrefix(`/`)', priority: 15_000 };
   const prefix = args[0] === '^~' ? args[1] : args[0];
   if (args[0] === '^~') todo(context, location, 'Traefik priority replaces nginx ^~ precedence; verify route priority');
   return { rule: `PathPrefix(\`${prefix ?? '/'}\`)`, priority: (args[0] === '^~' ? 25_000 : 10_000) + (prefix?.length ?? 1) };

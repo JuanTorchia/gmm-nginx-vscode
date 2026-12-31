@@ -18,6 +18,7 @@ All notable changes to this extension are documented here. The format follows [K
 - `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for` no longer drops the client address in Caddy.
 - Conversions to Caddy keep the path of a Unix socket, in `proxy_pass http://unix:/run/app.sock;` and in the `server` lines of an upstream. Before, the converted proxy had no usable address.
 - Conversions to Traefik, which cannot proxy to a Unix socket, deny the route and leave a `TODO`. In an upstream that also has network servers, only the socket is left out.
+- Conversions to Caddy and Traefik deny every path a predicate location, such as `location $is_bot { return 403; }` (nginx 1.31.5+), may match, and leave a `TODO`. Before, `$is_bot` was read as a path, so the requests nginx rejects reached the backend. If you deployed such a conversion, convert it again and review the result.
 
 ## [0.11.0] - 2026-12-28
 

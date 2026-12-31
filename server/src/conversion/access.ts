@@ -40,6 +40,10 @@ export function returnDenials(scope: Directive, context: AccessContext): Denial[
 
 /** Requests the access rules in force in a location, or in a server without locations, reject. */
 export function accessDenials(scope: Directive, context: AccessContext): Denial[] {
+  if (isPredicateLocation(scope)) {
+    context.todo(scope, 'the variable of a predicate location is not evaluated; access is denied to every path it may match');
+    return [{ when: TRUE, status: 403 }];
+  }
   const children = scope.block!.children;
   const denials: Denial[] = [];
   const internal = enclosing(scope).flatMap((level) => level).find((directive) => directive.name === 'internal');
@@ -84,10 +88,16 @@ function basicAuthIn(levels: readonly (readonly Directive[])[]): ReturnType<type
 export function locationTest(location: Directive, target: 'caddy' | 'traefik'): Expr {
   const args = location.args.map((arg) => arg.value);
   if (args[0]?.startsWith('@')) return FALSE;
+  if (isPredicateLocation(location)) return UNKNOWN;
   if (args[0] === '~' || args[0] === '~*') return forTarget({ kind: 'path', pattern: `${args[0] === '~*' ? '(?i)' : ''}${args[1] ?? ''}` }, target);
   if (args[0] === '=') return { kind: 'path', pattern: `^${escapeRegex(args[1] ?? '/')}$` };
   const prefix = args[0] === '^~' ? args[1] : args[0];
   return !prefix || prefix === '/' ? TRUE : { kind: 'path', pattern: `^${escapeRegex(prefix)}` };
+}
+
+/** `location $variable`, which takes a request when the variable is neither empty nor `0`, whatever its path. */
+export function isPredicateLocation(directive: Directive): boolean {
+  return directive.name === 'location' && directive.args.length === 1 && directive.args[0].value.startsWith('$');
 }
 
 export function errorStatus(directive: Directive): number | undefined {
