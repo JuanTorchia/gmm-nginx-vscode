@@ -134,7 +134,7 @@ describe('context', () => {
   });
 
   it('accepts directives in if blocks', () => {
-    expect(lint(main('server { location / { if ($a) { set $b 1; return 404; } } }'))).toEqual([]);
+    expect(lint(main('server { location / { if ($arg_a) { set $b 1; return 404; } } }'))).toEqual([]);
   });
 
   it('skips context checks at the top level of include fragments', () => {
@@ -286,7 +286,7 @@ describe('proxy_pass scheme', () => {
   });
 
   it('accepts schemes and variables, and bare addresses in stream', () => {
-    expect(lint(main('server { location / { proxy_pass HTTPS://a; } location /b { proxy_pass $up; } }'))).toEqual([]);
+    expect(lint(main('server { location / { proxy_pass HTTPS://a; } location /b { set $up http://b; proxy_pass $up; } }'))).toEqual([]);
     expect(lint('events {}\nstream { server { listen 1; proxy_pass 10.0.0.1:5432; } }')).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@ import { Codes, diagnostic, Rule } from './shared';
 
 const PASS_DIRECTIVES = new Set(['proxy_pass', 'fastcgi_pass', 'uwsgi_pass', 'scgi_pass', 'grpc_pass', 'memcached_pass']);
 /** Includes that only bring in types or parameters, never a *_pass. */
-const HARMLESS_INCLUDE = /(?:^|\/)(?:mime\.types|[a-z]+_params|fastcgi\.conf)$/;
+export const HARMLESS_INCLUDE = /(?:^|\/)(?:mime\.types|[a-z]+_params|fastcgi\.conf)$/;
 
 /**
  * An upstream that no *_pass in the file refers to. Only checked in files that

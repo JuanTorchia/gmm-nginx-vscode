@@ -437,6 +437,7 @@
     "gateway:generate": "node scripts/generate-gateway-api-catalog.cjs",
     "gateway:check": "node scripts/generate-gateway-api-catalog.cjs --check",
     "gateway:examples": "npm run compile && node scripts/check-gateway-api-examples.cjs",
+    "diagnostics:validate": "npm run compile && node scripts/validate-diagnostics.cjs",
     "refactor:validate": "npm run compile && node scripts/validate-refactorings.cjs",
     "converter:validate": "npm run compile && node scripts/validate-proxy-conversions.cjs",
     "corpus:fetch": "node scripts/fetch-real-world-corpus.cjs",

@@ -20,6 +20,7 @@ Press F5 in VS Code with the repository open, or package with `npm run package`.
 | `npm run test:unit` | Jest: parser, catalog, every rule, providers, formatter safety, real-world configs |
 | `npm run test:integration` | VS Code integration tests (`xvfb-run -a` on Linux) |
 | `npm run corpus:check` | Fetch 139 checksum-pinned nginx/YAML files and run the bundled LSP over all of them, including startup and large-file budgets |
+| `npm run diagnostics:validate` | Runs `nginx -t` over `test/helpers/structure-cases.cjs` and fails when its verdict differs from the duplicate, nesting, `proxy_pass` and reference diagnostics (Docker) |
 | `npm run refactor:validate` | Applies rename, extract, inline and format edits and compares `nginx -t` and responses before and after (Docker) |
 | `npm run package:check` | Inspects the VSIX against an allowlist and size ceiling |
 | `npm run ingress:check` | Rebuilds the pinned final ingress-nginx annotation catalog and mapping and fails on drift |
@@ -39,6 +40,8 @@ npm run catalog:generate                 # fetch nginx.org and rewrite the catal
 npm run catalog:generate -- --cache dir  # keep downloaded pages for repeated runs
 npm run catalog:check                    # fail if nginx.org documents something new
 ```
+
+`npm run source-arity:generate` reads the nginx source and writes the argument counts the tests compare with the catalog, and `server/src/data/unique-directives.json`, the directives nginx accepts once per block.
 
 The `Directive catalog drift` workflow runs `catalog:check` weekly, together with `tls:check` for the Mozilla TLS profiles (`server/src/data/mozilla-tls.json`, see [tls-lint.md](tls-lint.md)).
 

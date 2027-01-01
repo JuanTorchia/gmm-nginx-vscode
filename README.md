@@ -91,10 +91,18 @@ The report and diagnostics never run `kubectl`, contact a cluster or rewrite man
 | Invalid number of arguments | Error | `root /srv/a /srv/b;`, or a missing `;` that merges two lines |
 | Block directive without `{ }`, or `{ }` on a simple directive | Error | `server;` |
 | `proxy_pass` without `http://` / `https://` | Error | `proxy_pass backend:8080;` (stream `proxy_pass` is left alone) |
+| `proxy_pass` with a URI part in a regex or named location, `if` or `limit_except` | Error | `location ~ ^/api { proxy_pass http://backend/v1; }` |
+| Duplicate `location`, `upstream`, `default_server` or `listen` socket options | Error | `listen 80 default_server;` in two servers |
+| Directive repeated in a block that accepts it once | Error | two `root` or two `proxy_pass` in a location (repeatable ones such as `add_header` are fine) |
+| Nested location nginx rejects | Error | `location /b` inside `location /a`, or anything inside `location = /a` |
+| Cache, `limit_req` or `limit_conn` zone, or log format, that nothing defines | Error | `limit_req zone=api;` without its `limit_req_zone` |
+| Variable that nothing defines | Warning | `proxy_set_header Host $hots;` |
 | Unclosed blocks, stray `}`, missing `;`, unterminated quotes | Error | |
 | Certificate or key file not found | Information | `ssl_certificate /etc/nginx/ssl/site.pem;` — switch off with `nginx.validate.missingCertificates` |
 
 Contexts follow the docs exactly, including `http` vs `stream` vs `mail` (`server`, `listen` and `proxy_pass` mean different things in each), `if in location`, `limit_except` and `upstream`. Files meant to be included (`sites-available/*`, `conf.d/*.conf`, snippets) are recognised as fragments: their top level is not checked against the main context, and stream fragments are detected automatically.
+
+Undefined zones, log formats and variables are only reported when the whole configuration is in sight: the file is the main one, every `include` names a file the extension can read, and no third-party module is used. An `include` with a mask, such as `conf.d/*.conf`, turns these checks off for that file, because the server may hold files the workspace does not. Names in capitals, such as `$PORT`, are taken for envsubst placeholders. Duplicates are compared within one file.
 
 Directives of common third-party modules (Lua/OpenResty, headers-more, Brotli, Passenger, ModSecurity, GeoIP2, VTS, set-misc, …) are never reported, Lua blocks are skipped verbatim, and you can add your own module's directives to `nginx.validate.ignoredDirectives`.
 
