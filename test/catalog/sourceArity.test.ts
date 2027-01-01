@@ -1,7 +1,7 @@
 import { getCatalog } from '../../server/src/catalog/catalog';
 import snapshot from '../fixtures/nginx-source-arity.json';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { arityFromFlags, parseSourceFile } = require('../../scripts/generate-source-arity.cjs');
+const { arityFromFlags, parseHandlers, parseSourceFile, uniqueDirectives } = require('../../scripts/generate-source-arity.cjs');
 
 /**
  * Directives in the nginx source that nginx.org does not document: debug or
@@ -77,8 +77,51 @@ ngx_module_t  ngx_mail_proxy_module = {
     NGX_MAIL_MODULE,                       /* module type */
 };`;
     expect(parseSourceFile(source, 'src/mail/ngx_mail_proxy_module.c')).toEqual([
-      { name: 'proxy', module: 'ngx_mail_proxy_module', family: 'mail', min: 1, max: 1, block: false },
-      { name: 'proxy_timeout', module: 'ngx_mail_proxy_module', family: 'mail', min: 1, max: 1, block: false },
+      { name: 'proxy', module: 'ngx_mail_proxy_module', family: 'mail', min: 1, max: 1, block: false, handler: 'ngx_conf_set_flag_slot' },
+      { name: 'proxy_timeout', module: 'ngx_mail_proxy_module', family: 'mail', min: 1, max: 1, block: false, handler: 'ngx_conf_set_msec_slot' },
     ]);
+  });
+
+  it('tells directives that refuse a repetition from those that only refuse some values', () => {
+    const source = `
+char *
+ngx_conf_set_flag_slot(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
+{
+    if (*fp != NGX_CONF_UNSET) {
+        return "is duplicate";
+    }
+}
+
+static char *
+ngx_http_set_rate_slot(ngx_conf_t *cf, ngx_command_t *cmd,
+    void *conf)
+{
+    return ngx_conf_set_flag_slot(cf, cmd, conf);
+}
+
+static char *
+ngx_http_limit_req(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
+{
+    for (i = 0; i < n; i++) {
+        if (shm_zone == limits[i].shm_zone) {
+            return "is duplicate";
+        }
+    }
+}
+
+static char *
+ngx_http_index(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
+{
+    return NGX_CONF_OK;
+}
+`;
+    const command = (name: string, handler: string): object => ({ name, family: 'http', handler });
+    const commands = [
+      command('gzip', 'ngx_conf_set_flag_slot'),
+      command('limit_rate', 'ngx_http_set_rate_slot'),
+      command('limit_req', 'ngx_http_limit_req'),
+      command('index', 'ngx_http_index'),
+    ];
+    expect(uniqueDirectives(commands, new Map(parseHandlers(source)))).toEqual({ main: [], http: ['gzip', 'limit_rate'], stream: [], mail: [] });
   });
 });

@@ -34,10 +34,15 @@ Each catalog entry is one directive as documented by one module (`server` has fo
 | --- | --- |
 | Parse errors | `validation/rules/structureRule.ts` |
 | Unknown / out of context / argument count / `{ }` misuse | `validation/rules/directiveRule.ts` |
-| `proxy_pass` scheme (http only) | `validation/rules/proxyPassRule.ts` |
+| `proxy_pass` scheme and URI part (http only) | `validation/rules/proxyPassRule.ts` |
+| Repeated directives, locations, upstreams and `listen` sockets (`duplicate-*`) | `validation/rules/duplicateRule.ts`, `data/unique-directives.json` |
+| Locations nested where nginx rejects them | `validation/rules/nestedLocationRule.ts` |
+| Undefined variables, zones and log formats (`unknown-variable`, `unknown-zone`, `unknown-log-format`) | `validation/rules/referenceRule.ts`, `validation/wholeConfig.ts` |
 | Missing certificate files (information) | `validation/rules/missingCertificateRule.ts` |
 | Mozilla TLS lint (`tls-*`, see [tls-lint.md](tls-lint.md)) | `validation/rules/tlsRule.ts`, `validation/tls/` |
 | Certificate contents (`cert-*`, see [certificates.md](certificates.md)) | `validation/rules/certificateRule.ts`, `certificates/` |
+
+`duplicateRule` only compares siblings, which nginx always reads into the same block, so it also works in include fragments. `referenceRule` needs every definition: `wholeConfig.ts` follows the includes and returns nothing when a file, a mask, a template or a third-party module may define a name out of sight.
 
 `validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-line` / `# gmm-lint-disable-next-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix.
 

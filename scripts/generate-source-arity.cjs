@@ -3,6 +3,8 @@
 // directive accepts according to its ngx_command_t flags in the nginx source.
 // test/catalog/sourceArity.test.ts compares it with the catalog built from the
 // docs, which are sometimes narrower than nginx itself (`stub_status on;`).
+// Also writes server/src/data/unique-directives.json: the directives whose
+// handler refuses a second occurrence in the same block ("is duplicate").
 // Run with `npm run source-arity:generate`.
 //
 //   --source <dir>   use an extracted nginx source tree instead of downloading
@@ -15,6 +17,7 @@ const { execFileSync } = require('node:child_process');
 
 const DOWNLOADS = 'https://nginx.org/download/';
 const OUTPUT = path.resolve(__dirname, '..', 'test', 'fixtures', 'nginx-source-arity.json');
+const UNIQUE_OUTPUT = path.resolve(__dirname, '..', 'server', 'src', 'data', 'unique-directives.json');
 
 // Argument masks from src/core/ngx_conf_file.h.
 const ARG_COUNTS = {
@@ -74,28 +77,66 @@ function parseSourceFile(source, relativeFile) {
   for (const table of text.matchAll(/ngx_command_t\s+(\w+)\[\]\s*=\s*\{([\s\S]*?)ngx_null_command/g)) {
     const module = moduleByTable.get(table[1]);
     if (!module) continue;
-    for (const command of table[2].matchAll(/\{\s*ngx_string\("([^"]+)"\)\s*,\s*([^,]+),/g)) {
+    for (const command of table[2].matchAll(/\{\s*ngx_string\("([^"]+)"\)\s*,\s*([^,]+),\s*(\w+)/g)) {
       const arity = arityFromFlags(command[2]);
       if (!arity) continue;
-      directives.push({ name: command[1], module, family: familyFor(relativeFile), ...arity, block: /NGX_CONF_BLOCK/.test(command[2]) });
+      directives.push({ name: command[1], module, family: familyFor(relativeFile), ...arity, block: /NGX_CONF_BLOCK/.test(command[2]), handler: command[3] });
     }
   }
   return directives;
 }
 
+/** Every `char *handler(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)` in a C file, as [name, body]. */
+function parseHandlers(source) {
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...text.matchAll(/^(\w+)\(ngx_conf_t \*cf,\s*ngx_command_t \*cmd,\s*void \*conf\)\n\{\n([\s\S]*?)\n\}\n/gm)].map((match) => [match[1], match[2]]);
+}
+
+/**
+ * True when a handler always refuses a second call: it has a single "is duplicate"
+ * outside any loop. Others only refuse some values (`proxy_redirect off`, the same
+ * zone in `limit_req`). A handler that hands over to another one behaves like it.
+ */
+function refusesDuplicates(handler, handlers) {
+  const body = handlers.get(handler);
+  if (body === undefined) return false;
+  const [before, ...rest] = body.split('"is duplicate"');
+  if (rest.length > 0) return rest.length === 1 && !/\bfor \(/.test(before);
+  const delegate = /\b(ngx_\w+_slot)\(cf, cmd, conf\)/.exec(body);
+  return delegate !== null && delegate[1] !== handler && refusesDuplicates(delegate[1], handlers);
+}
+
+/** Names of each family whose every ngx_command_t refuses a second occurrence. */
+function uniqueDirectives(commands, handlers) {
+  const unique = {};
+  for (const family of ['main', 'http', 'stream', 'mail']) {
+    const own = commands.filter((command) => command.family === family);
+    const repeatable = new Set(own.filter((command) => !refusesDuplicates(command.handler, handlers)).map((command) => command.name));
+    unique[family] = [...new Set(own.map((command) => command.name))].filter((name) => !repeatable.has(name)).sort();
+  }
+  return unique;
+}
+
 function collect(sourceRoot) {
   const directives = [];
+  const handlers = new Map();
   const visit = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) visit(full);
       else if (entry.name.endsWith('.c')) {
-        directives.push(...parseSourceFile(fs.readFileSync(full, 'utf8'), path.relative(sourceRoot, full).split(path.sep).join('/')));
+        const source = fs.readFileSync(full, 'utf8');
+        directives.push(...parseSourceFile(source, path.relative(sourceRoot, full).split(path.sep).join('/')));
+        for (const [name, body] of parseHandlers(source)) handlers.set(name, body);
       }
     }
   };
   visit(path.join(sourceRoot, 'src'));
-  return directives.sort((a, b) => a.name.localeCompare(b.name) || a.module.localeCompare(b.module));
+  directives.sort((a, b) => a.name.localeCompare(b.name) || a.module.localeCompare(b.module));
+  return {
+    arity: directives.map(({ name, module, family, min, max, block }) => ({ name, module, family, min, max, block })),
+    unique: uniqueDirectives(directives, handlers),
+  };
 }
 
 async function latestVersion() {
@@ -126,22 +167,21 @@ async function main() {
   const downloaded = args.source ? undefined : await download(await latestVersion());
   const sourceRoot = args.source ?? downloaded.root;
   try {
-    const output = JSON.stringify(
-      { source: `nginx-${versionOf(sourceRoot)}`, generator: 'scripts/generate-source-arity.cjs', directives: collect(sourceRoot) },
-      null,
-      1
-    ) + '\n';
+    const { arity, unique } = collect(sourceRoot);
+    const header = { source: `nginx-${versionOf(sourceRoot)}`, generator: 'scripts/generate-source-arity.cjs' };
+    const outputs = [
+      [OUTPUT, { ...header, directives: arity }],
+      [UNIQUE_OUTPUT, { ...header, directives: unique }],
+    ].map(([file, content]) => [file, JSON.stringify(content, null, 1) + '\n']);
     if (args.check) {
-      const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8') : '';
-      if (current !== output) {
-        console.error('test/fixtures/nginx-source-arity.json is out of date. Run `npm run source-arity:generate`, then `npx jest test/catalog/sourceArity.test.ts`.');
-        process.exit(1);
-      }
+      const stale = outputs.filter(([file, text]) => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text);
+      for (const [file] of stale) console.error(`${path.relative(process.cwd(), file)} is out of date. Run \`npm run source-arity:generate\`, then \`npx jest test/catalog/sourceArity.test.ts\`.`);
+      if (stale.length > 0) process.exit(1);
       console.log('Source arity snapshot is up to date.');
       return;
     }
-    fs.writeFileSync(OUTPUT, output);
-    console.log(`Wrote ${JSON.parse(output).directives.length} directives from ${JSON.parse(output).source} to ${path.relative(process.cwd(), OUTPUT)}.`);
+    for (const [file, text] of outputs) fs.writeFileSync(file, text);
+    console.log(`Wrote ${arity.length} directives from ${header.source}, ${Object.values(unique).flat().length} of them unique per block.`);
   } finally {
     if (downloaded) fs.rmSync(downloaded.dir, { recursive: true, force: true });
   }
@@ -154,4 +194,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { arityFromFlags, parseSourceFile };
+module.exports = { arityFromFlags, parseHandlers, parseSourceFile, uniqueDirectives };

@@ -4,6 +4,13 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- Repeated names and settings that stop nginx from starting are reported: a `location`, `upstream` or `default_server` defined twice, `listen` socket options such as `backlog` or `reuseport` set twice for one address, and the 563 directives nginx accepts once per block, such as two `proxy_pass` in a location.
+- `proxy_pass` with a URI part, such as `http://backend/api/`, is reported in regex and named locations and inside `if` and `limit_except`, where nginx rejects it.
+- Nested locations nginx rejects are reported, such as `location /b` inside `location /a`.
+- Variables, `limit_req`, `limit_conn` and cache zones, and log formats that nothing defines are reported when the extension can read the whole configuration. Files meant to be included, and an `nginx.conf` with `include conf.d/*.conf`, are not checked for this.
+
 ### Changed
 
 - Conversions to Caddy and Traefik send the upstream the same `Host` as nginx: the address in `proxy_pass`, unless `proxy_set_header Host` sets another. Before, they sent the client's `Host` without saying so.
