@@ -7,7 +7,23 @@ const GROUP = 'gateway.networking.k8s.io';
 const VERSIONS = new Set(['v1', 'v1beta1']);
 const GATEWAY_KINDS = new Set(['GatewayClass', 'Gateway', 'HTTPRoute', 'GRPCRoute', 'TLSRoute', 'ReferenceGrant', 'BackendTLSPolicy']);
 const ROUTE_KINDS = new Set(['HTTPRoute', 'GRPCRoute', 'TLSRoute']);
-const SOURCE = 'Gateway API';
+export const GATEWAY_SOURCE = 'Gateway API';
+
+export const GATEWAY_RULE_IDS: readonly string[] = [
+  'gateway-tls-options-only',
+  'gateway-tls-certificate-required',
+  'gateway-reference-grant-required',
+  'gateway-parent-not-found',
+  'gateway-section-not-found',
+  'gateway-hostname-not-covered',
+  'gateway-duplicate-route-match',
+  'gateway-backend-not-found',
+  'gateway-backend-port-not-found',
+  'gateway-filter-invalid',
+  'gateway-filter-config-missing',
+  'gateway-filter-conflict',
+];
+
 
 function isGatewayResource(apiVersion: string, kind: string): boolean {
   const prefix = `${GROUP}/`;
@@ -73,6 +89,7 @@ export interface GatewayDocument {
 }
 
 const catalog = schemaJson as SchemaCatalog;
+export const GATEWAY_API_RELEASE = catalog.release;
 
 export function isGatewayYaml(text: string): boolean {
   for (const parsed of parseAllDocuments(maskHelmTemplates(text), { uniqueKeys: false })) {
@@ -394,7 +411,7 @@ function uriAffinity(left: string, right: string): number {
 
 function diagnostic(resource: GatewayResource, path: readonly string[], severity: DiagnosticSeverity, code: string, message: string): Diagnostic {
   const field = findField(resource, path);
-  return { range: field?.valueRange ?? field?.keyRange ?? resource.range, severity, source: SOURCE, code, message };
+  return { range: field?.valueRange ?? field?.keyRange ?? resource.range, severity, source: GATEWAY_SOURCE, code, message };
 }
 
 function findField(resource: GatewayResource, path: readonly string[]): FieldLocation | undefined {

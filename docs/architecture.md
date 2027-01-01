@@ -39,7 +39,7 @@ Each catalog entry is one directive as documented by one module (`server` has fo
 | Mozilla TLS lint (`tls-*`, see [tls-lint.md](tls-lint.md)) | `validation/rules/tlsRule.ts`, `validation/tls/` |
 | Certificate contents (`cert-*`, see [certificates.md](certificates.md)) | `validation/rules/certificateRule.ts`, `certificates/` |
 
-`validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-line` / `# gmm-lint-disable-next-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix.
+`validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-line` / `# gmm-lint-disable-next-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix. `codeactions/falsePositiveReport.ts` adds **Report false positive** after those, only for clients that support `window/showDocument`: the command carries the rule ID, and the server asks the client to open the prefilled issue form.
 
 Unknown-directive suggestions are computed only after `ContextResolver` filters catalog variants to the exact family and block. `catalog/directiveSuggestion.ts` then excludes third-party and NGINX Plus-only modules, directives newer than the resolved `nginx.version`, short tokens, candidates outside a length-based Damerau-Levenshtein threshold and tied best matches. Its fix range is the parser's directive-name token, never the full statement.
 

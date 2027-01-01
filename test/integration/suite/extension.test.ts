@@ -228,6 +228,24 @@ suite('nginx extension', () => {
     assert.strictEqual(doc.lineAt(4).text, '      proxy_pass http://backend; # keep');
   });
 
+  test('offers to report a false positive after the fix, with only the rule ID', async () => {
+    const doc = await vscode.workspace.openTextDocument({
+      language: 'nginx',
+      content: 'events {}\nhttp {\n  server {\n    server_name secret.example.com;\n    location / { proxy_pas http://backend; }\n  }\n}\n',
+    });
+    await vscode.window.showTextDocument(doc);
+    const diagnostics = await waitFor(() => vscode.languages.getDiagnostics(doc.uri), (items) => items.some((item) => String(item.code) === 'unknown-directive'));
+    const typo = diagnostics.find((item) => String(item.code) === 'unknown-directive');
+    assert.ok(typo, 'no unknown-directive diagnostic');
+    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', doc.uri, typo.range, 'quickfix');
+    // VS Code may append its own actions after the ones of the extension.
+    assert.deepStrictEqual(actions.slice(0, 2).map((action) => action.title), ['Replace with "proxy_pass"', 'Report false positive (unknown-directive)']);
+    assert.deepStrictEqual(actions.filter((action) => action.isPreferred).map((action) => action.title), ['Replace with "proxy_pass"']);
+    assert.strictEqual(actions[1].command?.command, 'nginx.reportFalsePositive');
+    assert.deepStrictEqual(actions[1].command?.arguments, ['unknown-directive']);
+    assert.ok((await vscode.commands.getCommands()).includes('nginx.reportFalsePositive'));
+  });
+
   test('completes, hovers, outlines and formats', async () => {
     const doc = await open('docker/default.conf');
     const completions = await waitFor(
